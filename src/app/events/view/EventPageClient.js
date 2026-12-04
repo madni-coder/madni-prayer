@@ -9,6 +9,7 @@ import {
     Upload, Calendar, Clock, ArrowLeft
 } from "lucide-react";
 import AnimatedLooader from "../../../components/animatedLooader";
+import apiClient from "../../../lib/apiClient";
 
 // Sanitize and display-friendly title (strip trailing random slug parts)
 function sanitizeText(text) {
@@ -563,8 +564,7 @@ export default function DynamicEventPage() {
 
         const fetchWithRetries = async (attempt = 0) => {
             try {
-                const { default: axios } = await import("axios");
-                const res = await axios.get(`${apiBase}/api/events/${slug}`, { signal: controller.signal, timeout: 15000 });
+                const res = await apiClient.get(`/api/events/${slug}`, { signal: controller.signal, timeout: 15000 });
                 if (cancelled) return;
                 if (res.data?.event) {
                     const ev = res.data.event;

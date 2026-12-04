@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { FaStore, FaMapMarkerAlt, FaPhone, FaUser, FaArrowLeft, FaInfoCircle, FaCopy, FaCheck } from "react-icons/fa";
 import AnimatedLooader from "../../../components/animatedLooader";
+import apiClient from "../../../lib/apiClient";
 
 // Try to get store from sessionStorage (passed from list page) or localStorage cache
 function getCachedStore(id) {
@@ -45,21 +46,7 @@ export default function ViewStoreClient() {
 
         const fetchFull = async (showLoading) => {
             try {
-                const apiBase = process.env.NEXT_PUBLIC_TAURI_STATIC_EXPORT === "1" || process.env.NEXT_PUBLIC_TAURI_BUILD === "1"
-                    ? (process.env.NEXT_PUBLIC_API_BASE_URL || "")
-                    : "";
-
-                const apiUrl = `${apiBase}/api/local-stores?id=${encodeURIComponent(id)}`.replace(/([^:]?)\/\//g, "$1/");
-                const res = await fetch(apiUrl);
-
-                const contentType = res.headers.get("content-type") || "";
-                let data;
-                if (contentType.includes("application/json")) {
-                    data = await res.json();
-                } else {
-                    const text = await res.text();
-                    throw new Error(`Unexpected response (not JSON): ${text.slice(0, 200)}`);
-                }
+                const { data } = await apiClient.get(`/api/local-stores?id=${encodeURIComponent(id)}`);
 
                 if (!mounted) return;
                 if (data && data.ok) {
@@ -69,7 +56,7 @@ export default function ViewStoreClient() {
                 }
             } catch (err) {
                 if (!mounted) return;
-                if (showLoading) setError(String(err));
+                if (showLoading) setError(err?.response?.data?.error || err?.message || String(err));
             } finally {
                 if (!mounted) return;
                 if (showLoading) setLoading(false);

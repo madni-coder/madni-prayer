@@ -28,6 +28,8 @@ tauri-plugin-os = "2.0"
 tauri-plugin-haptics = "2.0"
 tauri-plugin-geolocation = "2"
 tauri-plugin-notifications = { version = "0.4", features = ["push-notifications"] }
+# Pinned exactly: pre-1.0 OTA plugin (frontend hot updates + rollback).
+tauri-plugin-hot-update = "=0.1.1"
 
 # Smaller release binary (Tauri's recommended size settings)
 [profile.release]

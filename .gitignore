@@ -46,3 +46,6 @@ key.properties
 upload-keystore.jks
 # Quran PDFs bundled into the Tauri app (scripts/download-quran-pdfs.js)
 /public/quran-pdfs/
+
+# Signed OTA bundles produced by scripts/ota-publish.js
+/ota-release/

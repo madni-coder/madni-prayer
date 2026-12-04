@@ -1,0 +1,99 @@
+#!/usr/bin/env node
+// Publish an over-the-air (OTA) frontend update — no store release.
+//
+//   npm run ota:publish                  build:tauri → sign → upload to R2
+//   npm run ota:publish -- --skip-build  reuse the existing out/
+//
+// Installed apps download it in the background and run it on their next
+// cold launch. Only HTML/JS/CSS/images change this way; anything native
+// (plugins, permissions, Rust, icons) still needs a store release.
+//
+// Env (.env): OTA_BASE_URL (public R2 URL, also set on Vercel),
+//   CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN + OTA_R2_BUCKET (upload),
+//   optional OTA_SIGNING_KEY (default ~/.raahe-ota/hot-update.key),
+//   optional OTA_MIN_SHELL (default: version in src-tauri/tauri.conf.json).
+// One-time tools: `brew install minisign`,
+//   `cargo install tauri-plugin-hot-update --version 0.1.1 --features cli --locked`.
+const { spawnSync } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { semverCmp, bumpPatch, otaFileFilter } = require("./ota-lib");
+
+const root = path.join(__dirname, "..");
+for (const f of [".env", ".env.local"]) {
+    try { process.loadEnvFile(path.join(root, f)); } catch { /* optional */ }
+}
+
+function run(cmd, args, env = {}) {
+    const r = spawnSync(cmd, args, { cwd: root, stdio: "inherit", env: { ...process.env, ...env } });
+    if (r.status !== 0) throw new Error(`${cmd} ${args.slice(0, 4).join(" ")}… failed (${r.status ?? r.signal})`);
+}
+
+async function publishedVersion(base) {
+    const res = await fetch(`${base}/manifest.json`, { cache: "no-store" });
+    if (res.status === 404 || res.status === 403) return null; // nothing published yet
+    if (!res.ok) throw new Error(`Cannot read current manifest: HTTP ${res.status}`);
+    return (await res.json()).version;
+}
+
+async function main() {
+    const base = process.env.OTA_BASE_URL?.trim().replace(/\/+$/, "");
+    if (!base) throw new Error("Set OTA_BASE_URL (public R2 URL, e.g. https://ota.example.com) in .env");
+    const key = process.env.OTA_SIGNING_KEY || path.join(os.homedir(), ".raahe-ota/hot-update.key");
+    if (!fs.existsSync(key)) throw new Error(`Signing key not found: ${key}`);
+
+    const shell = JSON.parse(fs.readFileSync(path.join(root, "src-tauri/tauri.conf.json"), "utf8")).version;
+    const minShell = process.env.OTA_MIN_SHELL || shell;
+    const current = await publishedVersion(base);
+    // Must be strictly newer than both the store build and the last OTA.
+    const version = bumpPatch(current && semverCmp(current, shell) > 0 ? current : shell);
+    console.log(`[ota] store version ${shell}, last OTA ${current ?? "none"} → publishing ${version} (min app ${minShell})`);
+
+    if (!process.argv.includes("--skip-build")) run("npm", ["run", "build:tauri"], { OTA_BUILD: "1" });
+
+    // Stage out/ minus the big never-changing assets (they stay in the store
+    // binary and the plugin serves them from there, file by file).
+    const out = path.join(root, "out");
+    const stage = fs.mkdtempSync(path.join(os.tmpdir(), "ota-stage-"));
+    const release = path.join(root, "ota-release", version);
+    fs.cpSync(out, stage, { recursive: true, filter: (src) => otaFileFilter(path.relative(out, src)) });
+    for (const must of ["index.html", "_next"]) {
+        if (!fs.existsSync(path.join(stage, must))) throw new Error(`out/${must} missing — is out/ a complete build?`);
+    }
+
+    fs.rmSync(release, { recursive: true, force: true });
+    try {
+        // The signer only accepts password-protected keys. Password: env, else a file next to the key.
+        const pwFile = path.join(path.dirname(key), "key-password");
+        const password = process.env.HOT_UPDATE_KEY_PASSWORD ?? (fs.existsSync(pwFile) ? fs.readFileSync(pwFile, "utf8").trim() : undefined);
+        run("hot-update-sign", ["--dist", stage, "--version", version, "--min-shell", minShell, "--key", key, "--base-url", base, "--out", release],
+            password === undefined ? {} : { HOT_UPDATE_KEY_PASSWORD: password });
+    } finally {
+        fs.rmSync(stage, { recursive: true, force: true });
+    }
+
+    const archive = `bundle-${version}.tar.gz`;
+    const size = (fs.statSync(path.join(release, archive)).size / 1024 / 1024).toFixed(1);
+    console.log(`[ota] signed ${archive} (${size} MB) in ${path.relative(root, release)}/`);
+
+    const { CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, OTA_R2_BUCKET } = process.env;
+    if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN || !OTA_R2_BUCKET) {
+        console.log("[ota] R2 credentials not set — upload the files above to the bucket root yourself (archive first, manifest.json last).");
+        return;
+    }
+    const put = (file, type, cache) =>
+        run("npx", ["--yes", "wrangler@4", "r2", "object", "put", `${OTA_R2_BUCKET}/${file}`,
+            "--file", path.join(release, file), "--remote", "--content-type", type, "--cache-control", cache]);
+    // Archive first, manifest last, so no app ever sees a manifest pointing at a missing file.
+    put(archive, "application/gzip", "public, max-age=31536000, immutable");
+    put("manifest.json.minisig", "text/plain", "no-cache");
+    put("manifest.json", "application/json", "no-cache");
+    console.log(`[ota] ✅ ${version} is live. Apps pick it up on their next launch.`);
+    console.log(`[ota] Next STORE release must use a version above ${version} (bump the minor, e.g. ${version.replace(/^(\d+)\.(\d+)\..*/, (_, a, b) => `${a}.${+b + 1}.0`)}).`);
+}
+
+main().catch((e) => {
+    console.error(`\n[ota] ${e.message}`);
+    process.exit(1);
+});

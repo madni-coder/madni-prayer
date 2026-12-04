@@ -38,6 +38,16 @@ export default function AppInitializer({ children }) {
         fetchQuran?.();
         fetchPrayerTimes?.();
         fetchKanzul?.();
+
+        // Back online after an offline launch: refresh everything that may
+        // have been served from the offline cache (or failed to load).
+        const refresh = () => {
+            for (const fetchAll of [fetchJobLists, fetchJobSeekers, fetchNotices, fetchRewards, fetchZikrs, fetchTasbihUsers, fetchAllMasjids, fetchLocalStores]) {
+                fetchAll?.({ force: true });
+            }
+        };
+        window.addEventListener("online", refresh);
+        return () => window.removeEventListener("online", refresh);
     }, [
         fetchJobLists,
         fetchJobSeekers,

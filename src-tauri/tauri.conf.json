@@ -23,6 +23,13 @@
             "csp": null
         }
     },
+    "plugins": {
+        "hot-update": {
+            "manifestUrl": "https://raahehidayat.vercel.app/api/ota/manifest.json",
+            "pubkeys": ["RWRDVYJ5IXucEtnSSBAqY2Flu5ZnNQ7T6FVY71giAon55d1zi3Qr9JrE"],
+            "enabled": true
+        }
+    },
     "bundle": {
         "active": true,
         "targets": "all",

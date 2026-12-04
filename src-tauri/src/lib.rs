@@ -1,6 +1,14 @@
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+  let mut context = tauri::generate_context!();
+  // OTA frontend updates: serve the downloaded bundle (per file, falling back
+  // to the assets compiled into this binary). Must wrap the context before
+  // the builder consumes it, and be the FIRST plugin so its rollback check
+  // runs before any asset is served.
+  let hot_update = tauri_plugin_hot_update::install(&mut context);
+
   tauri::Builder::default()
+    .plugin(tauri_plugin_hot_update::init(hot_update))
     .plugin(tauri_plugin_opener::init())
     .plugin(tauri_plugin_os::init())
     .plugin(tauri_plugin_haptics::init())
@@ -21,6 +29,6 @@ pub fn run() {
       }
       Ok(())
     })
-    .run(tauri::generate_context!())
+    .run(context)
     .expect("error while running tauri application");
 }

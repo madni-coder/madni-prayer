@@ -25,4 +25,7 @@ export const watchPosition = async () => null;
 export const requestPermissions = async () => ({ location: 'denied' });
 export const platform = () => null;
 
+// @tauri-apps/api/core (OTA updater)
+export const invoke = async () => { throw new Error('Tauri IPC unavailable outside Tauri'); };
+
 export default {};

@@ -11,8 +11,8 @@ export function TasbihUserProvider({ children }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
-    const fetchAll = useCallback(async () => {
-        const force = false;
+    const fetchAll = useCallback(async (params = {}) => {
+        const force = params?.force === true;
         if (!force && (fetchedRef.current || fetchPromiseRef.current)) {
             if (fetchPromiseRef.current) return fetchPromiseRef.current;
             return []; // Already fetched

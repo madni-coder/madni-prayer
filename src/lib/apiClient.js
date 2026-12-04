@@ -32,9 +32,49 @@ const apiClient = axios.create({
     withCredentials: false,
 });
 
+// ── Offline support ──────────────────────────────────────────────────────
+// Every successful GET is saved to localStorage; when the network is down the
+// last saved copy is returned instead (response.fromCache = true), so pages
+// keep showing data offline. Only GETs, never writes.
+// ponytail: localStorage (~5 MB total), giant responses skipped; move to IndexedDB if that gets tight.
+const CACHE_PREFIX = "api_cache:";
+const MAX_CACHED_CHARS = 1_000_000;
+const OFFLINE_MESSAGE = "No internet connection. Please turn on your internet and try again.";
+
+const isGet = (config) => (config?.method || "get").toLowerCase() === "get";
+const cacheKey = (config) => CACHE_PREFIX + apiClient.getUri(config);
+
+apiClient.interceptors.request.use((config) => {
+    // A hung request on a weak signal should fall back to cache, not spin forever.
+    if (isGet(config) && !config.timeout) config.timeout = 20000;
+    return config;
+});
+
 apiClient.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        if (isGet(response.config) && response.status === 200 && typeof localStorage !== "undefined") {
+            try {
+                const json = JSON.stringify(response.data);
+                if (json.length <= MAX_CACHED_CHARS) localStorage.setItem(cacheKey(response.config), json);
+            } catch {
+                // quota full / not serialisable — caching is best-effort
+            }
+        }
+        return response;
+    },
     (error) => {
+        const networkFailure = !error?.response && !axios.isCancel(error);
+        if (networkFailure && isGet(error.config) && typeof localStorage !== "undefined") {
+            try {
+                const cached = localStorage.getItem(cacheKey(error.config));
+                if (cached !== null) {
+                    return { data: JSON.parse(cached), status: 200, statusText: "OK (cached)", headers: {}, config: error.config, fromCache: true };
+                }
+            } catch {
+                // corrupt entry — fall through to the error
+            }
+        }
+        if (networkFailure) error.message = OFFLINE_MESSAGE;
         if (error?.response?.data?.error && !error.message) {
             error.message = error.response.data.error;
         }

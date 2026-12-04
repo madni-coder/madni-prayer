@@ -6,6 +6,8 @@ import TopNav from "./TopNav";
 import BottomNav from "./BottomNav";
 import IosClassSetter from "./IosClassSetter.client";
 import UpdateBanner from "../components/UpdateBanner.client";
+import OfflineBanner from "../components/OfflineBanner.client";
+import OtaUpdater from "../components/OtaUpdater.client";
 import AppProviders from "../context/AppProviders";
 import RootErrorBoundary from "../components/RootErrorBoundary.client";
 
@@ -34,6 +36,8 @@ export default function RootLayout({ children }) {
 
                 <IosClassSetter />
                 <UpdateBanner />
+                <OfflineBanner />
+                <OtaUpdater />
 
                 <RootErrorBoundary>
                     <AppProviders>

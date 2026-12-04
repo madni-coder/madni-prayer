@@ -23,7 +23,7 @@ The Android/iOS apps are **not native**. They're this same Next.js code running 
 - **Guard `window`/`document`/`localStorage`.** `next build` still prerenders pages at build time, so access these only inside `useEffect` or handlers.
 - **Mobile layout:** account for safe areas/notch (`env(safe-area-inset-*)`, the `IosClassSetter` class), the fixed `TopNav`, touch targets and small screens. Don't rely on hover.
 - **Assets:** use `next/image` only with `unoptimized` behaviour in mind (`images.unoptimized` in the Tauri build), or plain `<img>`. Files in `public/` get bundled into the app, so keep them small.
-- **How to verify:** `npm run android:dev` (hot reload on emulator/device) or `npm run ios:dev`. At minimum, run `npm run build:tauri` and make sure the static export succeeds, then `npm run move-api` to restore the API folder.
+- **How to verify:** `npm run android:dev` (hot reload on emulator/device) or `npm run ios:dev`. At minimum, run `npm run build:tauri` and make sure the static export succeeds. It restores the parked folders itself.
 
 ## Stack
 - Next.js 16 (App Router), React 19.1, plain **JavaScript** (no TS in `src`, `strict: false`). Path alias `@/*` → `src/*`.
@@ -36,7 +36,8 @@ The Android/iOS apps are **not native**. They're this same Next.js code running 
 ```bash
 npm run dev            # next dev on 0.0.0.0:3000, webpack mode (NEXT_DISABLE_TURBOPACK=1)
 npm run build          # Vercel build: move-api, prisma generate, prisma migrate, next build
-npm run build:tauri    # sync-version → download-quran-pdfs → move-api-back → static export to out/ (tauri beforeBuildCommand)
+npm run build:tauri    # scripts/build-tauri.js: sync-version → download-quran-pdfs → park api/admin/login → static export to out/ → restore (tauri beforeBuildCommand)
+npm run ota:publish    # OTA frontend update to installed apps, no store release (see "OTA frontend updates")
 npm run lint           # eslint (next/core-web-vitals)
 npm run db:generate    # prisma generate
 npx prisma migrate dev --name <name>   # new migration (uses DATABASE_DIRECT_URL)
@@ -49,11 +50,11 @@ node scripts/push-doctor.js   # diagnose FCM/push config
 There are no tests. To verify a change, run `npm run lint` and exercise it in `npm run dev`.
 
 ## The API-folder shuffle (important)
-Static export can't contain route handlers, so the scripts move the API folder around:
+Static export can't contain route handlers, and the admin panel must not ship in the app, so folders are moved around:
 - `move-api` (dev/build): `src/utils/api` → `src/app/api`
-- `move-api-back` (build:tauri): `src/app/api` → `src/utils/api`
+- `build:tauri` (`scripts/build-tauri.js`) parks `src/app/{api,admin,login}` in `src/utils/` for the `next build`, then **always moves them back**, even on failure or Ctrl+C. The admin panel and `/login` are therefore **web-only**; `out/` never contains them (the build fails if it does).
 
-The normal state is `src/app/api/` populated and `src/utils/` empty. If a Tauri build was interrupted, the routes may be sitting in `src/utils/api`. Run `npm run move-api` before editing. **Never edit both copies.**
+The normal state is `src/app/{api,admin,login}` populated and `src/utils/` empty. `build:tauri` restores a leftover `src/utils/<name>` on its next run, and refuses to continue if both copies exist. **Never edit both copies.**
 
 Consequences for the static (Tauri) build:
 - Pages must be client-renderable. Detail pages take **query params**, not dynamic segments: `?id=` via `useSearchParams` in `*Client.js` components wrapped by a `page.js`, e.g. `events/view`, `local-stores/viewStore`, `masjidLists/viewThisMasjid`.
@@ -129,6 +130,23 @@ Committee event PDFs (`CommitteeEvent.pdfAttachments`, bucket `committee`) are *
 - On device, only the `@choochmeque` fork is registered in `src-tauri/src/lib.rs`. The official `tauri-plugin-notification` was removed because it clashed with the fork. `@tauri-apps/plugin-notification` is still in `package.json`, but don't use it.
 - Admin create/update routes call `sendTopicPush`. It's wrapped in `safely()` so a push failure never blocks the write. Keep that guarantee.
 - iOS tokens are raw APNs and get exchanged for FCM tokens server-side (`lib/push.js`). Env: `FIREBASE_SERVICE_ACCOUNT_JSON`, `FIREBASE_IOS_BUNDLE_ID`, `PUSH_APNS_SANDBOX`.
+
+## OTA frontend updates (no store release)
+`tauri-plugin-hot-update` (pinned `=0.1.1`, registered **first** in `src-tauri/src/lib.rs`, which also wraps `context.assets`) serves a downloaded frontend bundle instead of the one compiled into the binary.
+- **Lookup is per file:** a file missing from the OTA bundle comes from the binary. So the bundle deliberately leaves out `quran-pdfs/`, `pdfjs/`, `exam/` and `*.pdf` (`scripts/ota-lib.js`). To change one of those, ship it under a **new file name** inside the bundle, or do a store release. A `pdfjs-dist` upgrade means a store release.
+- **Client:** `src/components/OtaUpdater.client.jsx` calls `notify_app_ready` on mount, which commits the bundle. It then calls `download` on launch and on resume (at most every 30 min). A new bundle applies on the **next cold launch**. A bundle that never acks is rolled back on the following launch, falling back to the last good bundle or to the binary.
+- **Publish:** `npm run ota:publish` builds, strips the excluded assets, signs with minisign and uploads to R2 (archive first, manifest last). The signing key is `~/.raahe-ota/hot-update.key`, with its password in `~/.raahe-ota/key-password`, and **neither is in the repo**: back up both. Losing it means OTA stops until a store release ships a new pubkey (`tauri.conf.json` → `plugins.hot-update.pubkeys`).
+- **The manifest URL is baked into the store build:** `https://raahehidayat.vercel.app/api/ota/manifest.json`. That route (`src/app/api/ota/[file]`) 302s to `OTA_BASE_URL` (a Vercel env var). Never remove the route.
+- **Versions:** an OTA version is the patch after max(store version, last OTA), for example 9.1.0 → 9.1.1, 9.1.2. Its `min-shell` defaults to the current `tauri.conf.json` version, so a bundle never reaches an older binary that lacks a native plugin it needs. **A store release must use a version above the last OTA (bump the minor).** `build:tauri` fails otherwise, because the old OTA bundle would keep overriding the new binary's frontend.
+- **What OTA can change:** UI, text, styling, page logic and fixes. Store release only: new plugins or permissions, Rust, icons, splash, app name, and anything that changes what the app is (Apple DPLA §3.3.1(B)).
+
+## Offline behaviour
+- `apiClient` caches every successful GET in localStorage (`api_cache:<url>`, ≤1 MB per response). On a network failure it returns the cached copy with `response.fromCache = true`. With no cached copy, the error message becomes "No internet connection…". GETs time out after 20 s. Self-check: `node scripts/check-api-cache.mjs`.
+- Raw `fetch`/`axios` calls bypass this cache. Use `apiClient` for API GETs.
+- `OfflineBanner` (root layout, `z-[110]`, below the PDF reader) shows while offline. `AppInitializer` force-refetches every context on the `online` event. Every context's `fetchAll` accepts `{ force: true }`.
+
+## Media → Cloudflare R2 (prepared, not live)
+Media still comes from Supabase Storage. `scripts/migrate-media-to-r2.js` lists the buckets (dry run) and, with `--apply`, copies them to `R2_MEDIA_BUCKET` under `<bucket>/<path>`. Switching over is still to do: rewrite the stored Supabase URLs to `R2_MEDIA_PUBLIC_URL/<bucket>/<path>`, move the 3 upload routes to R2, and keep the Supabase copies for a few weeks.
 
 ## Versioning / forced updates
 - The source of truth is `src-tauri/tauri.conf.json` `version` and `bundle.android.versionCode`. Bump both for a store release.
