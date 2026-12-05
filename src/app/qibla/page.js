@@ -265,16 +265,27 @@ export default function Qibla() {
     return (
         <section className="flex flex-col items-center justify-center min-h-[70vh] px-4 animate-fade-in bg-base-100">
             <button
-                className="flex items-center gap-2 mb-4 text-lg text-primary hover:text-green-600 font-semibold"
+                className="flex items-center gap-1.5 mb-3 mt-2 px-4 py-1.5 rounded-full text-base text-primary font-semibold bg-primary/10 border border-primary/30 shadow-[0_0_14px_rgba(52,211,153,0.25)] active:scale-95 transition-transform"
                 onClick={() => router.push("/")}
                 aria-label="Back to Home"
                 style={{ alignSelf: "flex-start" }}
             >
                 <FaAngleLeft /> Back
             </button>
-            <h2 className="text-2xl md:text-3xl font-bold text-primary mb-4">
-                Qibla Direction.
+            <h2
+                className="text-3xl md:text-4xl font-bold mb-1 bg-gradient-to-b from-[#fbeaa6] via-[#d4af37] to-[#8f6a1c] bg-clip-text text-transparent drop-shadow-[0_2px_6px_rgba(212,175,55,0.35)]"
+                style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+            >
+                Qibla Direction
             </h2>
+            {/* ornament divider */}
+            <svg viewBox="0 0 200 12" className="w-48 h-3 mb-6" aria-hidden="true">
+                <line x1="0" y1="6" x2="80" y2="6" stroke="#d4af37" strokeOpacity="0.6" strokeWidth="0.8" />
+                <line x1="120" y1="6" x2="200" y2="6" stroke="#d4af37" strokeOpacity="0.6" strokeWidth="0.8" />
+                <path d="M100 0 L105 6 L100 12 L95 6 Z" fill="#d4af37" />
+                <circle cx="88" cy="6" r="2" fill="none" stroke="#d4af37" strokeWidth="0.8" />
+                <circle cx="112" cy="6" r="2" fill="none" stroke="#d4af37" strokeWidth="0.8" />
+            </svg>
 
             {permissionError && (
                 <div className="alert alert-warning mb-4 max-w-2xl">
@@ -341,15 +352,32 @@ export default function Qibla() {
                             - Example: Device pointing East (90°) → ring rotates -90° → N points left
                             - All elements inside (N, E, S, W markers and compass face) rotate with the ring
                         */}
+                        {/* UI only: fixed dark base plate + glow behind the ring (does not rotate) */}
+                        <div
+                            aria-hidden="true"
+                            style={{
+                                position: "absolute",
+                                left: "50%",
+                                top: "50%",
+                                width: 372,
+                                height: 372,
+                                transform: "translate(-50%, -50%)",
+                                borderRadius: "50%",
+                                background: "radial-gradient(circle at 50% 30%, #1d2b23, #0a110d 70%)",
+                                boxShadow:
+                                    "0 30px 60px rgba(0,0,0,0.75), 0 0 50px rgba(52,211,153,0.18), inset 0 2px 2px rgba(255,255,255,0.12), inset 0 -6px 14px rgba(0,0,0,0.7)",
+                                pointerEvents: "none",
+                            }}
+                        />
                         <div
                             style={{
                                 position: "relative",
                                 width: 350,
                                 height: 350,
                                 borderRadius: "50%",
-                                background: "linear-gradient(145deg, #d4af37, #c9a961, #d4af37)",
+                                background: "linear-gradient(145deg, #f6e08f 0%, #d4af37 22%, #8f6a1c 50%, #d4af37 75%, #f3d98a 100%)",
                                 boxShadow:
-                                    "0 20px 40px rgba(0,0,0,0.3), inset 0 2px 5px rgba(255,255,255,0.3), inset 0 -2px 5px rgba(0,0,0,0.3)",
+                                    "0 12px 24px rgba(0,0,0,0.6), 0 0 40px rgba(212,175,55,0.3), inset 0 3px 4px rgba(255,255,255,0.55), inset 0 -4px 6px rgba(0,0,0,0.45)",
                                 display: "flex",
                                 justifyContent: "center",
                                 alignItems: "center",
@@ -366,12 +394,12 @@ export default function Qibla() {
                                     top: -7,
                                     left: "50%",
                                     transform: "translateX(-50%)",
-                                    color: "#374151",
+                                    color: "#3a2a08",
                                     fontWeight: "bold",
                                     fontSize: 22,
                                     fontFamily: "serif",
                                     zIndex: 15,
-                                    textShadow: "0 1px 2px rgba(0,0,0,0.3)",
+                                    textShadow: "0 1px 0 rgba(255,240,190,0.7), 0 -1px 1px rgba(0,0,0,0.35)",
                                 }}
                             >
                                 N
@@ -384,12 +412,12 @@ export default function Qibla() {
                                     right: 2,
                                     top: "50%",
                                     transform: "translateY(-50%)",
-                                    color: "#374151",
+                                    color: "#3a2a08",
                                     fontWeight: "bold",
                                     fontSize: 26,
                                     fontFamily: "serif",
                                     zIndex: 15,
-                                    textShadow: "0 1px 2px rgba(0,0,0,0.3)",
+                                    textShadow: "0 1px 0 rgba(255,240,190,0.7), 0 -1px 1px rgba(0,0,0,0.35)",
                                 }}
                             >
                                 E
@@ -402,12 +430,12 @@ export default function Qibla() {
                                     bottom: -10,
                                     left: "50%",
                                     transform: "translateX(-50%)",
-                                    color: "#374151",
+                                    color: "#3a2a08",
                                     fontWeight: "bold",
                                     fontSize: 26,
                                     fontFamily: "serif",
                                     zIndex: 15,
-                                    textShadow: "0 1px 2px rgba(0,0,0,0.3)",
+                                    textShadow: "0 1px 0 rgba(255,240,190,0.7), 0 -1px 1px rgba(0,0,0,0.35)",
                                 }}
                             >
                                 S
@@ -420,25 +448,71 @@ export default function Qibla() {
                                     left: -1,
                                     top: "50%",
                                     transform: "translateY(-50%)",
-                                    color: "#374151",
+                                    color: "#3a2a08",
                                     fontWeight: "bold",
                                     fontSize: 20,
                                     fontFamily: "serif",
                                     zIndex: 15,
-                                    textShadow: "0 1px 2px rgba(0,0,0,0.3)",
+                                    textShadow: "0 1px 0 rgba(255,240,190,0.7), 0 -1px 1px rgba(0,0,0,0.35)",
                                 }}
                             >
                                 W
                             </div>
 
+                            {/* UI only: engraved ornament band on the ring */}
+                            <svg
+                                viewBox="0 0 350 350"
+                                aria-hidden="true"
+                                style={{ position: "absolute", inset: 0, width: 350, height: 350, pointerEvents: "none" }}
+                            >
+                                <defs>
+                                    <linearGradient id="qr-plate" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0" stopColor="#fff1b8" />
+                                        <stop offset="0.5" stopColor="#e2c060" />
+                                        <stop offset="1" stopColor="#a67c22" />
+                                    </linearGradient>
+                                </defs>
+                                {/* recessed band so the engraving reads */}
+                                <circle cx="175" cy="175" r="166" fill="none" stroke="#6b4a12" strokeOpacity="0.28" strokeWidth="12" />
+                                {/* double engraved borders */}
+                                {[174, 171.5, 160.5, 158].map((r) => (
+                                    <circle key={r} cx="175" cy="175" r={r} fill="none" stroke="#4a3308" strokeOpacity="0.7" strokeWidth="0.8" />
+                                ))}
+                                {/* lattice: 8-point stars with small lozenges between */}
+                                {Array.from({ length: 48 }, (_, i) => i * 7.5)
+                                    .filter((a) => { const d = a % 90; return d > 14 && d < 76; })
+                                    .map((a) => (
+                                        <g key={a} transform={`rotate(${a} 175 175)`} fill="none" stroke="#4a3308" strokeOpacity="0.75" strokeWidth="0.8">
+                                            <rect x="171" y="5" width="8" height="8" fill="#f3d98a" fillOpacity="0.35" />
+                                            <rect x="171" y="5" width="8" height="8" transform="rotate(45 175 9)" />
+                                            <circle cx="175" cy="9" r="1.4" fill="#fff3c4" stroke="none" />
+                                            <path d="M175 9 m0 0" />
+                                        </g>
+                                    ))}
+                                {Array.from({ length: 48 }, (_, i) => i * 7.5 + 3.75)
+                                    .filter((a) => { const d = a % 90; return d > 14 && d < 76; })
+                                    .map((a) => (
+                                        <path key={a} d="M175 5.5 L177.5 9 L175 12.5 L172.5 9 Z" fill="#4a3308" fillOpacity="0.55" transform={`rotate(${a} 175 175)`} />
+                                    ))}
+                                {/* cardinal cartouches: plate behind the letter, chevrons pointing at it */}
+                                {[0, 90, 180, 270].map((a) => (
+                                    <g key={a} transform={`rotate(${a} 175 175)`} stroke="#4a3308" strokeWidth="0.9">
+                                        <path d="M161 1.5 H189 L193 9 L189 16.5 H161 L157 9 Z" fill="url(#qr-plate)" />
+                                        <path d="M142 3 L154 9 L142 15 L146 9 Z" fill="url(#qr-plate)" />
+                                        <path d="M208 3 L196 9 L208 15 L204 9 Z" fill="url(#qr-plate)" />
+                                    </g>
+                                ))}
+                            </svg>
+
                             {/* Inner golden ring */}
                             <div
                                 style={{
                                     position: "relative",
-                                    width: 330,
-                                    height: 330,
+                                    width: 316,
+                                    height: 316,
                                     borderRadius: "50%",
-                                    background: "linear-gradient(145deg, #c9a961, #d4af37)",
+                                    background: "linear-gradient(325deg, #f3d98a, #b8892c 45%, #6e4f12)",
+                                    boxShadow: "inset 0 2px 3px rgba(0,0,0,0.5)",
                                     display: "flex",
                                     justifyContent: "center",
                                     alignItems: "center",
@@ -452,13 +526,38 @@ export default function Qibla() {
                                         width: 310,
                                         height: 310,
                                         borderRadius: "50%",
-                                        background: "radial-gradient(circle, #f5f0e8, #e8dcc8)",
+                                        background: "radial-gradient(circle at 50% 35%, #21402f, #0d1f16 65%, #07120c)",
                                         display: "flex",
                                         justifyContent: "center",
                                         alignItems: "center",
-                                        boxShadow: "inset 0 0 20px rgba(0,0,0,0.1)",
+                                        boxShadow: "inset 0 0 30px rgba(0,0,0,0.85), inset 0 0 0 2px rgba(212,175,55,0.25)",
                                     }}
                                 >
+                                    {/* UI only: mandala, rings and degree numbers */}
+                                    <svg
+                                        viewBox="0 0 310 310"
+                                        aria-hidden="true"
+                                        style={{ position: "absolute", inset: 0, width: 310, height: 310, pointerEvents: "none" }}
+                                    >
+                                        <circle cx="155" cy="155" r="134" fill="none" stroke="#d4af37" strokeOpacity="0.45" strokeWidth="0.8" />
+                                        <circle cx="155" cy="155" r="98" fill="none" stroke="#34d399" strokeOpacity="0.55" strokeWidth="1.2" style={{ filter: "drop-shadow(0 0 4px rgba(52,211,153,0.7))" }} />
+                                        <circle cx="155" cy="155" r="52" fill="none" stroke="#d4af37" strokeOpacity="0.5" strokeWidth="0.8" />
+                                        {Array.from({ length: 12 }, (_, i) => i * 30).map((a) => (
+                                            <text
+                                                key={a}
+                                                x="155"
+                                                y="37"
+                                                textAnchor="middle"
+                                                fontSize="10"
+                                                fill="#e9cf7a"
+                                                fillOpacity="0.85"
+                                                transform={`rotate(${a} 155 155)`}
+                                            >
+                                                {a}
+                                            </text>
+                                        ))}
+                                    </svg>
+
                                     {/* Degree tick marks around the edge */}
                                     {[...Array(360)].map((_, i) => {
                                         const angle = i; // Each degree
@@ -474,7 +573,8 @@ export default function Qibla() {
                                                     position: "absolute",
                                                     width: isMajor ? 2.5 : 1.5,
                                                     height: isMajor ? 18 : 10,
-                                                    background: "#8B4513",
+                                                    background: isMajor ? "#f3d98a" : "rgba(212,175,55,0.55)",
+                                                    boxShadow: isMajor ? "0 0 4px rgba(243,217,138,0.6)" : "none",
                                                     transformOrigin: "center",
                                                     transform: `rotate(${angle}deg) translateY(-147px)`,
                                                 }}
@@ -505,6 +605,22 @@ export default function Qibla() {
                                             opacity: isApproximateQibla ? 0.75 : 1,
                                         }}
                                     >
+                                        {/* UI only: golden halo behind the Kaaba */}
+                                        <div
+                                            aria-hidden="true"
+                                            style={{
+                                                position: "absolute",
+                                                left: "50%",
+                                                top: -95,
+                                                width: 44,
+                                                height: 44,
+                                                transform: "translate(-50%, -50%)",
+                                                borderRadius: "50%",
+                                                border: "1.5px solid rgba(243,217,138,0.85)",
+                                                background: "radial-gradient(circle, rgba(243,217,138,0.35), rgba(243,217,138,0.05) 70%)",
+                                                boxShadow: "0 0 14px rgba(243,217,138,0.7)",
+                                            }}
+                                        />
                                         <img
                                             src="/kaabaIcon.png"
                                             alt="Kaaba"
@@ -520,7 +636,7 @@ export default function Qibla() {
                                                     ? `translate(-50%, -50%) rotate(${-qiblaDirection + deviceHeading}deg)`
                                                     : `translate(-50%, -50%) rotate(${-qiblaDirection}deg)`,
                                                 transition: "transform 180ms ease-out",
-                                                filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.4))",
+                                                filter: "drop-shadow(0 0 6px rgba(243,217,138,0.8)) drop-shadow(0 2px 3px rgba(0,0,0,0.6))",
                                             }}
                                         />
                                     </div>
@@ -547,38 +663,48 @@ export default function Qibla() {
                                                     zIndex: 10,
                                                 }}
                                             >
-                                                {/* Red half of needle (pointing up/north) */}
-                                                <div
+                                                {/* UI only: ornate needle, same length as before (100px each side of centre) */}
+                                                <svg
+                                                    viewBox="0 0 40 200"
+                                                    aria-hidden="true"
                                                     style={{
                                                         position: "absolute",
-                                                        left: "50%",
+                                                        left: -20,
                                                         top: -100,
-                                                        width: 0,
-                                                        height: 0,
-                                                        transform: "translateX(-50%)",
-                                                        borderLeft: "8px solid transparent",
-                                                        borderRight: "8px solid transparent",
-                                                        borderBottom: "100px solid var(--color-error )",
-                                                        zIndex: 12,
+                                                        width: 40,
+                                                        height: 200,
+                                                        overflow: "visible",
+                                                        filter: "drop-shadow(0 4px 4px rgba(0,0,0,0.55))",
                                                     }}
-                                                />
-
-                                                {/* Blackish gray half of needle (pointing down/south) */}
-                                                <div
-                                                    style={{
-                                                        position: "absolute",
-                                                        left: "50%",
-                                                        top: 0,
-                                                        width: 0,
-                                                        height: 0,
-                                                        transform: "translateX(-50%)",
-                                                        borderLeft: "8px solid transparent",
-                                                        borderRight: "8px solid transparent",
-                                                        borderTop: "100px solid #1c1a1a",
-                                                        filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.3))",
-                                                        zIndex: 11,
-                                                    }}
-                                                />
+                                                >
+                                                    <defs>
+                                                        <linearGradient id="qn-green" x1="0" y1="0" x2="1" y2="0">
+                                                            <stop offset="0" stopColor="#065f46" />
+                                                            <stop offset="0.5" stopColor="#34d399" />
+                                                            <stop offset="1" stopColor="#047857" />
+                                                        </linearGradient>
+                                                        <linearGradient id="qn-silver" x1="0" y1="0" x2="1" y2="0">
+                                                            <stop offset="0" stopColor="#94a3b8" />
+                                                            <stop offset="0.5" stopColor="#f8fafc" />
+                                                            <stop offset="1" stopColor="#cbd5e1" />
+                                                        </linearGradient>
+                                                        <linearGradient id="qn-gold" x1="0" y1="0" x2="1" y2="1">
+                                                            <stop offset="0" stopColor="#fff3c4" />
+                                                            <stop offset="0.5" stopColor="#d4af37" />
+                                                            <stop offset="1" stopColor="#7a5a16" />
+                                                        </linearGradient>
+                                                    </defs>
+                                                    {/* Qibla tip (up) */}
+                                                    <path d="M20 0 L28 84 L20 100 L12 84 Z" fill="url(#qn-green)" stroke="#d4af37" strokeWidth="1" style={{ filter: "drop-shadow(0 0 6px rgba(52,211,153,0.8))" }} />
+                                                    <path d="M20 14 V80" stroke="#f3d98a" strokeOpacity="0.8" strokeWidth="0.8" />
+                                                    {[34, 50, 66].map((y) => (
+                                                        <path key={y} d={`M20 ${y} q-4 4 0 8 q4 -4 0 -8`} fill="none" stroke="#f3d98a" strokeOpacity="0.8" strokeWidth="0.7" />
+                                                    ))}
+                                                    {/* tail (down) */}
+                                                    <path d="M20 100 L27 116 L20 200 L13 116 Z" fill="url(#qn-silver)" stroke="#d4af37" strokeWidth="1" />
+                                                    {/* gold star behind the centre cap */}
+                                                    <path d="M20 74 L26 94 L40 100 L26 106 L20 126 L14 106 L0 100 L14 94 Z" fill="url(#qn-gold)" stroke="#7a5a16" strokeWidth="0.6" />
+                                                </svg>
                                             </div>
                                         );
                                     })()}
@@ -589,10 +715,10 @@ export default function Qibla() {
                                             position: "absolute",
                                             width: 30,
                                             height: 30,
-                                            background: "radial-gradient(circle, #d4af37, #b8942c)",
+                                            background: "radial-gradient(circle at 35% 30%, #fff4c2, #d4af37 45%, #7a5a16)",
                                             borderRadius: "50%",
                                             boxShadow:
-                                                "0 2px 8px rgba(0,0,0,0.3), inset 0 1px 2px rgba(255,255,255,0.3)",
+                                                "0 4px 10px rgba(0,0,0,0.7), inset 0 -2px 3px rgba(0,0,0,0.35), 0 0 0 2px rgba(0,0,0,0.25)",
                                             zIndex: 11,
                                             left: "50%",
                                             top: "50%",
@@ -602,6 +728,22 @@ export default function Qibla() {
                                 </div>
                             </div>
                         </div>
+                        {/* UI only: fixed glass-dome sheen over the face (does not rotate, ignores touches) */}
+                        <div
+                            aria-hidden="true"
+                            style={{
+                                position: "absolute",
+                                left: "50%",
+                                top: "50%",
+                                width: 310,
+                                height: 310,
+                                transform: "translate(-50%, -50%)",
+                                borderRadius: "50%",
+                                background: "linear-gradient(170deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 35%, transparent 55%)",
+                                pointerEvents: "none",
+                                zIndex: 20,
+                            }}
+                        />
                     </div>
 
                     {/* iOS Compass Accuracy Display */}
@@ -637,28 +779,32 @@ export default function Qibla() {
                         </div>
                     )}
 
-                    {/* Calibration guide */}
-                    <div className="mt-4 flex flex-col items-center mt-[-5px]">
-                        <div
-                            className="border-4 border-info"
-                            style={{
-                                padding: "0",
-                                borderRadius: "12px",
-                                boxShadow: "0 4px 8px rgba(0,0,0,0.2)",
-                                overflow: "hidden",
-                            }}
-                        >
-                            <img
-                                src="/eight.gif"
-                                alt="Calibration guide"
-                                style={{
-                                    width: "160px",
-                                    height: "160px",
-                                    display: "block",
-                                }}
-                            />
-                        </div>
-                        <p className="mt-2 text-xs font-bold text-base-content opacity-80 text-center max-w-xs">
+                    {/* Calibration guide (UI only: animated SVG instead of the white-background GIF) */}
+                    <div className="mt-2 w-full max-w-[260px] flex flex-col items-center rounded-2xl px-4 pt-3 pb-3 bg-gradient-to-b from-[#12261c] to-[#0a130e] border border-primary/25 shadow-[0_12px_24px_rgba(0,0,0,0.55),0_0_18px_rgba(52,211,153,0.12),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                        <svg viewBox="0 0 200 110" className="w-full h-auto" aria-hidden="true">
+                            <defs>
+                                <path id="calib-8" d="M100 55 C125 18 178 18 178 55 C178 92 125 92 100 55 C75 18 22 18 22 55 C22 92 75 92 100 55 Z" />
+                            </defs>
+                            {/* faint track + flowing glow */}
+                            <use href="#calib-8" fill="none" stroke="#34d399" strokeOpacity="0.15" strokeWidth="6" />
+                            <use href="#calib-8" fill="none" stroke="#34d399" strokeWidth="1.6" strokeDasharray="6 7" strokeLinecap="round" style={{ filter: "drop-shadow(0 0 3px rgba(52,211,153,0.9))" }}>
+                                <animate attributeName="stroke-dashoffset" from="0" to="-26" dur="1s" repeatCount="indefinite" />
+                            </use>
+                            {/* phone travelling the figure-8 */}
+                            <g>
+                                <animateMotion dur="3.2s" repeatCount="indefinite" rotate="auto">
+                                    <mpath href="#calib-8" />
+                                </animateMotion>
+                                <g transform="rotate(90)">
+                                    <rect x="-9" y="-15" width="18" height="30" rx="4" fill="#0b1510" stroke="#d4af37" strokeWidth="1.6" />
+                                    <rect x="-6" y="-11" width="12" height="20" rx="1.5" fill="#34d399" fillOpacity="0.25" />
+                                    <path d="M0 -8 L3 -1 L0 -3 L-3 -1 Z" fill="#f3d98a" />
+                                    <circle cx="0" cy="12" r="1.2" fill="#d4af37" />
+                                </g>
+                            </g>
+                        </svg>
+                        <p className="mt-1 text-sm font-bold text-[#e9cf7a] tracking-wide">Calibrate Compass</p>
+                        <p className="mt-0.5 text-xs text-base-content/70 text-center">
                             Move your device in a figure-8 motion to set Direction
                         </p>
                     </div>
