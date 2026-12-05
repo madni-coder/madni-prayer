@@ -46,6 +46,7 @@ function isolatedBuild() {
     }
     // Source only: no deps, git, Rust target (43 GB), previous outputs, or a half-parked src/utils.
     const skip = ["/node_modules", "/.git", "/src-tauri/target", "/src-tauri/gen", "/ipa_output", "/ota-release", "/.next", "/out", "/src/utils", "/Users"];
+    fs.rmSync(path.join(work, "src/utils"), { recursive: true, force: true }); // leftovers from an interrupted run
     // ponytail: --delete keeps the copy exact.
     sh("rsync", ["-a", "--delete", ...skip.map((s) => `--exclude=${s}`), `${root}/`, `${work}/`]);
     const r = spawnSync("node", ["scripts/build-tauri.js"], { cwd: work, stdio: "inherit", env: { ...process.env, OTA_BUILD: "1" } });
