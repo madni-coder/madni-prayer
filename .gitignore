@@ -40,7 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-*package-lock.json
 # Android signing artifacts (do NOT commit)
 key.properties
 upload-keystore.jks
@@ -49,3 +48,6 @@ upload-keystore.jks
 
 # Signed OTA bundles produced by scripts/ota-publish.js
 /ota-release/
+
+# iOS build artifacts
+/ipa_output/
