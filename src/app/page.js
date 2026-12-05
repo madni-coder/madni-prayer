@@ -34,7 +34,7 @@ const sections = [
         accent: '#ec4899',
     },
     {
-        name: "Events & Programss",
+        name: "Events & Programs",
         href: "/events",
         icon: (
             <CalendarRange className="text-4xl lg:text-5xl text-rose-500 drop-shadow-[0_0_15px_rgba(244,63,94,0.5)]" />

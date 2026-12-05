@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { MapPin, Clock } from "lucide-react";
+import { MapPin, Clock, X } from "lucide-react";
 import CardLink from "./CardLink.client";
 import apiClient from "../lib/apiClient";
+import { getLocation } from "../lib/geo";
 
 // Same localStorage keys the /prayer-times page writes.
 const LS_DATA = "prayer_times_data";
@@ -65,22 +65,26 @@ const pad = (n) => String(n).padStart(2, "0");
 const hm = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
 // Small info stack beside the clock (city on the left, time/date on the right).
-function Side({ icon: Icon, color, main, sub }) {
+function Side({ icon: Icon, color, main, sub, noTruncate }) {
     return (
         <div className="flex flex-col items-center text-center min-w-0 gap-1">
             <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/[0.05] border border-amber-200/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_10px_rgba(0,0,0,0.5)]">
                 <Icon className={`w-4 h-4 ${color}`} />
             </span>
-            <span className="max-w-full truncate text-[12px] font-semibold text-slate-100">{main}</span>
+            <span className={`max-w-full text-[12px] font-semibold text-slate-100 ${noTruncate ? "whitespace-nowrap" : "truncate"}`}>{main}</span>
             {sub && <span className="max-w-full text-[10px] leading-tight font-bold text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.35)]">{sub}</span>}
         </div>
     );
 }
 
 export default function HomePrayerWidget({ onDelayedShow, onTap }) {
-    const router = useRouter();
     const [data, setData] = useState(null); // { timings, location }
     const [now, setNow] = useState(null);
+    const [modal, setModal] = useState(false);
+    const [q, setQ] = useState("");
+    const [results, setResults] = useState([]);
+    const [busy, setBusy] = useState(false);
+    const [err, setErr] = useState("");
 
     useEffect(() => {
         setNow(new Date());
@@ -108,6 +112,51 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
         return () => clearInterval(t);
     }, []);
 
+    // Debounced city search while the popup is open.
+    useEffect(() => {
+        if (!modal || q.trim().length < 2) { setResults([]); return; }
+        const t = setTimeout(async () => {
+            try {
+                const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=in&q=${encodeURIComponent(q.trim())}`, { headers: { "Accept-Language": "en" } });
+                setResults(await r.json());
+            } catch { setResults([]); }
+        }, 450);
+        return () => clearTimeout(t);
+    }, [q, modal]);
+
+    // Save the chosen place (same keys /prayer-times reads) and refresh the widget.
+    const pick = async (lat, lon, name) => {
+        setBusy(true); setErr("");
+        try {
+            const date = todayStr();
+            const { data: json } = await apiClient.get(`/api/api-prayerTimes?lat=${lat}&lon=${lon}&date=${date}`);
+            if (!json?.timings) throw new Error("no timings");
+            const loc = name || json?.city || "";
+            const fresh = { timings: json.timings, location: loc, date, lat: String(lat), lon: String(lon) };
+            setData(fresh);
+            try {
+                localStorage.setItem(LS_DATA, JSON.stringify(fresh));
+                localStorage.setItem(LS_CITY, JSON.stringify({ lat: String(lat), lon: String(lon), display_name: loc }));
+            } catch { }
+            setModal(false);
+        } catch { setErr("Could not load prayer times. Try again."); }
+        setBusy(false);
+    };
+
+    const useGps = async () => {
+        setBusy(true); setErr("");
+        try {
+            const { lat, lon } = await getLocation();
+            let name = "";
+            try {
+                const g = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`)).json();
+                const a = g?.address || {};
+                name = a.city || a.town || a.village || a.municipality || a.state_district || a.state || "";
+            } catch { }
+            await pick(lat, lon, name);
+        } catch { setErr("Please enable GPS and try again"); setBusy(false); }
+    };
+
     const list = data && now ? prayerList(data.timings, now) : [];
     const slot = now ? currentSlot(list, now) : null;
     const left = slot ? Math.max(0, Math.floor((slot.end - now) / 1000)) : null;
@@ -128,6 +177,7 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
     const [c1, c2] = urgent ? ["#f87171", "#fca5a5"] : ["#34d399", "#fbbf24"];
 
     return (
+        <>
         <CardLink
             href="/prayer-times"
             onDelayedShow={onDelayedShow}
@@ -140,7 +190,7 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
             <div
                 role="button"
                 className="min-w-0"
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); router.push("/prayer-times?city=1"); }}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); setModal(true); }}
             >
                 <Side icon={MapPin} color="text-amber-400" main={city} />
             </div>
@@ -214,9 +264,39 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
                 icon={Clock}
                 color="text-emerald-400"
                 main={now ? hm(now) : "—"}
+                noTruncate
                 sub="Current Time"
             />
             </div>
         </CardLink>
+        {modal && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4" onClick={() => setModal(false)}>
+                <div className="bg-base-100 rounded-2xl shadow-2xl w-full max-w-md border border-base-300 p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center justify-between">
+                        <h3 className="text-lg font-bold">Select Location</h3>
+                        <button className="p-2 rounded-lg hover:bg-base-200" onClick={() => setModal(false)} aria-label="Close"><X className="w-5 h-5" /></button>
+                    </div>
+                    <button disabled={busy} className="w-full bg-green-500 text-white font-semibold py-3 rounded-lg flex items-center justify-center gap-2 disabled:opacity-60" onClick={useGps}>
+                        <MapPin className="w-4 h-4" />{busy ? "Please wait..." : "Use My Current Location"}
+                    </button>
+                    {err && <p className="text-warning text-xs font-medium">{err}</p>}
+                    <input
+                        className="w-full bg-base-200 border border-base-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
+                        placeholder="Search for a city..." value={q} onChange={(e) => setQ(e.target.value)}
+                    />
+                    {results.length > 0 && (
+                        <div className="max-h-64 overflow-y-auto rounded-lg border border-base-300 bg-base-200">
+                            {results.map((r) => (
+                                <button key={r.place_id} disabled={busy} className="w-full text-left px-4 py-3 hover:bg-base-300 border-b border-base-300 last:border-b-0" onClick={() => pick(r.lat, r.lon, r.display_name)}>
+                                    <div className="font-medium">{r.display_name.split(",")[0]}</div>
+                                    <div className="text-sm opacity-60">{r.display_name.split(",").slice(1, 3).join(",").trim()}</div>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+        )}
+        </>
     );
 }
