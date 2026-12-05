@@ -14,17 +14,34 @@ function AnalogFace({ time }) {
         <line x1="50" y1="50" x2="50" y2={50 - len} strokeWidth={w} strokeLinecap="round" className={cls} transform={`rotate(${deg} 50 50)`} />
     );
     return (
-        <svg viewBox="0 0 100 100" className="w-12 h-12 shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]" aria-hidden="true">
-            <circle cx="50" cy="50" r="47" className="fill-base-300 stroke-warning/60" strokeWidth="3" />
-            <circle cx="50" cy="50" r="40" className="fill-base-100" />
+        <svg viewBox="0 0 100 100" className="w-14 h-14 shrink-0 drop-shadow-[0_6px_10px_rgba(0,0,0,0.55)]" aria-hidden="true">
+            <defs>
+                <linearGradient id="jt-rim" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#f3dc93" />
+                    <stop offset="0.5" stopColor="#a9812c" />
+                    <stop offset="1" stopColor="#e6c873" />
+                </linearGradient>
+                <radialGradient id="jt-dial" cx="50%" cy="35%" r="70%">
+                    <stop offset="0" stopColor="#263a2f" />
+                    <stop offset="1" stopColor="#0f1914" />
+                </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="48" fill="url(#jt-rim)" />
+            <circle cx="50" cy="50" r="43" fill="url(#jt-dial)" stroke="#000" strokeOpacity="0.4" strokeWidth="1" />
+            {/* faint 8-point star lattice */}
+            <g fill="none" stroke="#d4af37" strokeOpacity="0.18" strokeWidth="0.7">
+                <rect x="30" y="30" width="40" height="40" />
+                <rect x="30" y="30" width="40" height="40" transform="rotate(45 50 50)" />
+                <circle cx="50" cy="50" r="30" />
+            </g>
             {Array.from({ length: 12 }, (_, i) => (
-                <line key={i} x1="50" y1="13" x2="50" y2={i % 3 ? 17 : 20} strokeWidth={i % 3 ? 2 : 3.5} strokeLinecap="round"
-                    className={i % 3 ? "stroke-base-content/30" : "stroke-warning"} transform={`rotate(${i * 30} 50 50)`} />
+                <line key={i} x1="50" y1="10" x2="50" y2={i % 3 ? 14 : 17} strokeWidth={i % 3 ? 1.6 : 2.6} strokeLinecap="round"
+                    stroke="#e2c46e" strokeOpacity={i % 3 ? 0.6 : 1} transform={`rotate(${i * 30} 50 50)`} />
             ))}
-            {hand(hr * 30, 20, 5, "stroke-base-content")}
-            {hand(min * 6, 29, 3.5, "stroke-base-content/80")}
-            {hand(sec * 6, 32, 1.5, "stroke-primary")}
-            <circle cx="50" cy="50" r="3.5" className="fill-warning" />
+            {hand(hr * 30, 20, 4, "stroke-emerald-400")}
+            {hand(min * 6, 29, 3, "stroke-amber-300")}
+            {hand(sec * 6, 32, 1, "stroke-[#f5e6b8]")}
+            <circle cx="50" cy="50" r="3" fill="#1f6b4a" stroke="#e2c46e" strokeWidth="1.2" />
         </svg>
     );
 }
@@ -44,21 +61,24 @@ function DigitalClock() {
     hours = pad(hours);
 
     return (
-        <div className="flex items-center justify-between gap-2 rounded-2xl px-3.5 py-3 bg-gradient-to-br from-base-100 to-base-300/60 border border-white/[0.06] shadow-[0_10px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]">
-            <div className="flex items-center gap-2.5 min-w-0">
-                <AnalogFace time={time} />
-                <div>
-                    <p className="text-[10px] uppercase tracking-wider text-base-content/60 whitespace-nowrap">Current Time</p>
-                    <p className="text-[11px] text-base-content/40">
-                        {time.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}
-                    </p>
+        <div className="rounded-2xl p-px bg-gradient-to-r from-emerald-400/35 via-white/[0.06] to-amber-300/30 shadow-[0_12px_26px_rgba(0,0,0,0.5)]">
+            <div className="flex items-center justify-between gap-2 rounded-2xl px-3 py-3 bg-gradient-to-br from-[#16241c] via-[#121a15] to-[#14110d]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                    <AnalogFace time={time} />
+                    <div className="min-w-0">
+                        <p className="text-[10px] uppercase tracking-[0.15em] text-amber-200/80 whitespace-nowrap">Current Time</p>
+                        <p className="mt-1 inline-block px-2 py-0.5 rounded-full text-[10px] text-base-content/80 bg-white/[0.04] border border-white/10 whitespace-nowrap">
+                            {time.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}
+                        </p>
+                    </div>
                 </div>
-            </div>
-            <div className="flex items-baseline gap-1 shrink-0">
-                <span className="text-[26px] font-mono font-extrabold tabular-nums text-warning tracking-wide drop-shadow-[0_0_10px_rgba(250,204,21,0.25)]">
-                    {hours}:{minutes}<span className="text-base text-warning/70">:{seconds}</span>
-                </span>
-                <span className="text-xs font-bold text-warning/80">{ampm}</span>
+                <div className="flex items-baseline gap-0.5 shrink-0">
+                    <span className="text-[26px] font-semibold tabular-nums text-[#f5e6b8] drop-shadow-[0_0_8px_rgba(245,230,184,0.18)]">
+                        {hours}:{minutes}
+                    </span>
+                    <span className="text-sm font-medium tabular-nums text-[#f5e6b8]/75">:{seconds}</span>
+                    <span className="ml-0.5 text-[10px] font-semibold text-[#f5e6b8]/75">{ampm}</span>
+                </div>
             </div>
         </div>
     );
@@ -730,19 +750,26 @@ export default function JamatTimesPage() {
         <div className="min-h-screen bg-base-200 pb-12">
             <div className="w-full max-w-md mx-auto px-4 pt-3 flex flex-col gap-4">
                 {/* header */}
-                <div className="relative flex items-center justify-center">
+                <div className="grid grid-cols-[4.5rem_1fr_4.5rem] items-center">
                     <button
-                        className="absolute left-0 flex items-center gap-1 text-base text-primary font-semibold active:opacity-70"
+                        className="justify-self-start flex items-center gap-1.5 text-sm text-primary font-semibold active:opacity-70"
                         onClick={() => router.push("/")}
                         aria-label="Back to Home"
                     >
-                        <FaAngleLeft /> Back
+                        <span className="w-7 h-7 rounded-full flex items-center justify-center border border-amber-300/30 bg-primary/10">
+                            <FaAngleLeft />
+                        </span>
+                        Back
                     </button>
-                    <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                    <h1
+                        className="text-center whitespace-nowrap text-[clamp(18px,6vw,26px)] font-bold bg-gradient-to-r from-emerald-400 to-amber-300 bg-clip-text text-transparent"
+                        style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+                    >
                         Jama'at Times
                     </h1>
+                    <span aria-hidden="true" />
                 </div>
-                <p className="-mt-3 text-center text-xs text-base-content/60">
+                <p className="-mt-3 text-center text-xs text-amber-100/70">
                     <MapPin className="inline w-3 h-3 mr-1 text-primary" />
                     Bilaspur &amp; Raipur (C.G) only
                 </p>
@@ -756,12 +783,13 @@ export default function JamatTimesPage() {
                 )}
 
                 {/* search + filters */}
-                <div className="rounded-2xl p-4 bg-base-100 border border-white/[0.05] shadow-lg flex flex-col gap-3">
+                <div className="rounded-2xl p-px bg-gradient-to-r from-emerald-400/30 via-white/[0.05] to-amber-300/25 shadow-[0_12px_26px_rgba(0,0,0,0.45)]">
+                <div className="rounded-2xl p-3.5 bg-gradient-to-br from-[#16241c] via-[#121a15] to-[#14110d] flex flex-col gap-3">
                     <div className="relative">
-                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-primary/70 pointer-events-none" />
+                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-amber-200/70 pointer-events-none" />
                         <input
                             ref={masjidInputRef}
-                            className="input input-primary w-full h-12 pl-11 pr-10 rounded-xl bg-base-200"
+                            className="input w-full h-12 pl-11 pr-10 rounded-xl bg-black/25 border border-white/10! focus:border-primary/60! focus:outline-none placeholder:text-base-content/40"
                             value={selectedMasjid}
                             onChange={handleMasjidChange}
                             onKeyDown={handleMasjidKeyDown}
@@ -810,7 +838,7 @@ export default function JamatTimesPage() {
                         <button
                             onClick={handleAutoLocate}
                             disabled={autoLocating}
-                            className="btn btn-primary btn-outline flex-1 h-11 min-h-0 rounded-xl"
+                            className="btn flex-1 min-w-0 h-11 min-h-0 px-3 text-[13px] whitespace-nowrap flex-nowrap rounded-full border border-amber-300/25 bg-gradient-to-b from-emerald-700/60 to-emerald-900/60 text-amber-50 font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:from-emerald-700/80"
                         >
                             {autoLocating ? (
                                 <>
@@ -819,12 +847,12 @@ export default function JamatTimesPage() {
                                 </>
                             ) : (
                                 <>
-                                    <MapPin className="w-4 h-4" />
+                                    <MapPin className="w-4 h-4 text-amber-200" />
                                     Nearby Masjid
                                 </>
                             )}
                         </button>
-                        <label className="flex items-center gap-2 h-11 px-3 rounded-xl bg-base-200 border border-white/[0.05] text-sm text-primary cursor-pointer select-none">
+                        <label className="shrink-0 whitespace-nowrap flex items-center gap-1.5 h-11 px-2.5 rounded-full bg-black/25 border border-white/10 text-[13px] font-semibold text-primary cursor-pointer select-none">
                             <input
                                 type="checkbox"
                                 className="toggle toggle-sm toggle-primary"
@@ -835,6 +863,7 @@ export default function JamatTimesPage() {
                             Only Raipur
                         </label>
                     </div>
+                </div>
                 </div>
 
                 {mapEmbedUrl && (
@@ -850,7 +879,8 @@ export default function JamatTimesPage() {
                 )}
 
                 {/* jamat times */}
-                <div className="rounded-2xl bg-base-100 border border-white/[0.05] shadow-xl overflow-hidden">
+                <div className="rounded-2xl p-px bg-gradient-to-r from-emerald-400/25 via-white/[0.05] to-amber-300/20 shadow-[0_12px_26px_rgba(0,0,0,0.45)]">
+                <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-[#16241c] via-[#121a15] to-[#14110d]">
                     {selectedMasjidData && (
                         <div className="px-4 py-3 bg-gradient-to-r from-primary/15 to-transparent border-b border-white/[0.05] flex items-center gap-3">
                             <span className="shrink-0 w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center">
@@ -918,6 +948,7 @@ export default function JamatTimesPage() {
                             </div>
                         )}
                     </div>
+                </div>
                 </div>
                 {selectedMasjidData && (
                     <div className="text-center">
