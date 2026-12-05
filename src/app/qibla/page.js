@@ -181,7 +181,6 @@ export default function Qibla() {
 
         const handleOrientation = (e) => {
             if (!mounted) return;
-            console.log('TMPDBG orient', e.type, e.alpha, e.absolute);
             const heading = getHeadingFromEvent(e, prefersIOSHeading);
 
             if (heading != null) {
@@ -225,7 +224,6 @@ export default function Qibla() {
             }
         };
 
-        console.log('TMPDBG init', typeof DeviceOrientationEvent, 'ondeviceorientationabsolute' in window, window.isSecureContext);
         initCompass();
 
         return () => {
