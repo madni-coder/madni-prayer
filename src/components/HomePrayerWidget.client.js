@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { MapPin, Clock } from "lucide-react";
 import CardLink from "./CardLink.client";
 import apiClient from "../lib/apiClient";
@@ -77,6 +78,7 @@ function Side({ icon: Icon, color, main, sub }) {
 }
 
 export default function HomePrayerWidget({ onDelayedShow, onTap }) {
+    const router = useRouter();
     const [data, setData] = useState(null); // { timings, location }
     const [now, setNow] = useState(null);
 
@@ -135,7 +137,13 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
             <div className="absolute top-4 w-40 h-40 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative w-full grid grid-cols-[1fr_auto_1fr] items-center gap-1">
-            <Side icon={MapPin} color="text-amber-400" main={city} />
+            <div
+                role="button"
+                className="min-w-0"
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); router.push("/prayer-times?city=1"); }}
+            >
+                <Side icon={MapPin} color="text-amber-400" main={city} />
+            </div>
 
             {/* Clock dial */}
             <div className="relative w-[min(60vw,240px)] aspect-square">

@@ -155,6 +155,10 @@ export default function PrayerTimesPage() {
     const [modalGpsError, setModalGpsError] = useState(null); // error inside location modal
 
     useEffect(() => {
+        if (new URLSearchParams(window.location.search).get("city") === "1") setShowLocationModal(true);
+    }, []);
+
+    useEffect(() => {
         setNow(new Date());
         const timer = setInterval(() => setNow(new Date()), 1000);
         return () => clearInterval(timer);
