@@ -30,6 +30,32 @@ function run(cmd, args, env = {}) {
     if (r.status !== 0) throw new Error(`${cmd} ${args.slice(0, 4).join(" ")}… failed (${r.status ?? r.signal})`);
 }
 
+// Build in a throwaway copy so it never touches the live project: the build
+// does rm -rf .next and parks src/app/{api,admin,login}, which killed (or got
+// corrupted by) a running `npm run dev`. node_modules is an APFS clone (cp -c,
+// instant, copy-on-write) because Turbopack rejects symlinked node_modules.
+function isolatedBuild() {
+    const work = path.join(root, "..", ".raahe-ota-build"); // same volume as root, required for the clone
+    fs.mkdirSync(work, { recursive: true });
+    const sh = (cmd, args) => run(cmd, args);
+    // Fresh clone only when deps changed (package-lock differs).
+    const lock = (d) => { try { return fs.readFileSync(path.join(d, "package-lock.json"), "utf8"); } catch { return null; } };
+    if (!fs.existsSync(path.join(work, "node_modules")) || lock(work) !== lock(root)) {
+        fs.rmSync(path.join(work, "node_modules"), { recursive: true, force: true });
+        sh("cp", ["-cR", path.join(root, "node_modules"), path.join(work, "node_modules")]);
+    }
+    // Source only: no deps, git, Rust target (43 GB), previous outputs, or a half-parked src/utils.
+    const skip = ["/node_modules", "/.git", "/src-tauri/target", "/src-tauri/gen", "/ipa_output", "/ota-release", "/.next", "/out", "/src/utils", "/Users"];
+    // ponytail: --delete keeps the copy exact.
+    sh("rsync", ["-a", "--delete", ...skip.map((s) => `--exclude=${s}`), `${root}/`, `${work}/`]);
+    const r = spawnSync("node", ["scripts/build-tauri.js"], { cwd: work, stdio: "inherit", env: { ...process.env, OTA_BUILD: "1" } });
+    if (r.status !== 0) throw new Error(`isolated build failed (${r.status ?? r.signal}) — your project folder was not touched`);
+    fs.rmSync(path.join(root, "out"), { recursive: true, force: true });
+    fs.cpSync(path.join(work, "out"), path.join(root, "out"), { recursive: true });
+    // Keep downloaded PDFs for next time in both places.
+    if (fs.existsSync(path.join(work, "public/quran-pdfs"))) sh("rsync", ["-a", `${path.join(work, "public/quran-pdfs")}/`, `${path.join(root, "public/quran-pdfs")}/`]);
+}
+
 async function publishedVersion(base) {
     const res = await fetch(`${base}/manifest.json`, { cache: "no-store" });
     if (res.status === 404 || res.status === 403) return null; // nothing published yet
@@ -50,7 +76,7 @@ async function main() {
     const version = bumpPatch(current && semverCmp(current, shell) > 0 ? current : shell);
     console.log(`[ota] store version ${shell}, last OTA ${current ?? "none"} → publishing ${version} (min app ${minShell})`);
 
-    if (!process.argv.includes("--skip-build")) run("npm", ["run", "build:tauri"], { OTA_BUILD: "1" });
+    if (!process.argv.includes("--skip-build")) isolatedBuild();
 
     // Stage out/ minus the big never-changing assets (they stay in the store
     // binary and the plugin serves them from there, file by file).

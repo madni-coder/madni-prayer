@@ -3,7 +3,7 @@
     "version": "0.1.0",
     "private": true,
     "scripts": {
-        "dev": "npm run move-api && HOST=0.0.0.0 next dev --webpack",
+        "dev": "npm run move-api && HOST=0.0.0.0 next dev",
         "move-api": "if [ -d 'src/utils/api' ]; then rm -rf src/app/api && mv src/utils/api src/app/api; fi",
         "move-api-back": "if [ -e 'src/app/api' ]; then rm -rf src/utils/api && mkdir -p src/utils && mv src/app/api src/utils/api; fi",
         "delete:build": "rm -rf .next && rm -rf out",
@@ -11,6 +11,7 @@
         "build": "npm run move-api && npm run db:generate && npm run db:migrate && next build",
         "build:tauri": "node scripts/build-tauri.js",
         "ota:publish": "node scripts/ota-publish.js",
+        "ota": "bash scripts/ota-terminal.sh",
         "start": "next start",
         "lint": "eslint",
         "db:migrate": "prisma migrate",
