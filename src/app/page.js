@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
 import CardLink from "../components/CardLink.client";
-import AnimatedLooader from "../components/animatedLooader";
+import RhLoader from "../components/RhLoader.client";
 import {
     FaQuran,
     FaPeopleArrows,
@@ -32,14 +32,6 @@ const sections = [
         href: "/jamat-times",
         icon: <FaPeopleArrows className="text-4xl lg:text-5xl text-pink-500 drop-shadow-[0_0_15px_rgba(236,72,153,0.5)]" />,
         accent: '#ec4899',
-    },
-    {
-        name: "Events & Programs",
-        href: "/events",
-        icon: (
-            <CalendarRange className="text-4xl lg:text-5xl text-rose-500 drop-shadow-[0_0_15px_rgba(244,63,94,0.5)]" />
-        ),
-        accent: '#f43f5e',
     },
     {
         name: "Prayer Times",
@@ -80,6 +72,14 @@ const sections = [
         href: "/rewards",
         icon: <FaGift className="text-4xl lg:text-5xl text-pink-500 drop-shadow-[0_0_15px_rgba(236,72,153,0.5)]" />,
         accent: '#ec4899',
+    },
+    {
+        name: "Events & Programs",
+        href: "/events",
+        icon: (
+            <CalendarRange className="text-4xl lg:text-5xl text-rose-500 drop-shadow-[0_0_15px_rgba(244,63,94,0.5)]" />
+        ),
+        accent: '#f43f5e',
     },
     {
         name: "Aelaan Naama",
@@ -251,68 +251,16 @@ export default function Home() {
         };
     }, []);
 
-    // Helper function to trigger low intensity vibration on mobile
-    // Tries multiple fallbacks: standard Vibration API, Tauri haptics plugin,
-    // and other common WebView bridges. Nothing is done if no API exists.
-    const triggerVibration = useCallback(async () => {
-        if (typeof window === "undefined") return;
-
-        try {
-            // 1) Tauri Haptics Plugin - For Tauri mobile apps (iOS & Android)
-            if (window.__TAURI_INTERNALS__) {
-                try {
-                    const { vibrate, ImpactStyle } = await import('@tauri-apps/plugin-haptics');
-                    await vibrate(ImpactStyle.Light);
-                    return;
-                } catch (e) {
-                    console.debug('Tauri haptics not available:', e);
-                }
-            }
-
-            // 2) Standard web Vibration API
-            if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-                navigator.vibrate(15);
-                return;
-            }
-
-            // 3) React Native WebView bridge
-            if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === "function") {
-                window.ReactNativeWebView.postMessage(JSON.stringify({ type: "vibrate", duration: 15 }));
-                return;
-            }
-
-            // 4) Android/JavascriptInterface
-            if (window.Android && typeof window.Android.vibrate === "function") {
-                window.Android.vibrate(15);
-                return;
-            }
-            if (window.android && typeof window.android.vibrate === "function") {
-                window.android.vibrate(15);
-                return;
-            }
-
-            // 5) WKWebView iOS message handler
-            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.vibrate) {
-                window.webkit.messageHandlers.vibrate.postMessage({ duration: 15 });
-                return;
-            }
-        } catch (err) {
-            // swallow errors — vibration is non-essential
-            // eslint-disable-next-line no-console
-            console.warn("triggerVibration error:", err);
-        }
-    }, []);
-
     return (
         <main
-            className="flex min-h-screen flex-col items-center justify-start pt-3 sm:pt-8 bg-[#160e09] text-gray-100 p-4 sm:p-6 pb-24 sm:pb-32 relative overflow-hidden"
+            className="flex min-h-screen flex-col items-center justify-start pt-3 sm:pt-8 bg-[oklch(20.84%_0.008_17.911)] text-rh-cream p-4 sm:p-6 pb-24 sm:pb-32 relative overflow-hidden"
             style={{
                 paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 2rem)",
             }}
         >
             {/* Background Abstract Glows */}
-            <div className="absolute top-0 left-0 w-[40vw] h-[40vw] max-w-[500px] max-h-[500px] bg-emerald-600/15 rounded-full blur-[100px] pointer-events-none" />
-            <div className="absolute bottom-0 right-0 w-[40vw] h-[40vw] max-w-[500px] max-h-[500px] bg-blue-600/15 rounded-full blur-[100px] pointer-events-none" />
+            <div className="absolute top-0 left-0 w-[40vw] h-[40vw] max-w-[500px] max-h-[500px] bg-primary/15 rounded-full blur-[100px] pointer-events-none" />
+            <div className="absolute bottom-0 right-0 w-[40vw] h-[40vw] max-w-[500px] max-h-[500px] bg-rh-gold-dark/15 rounded-full blur-[100px] pointer-events-none" />
 
             <header className="text-center relative z-15 w-full max-w-4xl mx-auto">
                 <DownloadAppBanner />
@@ -328,7 +276,7 @@ export default function Home() {
                     <AppTitle />
 
                     {/ * Glowing underline accent * /}
-                    <div className="mt-[-2] sm:mt-4 h-[3px] w-32 sm:w-48 rounded-full bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_15px_rgba(52,211,153,0.8)] relative overflow-hidden">
+                    <div className="mt-[-2] sm:mt-4 h-[3px] w-32 sm:w-48 rounded-full bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_15px_rgba(30,184,84,0.8)] relative overflow-hidden">
                         <div className="absolute inset-0 w-[50%] bg-white/60 -translate-x-[200%] skew-x-[-30deg] animate-[shimmer_2.5s_infinite]" />
                     </div>
                 </div>
@@ -336,7 +284,7 @@ export default function Home() {
             </header>
             ===== end Raahe Hidayat title ===== */}
 
-            <HomePrayerWidget onDelayedShow={setShowLoader} onTap={triggerVibration} />
+            <HomePrayerWidget onDelayedShow={setShowLoader} />
 
             <div className="mt-5 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 w-full max-w-7xl relative z-15 px-0 sm:px-4">
                 {sections.map((section, idx) => {
@@ -355,7 +303,7 @@ export default function Home() {
                         "h-[140px] sm:h-[180px] w-full overflow-hidden";
 
                     const noticeHighlight = isNotice && unseenCount > 0
-                        ? " ring-2 ring-yellow-400/80 shadow-[0_0_20px_rgba(250,204,21,0.4)] border-yellow-500/50"
+                        ? " ring-2 ring-rh-gold/70 shadow-[0_0_20px_rgba(212,175,55,0.35)]"
                         : "";
 
                     return (
@@ -364,7 +312,7 @@ export default function Home() {
                             href={section.href}
                             className={baseClass + noticeHighlight}
                             onDelayedShow={setShowLoader}
-                            onTap={triggerVibration}
+                           
                         >
                             {/* Inner Glass Highlights Wrapper */}
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-3xl" style={{ backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(255,255,255,0.1) 0%, transparent 60%)' }} />
@@ -372,7 +320,7 @@ export default function Home() {
                             {/* Notification Badge */}
                             {isNotice && unseenCount > 0 && (
                                 <div className="absolute top-2 right-2 sm:top-3 sm:right-3 z-30">
-                                    <span className="flex items-center justify-center bg-gradient-to-br from-red-500 to-red-700 text-white font-bold text-xs sm:text-sm py-1 px-2.5 rounded-full border-2 border-[#162331] shadow-[0_4px_8px_rgba(239,68,68,0.6)] animate-pulse">
+                                    <span className="flex items-center justify-center bg-gradient-to-br from-red-500 to-red-700 text-white font-bold text-xs sm:text-sm py-1 px-2.5 rounded-full border-2 border-rh-surface shadow-[0_4px_8px_rgba(239,68,68,0.6)] animate-pulse">
                                         {unseenCount > 3 ? "3+" : unseenCount}
                                     </span>
                                 </div>
@@ -407,7 +355,7 @@ export default function Home() {
                             </div>
 
                             {/* Text */}
-                            <h2 className="relative z-20 text-xs sm:text-base font-bold text-center text-slate-300 group-hover:text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] transition-colors mt-1 px-1">
+                            <h2 className="relative z-20 text-xs sm:text-base font-bold text-center text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] transition-colors mt-1 px-1">
                                 {section.name}
                             </h2>
                         </CardLink>
@@ -415,11 +363,7 @@ export default function Home() {
                 })}
             </div>
 
-            {showLoader && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#060b14]/80 backdrop-blur-sm transition-opacity">
-                    <AnimatedLooader message="Please wait..." />
-                </div>
-            )}
+            {showLoader && <RhLoader message="Please wait..." />}
 
             <style jsx global>{`
                 @keyframes shimmer {

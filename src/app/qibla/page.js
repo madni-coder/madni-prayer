@@ -276,7 +276,7 @@ export default function Qibla() {
     return (
         <section className="flex flex-col items-center justify-center min-h-[70vh] px-4 animate-fade-in bg-base-100">
             <button
-                className="flex items-center gap-1.5 mb-3 mt-2 px-4 py-1.5 rounded-full text-base text-primary font-semibold bg-primary/10 border border-primary/30 shadow-[0_0_14px_rgba(52,211,153,0.25)] active:scale-95 transition-transform"
+                className="flex items-center gap-1.5 mb-3 mt-2 px-4 py-1.5 rounded-full text-base text-primary font-semibold bg-primary/10 border border-primary/30 shadow-[0_0_14px_rgba(30,184,84,0.25)] active:scale-95 transition-transform"
                 onClick={() => router.push("/")}
                 aria-label="Back to Home"
                 style={{ alignSelf: "flex-start" }}
@@ -284,7 +284,7 @@ export default function Qibla() {
                 <FaAngleLeft /> Back
             </button>
             <h2
-                className="text-3xl md:text-4xl font-bold mb-1 bg-gradient-to-b from-[#fbeaa6] via-[#d4af37] to-[#8f6a1c] bg-clip-text text-transparent drop-shadow-[0_2px_6px_rgba(212,175,55,0.35)]"
+                className="text-3xl md:text-4xl font-bold mb-1 text-primary"
                 style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
             >
                 Qibla Direction
@@ -374,7 +374,7 @@ export default function Qibla() {
                                 borderRadius: "50%",
                                 background: "radial-gradient(circle at 50% 30%, #1d2b23, #0a110d 70%)",
                                 boxShadow:
-                                    "0 30px 60px rgba(0,0,0,0.75), 0 0 50px rgba(52,211,153,0.18), inset 0 2px 2px rgba(255,255,255,0.12), inset 0 -6px 14px rgba(0,0,0,0.7)",
+                                    "0 30px 60px rgba(0,0,0,0.75), 0 0 50px rgba(30,184,84,0.18), inset 0 2px 2px rgba(255,255,255,0.12), inset 0 -6px 14px rgba(0,0,0,0.7)",
                                 pointerEvents: "none",
                             }}
                         />
@@ -554,7 +554,7 @@ export default function Qibla() {
                                         style={{ position: "absolute", inset: 0, width: 310, height: 310, pointerEvents: "none" }}
                                     >
                                         <circle cx="155" cy="155" r="134" fill="none" stroke="#d4af37" strokeOpacity="0.45" strokeWidth="0.8" />
-                                        <circle cx="155" cy="155" r="98" fill="none" stroke="#34d399" strokeOpacity="0.55" strokeWidth="1.2" />
+                                        <circle cx="155" cy="155" r="98" fill="none" stroke="#1eb854" strokeOpacity="0.55" strokeWidth="1.2" />
                                         <circle cx="155" cy="155" r="52" fill="none" stroke="#d4af37" strokeOpacity="0.5" strokeWidth="0.8" />
                                         {Array.from({ length: 12 }, (_, i) => i * 30).map((a) => (
                                             <text
@@ -692,7 +692,7 @@ export default function Qibla() {
                                                     <defs>
                                                         <linearGradient id="qn-green" x1="0" y1="0" x2="1" y2="0">
                                                             <stop offset="0" stopColor="#065f46" />
-                                                            <stop offset="0.5" stopColor="#34d399" />
+                                                            <stop offset="0.5" stopColor="#1eb854" />
                                                             <stop offset="1" stopColor="#047857" />
                                                         </linearGradient>
                                                         <linearGradient id="qn-silver" x1="0" y1="0" x2="1" y2="0">
@@ -803,21 +803,21 @@ export default function Qibla() {
                                 </linearGradient>
                             </defs>
                             {/* calm solid infinity track */}
-                            <use href="#calib-8" fill="none" stroke="#34d399" strokeOpacity="0.12" strokeWidth="10" />
+                            <use href="#calib-8" fill="none" stroke="#1eb854" strokeOpacity="0.12" strokeWidth="10" />
                             <use href="#calib-8" fill="none" stroke="url(#calib-gold)" strokeWidth="2.5" />
                             {/* direction chevrons */}
                             {[[27, 148, 90], [83, 148, 270], [27, 52, 270], [83, 52, 90]].map(([x, y, r]) => (
-                                <path key={`${x}${y}`} d="M-3 -4 L2 0 L-3 4" fill="none" stroke="#34d399" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" transform={`translate(${x} ${y}) rotate(${r})`} />
+                                <path key={`${x}${y}`} d="M-3 -4 L2 0 L-3 4" fill="none" stroke="#1eb854" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" transform={`translate(${x} ${y}) rotate(${r})`} />
                             ))}
                             {/* phone gliding along the 8 (stays upright) */}
                             <g>
                                 <animateMotion dur="4s" repeatCount="indefinite" rotate="auto">
                                     <mpath href="#calib-8" />
                                 </animateMotion>
-                                <circle r="15" fill="#34d399" fillOpacity="0.15" />
+                                <circle r="15" fill="#1eb854" fillOpacity="0.15" />
                                 <g transform="rotate(90)">
                                     <rect x="-8" y="-13" width="16" height="26" rx="4" fill="#0b1510" stroke="#f3d98a" strokeWidth="1.6" />
-                                    <rect x="-5.5" y="-9.5" width="11" height="17" rx="1.5" fill="#34d399" fillOpacity="0.3" />
+                                    <rect x="-5.5" y="-9.5" width="11" height="17" rx="1.5" fill="#1eb854" fillOpacity="0.3" />
                                     <path d="M0 -7 L3 0 L0 -2 L-3 0 Z" fill="#f3d98a" />
                                     <circle cx="0" cy="10.5" r="1" fill="#f3d98a" />
                                 </g>

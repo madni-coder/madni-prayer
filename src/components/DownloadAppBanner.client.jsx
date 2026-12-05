@@ -52,11 +52,11 @@ export default function DownloadAppBanner() {
     if (!visible) return null;
 
     return (
-        <div className="relative z-20 mb-5 w-full max-w-md rounded-2xl border border-white/10 bg-gradient-to-b from-[#101d2c]/90 via-[#0c1720]/90 to-[#0a1218]/90 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.04)] px-4 py-3.5">
+        <div className="relative z-20 mb-5 w-full max-w-md rounded-2xl border border-rh-gold/25 bg-gradient-to-b from-[#101d2c]/90 via-[#0c1720]/90 to-[#0a1218]/90 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.04)] px-4 py-3.5">
             <button
                 onClick={handleClose}
                 aria-label="Dismiss"
-                className="absolute right-3 top-3 flex items-center justify-center h-6 w-6 rounded-full text-gray-400 hover:text-gray-100 hover:bg-white/10 transition-colors"
+                className="absolute right-3 top-3 flex items-center justify-center h-6 w-6 rounded-full text-stone-400 hover:text-stone-100 hover:bg-white/10 transition-colors"
             >
                 <X size={14} />
             </button>
@@ -73,10 +73,10 @@ export default function DownloadAppBanner() {
                 </div>
 
                 <div className="min-w-0 text-left">
-                    <p className="text-[13.5px] font-semibold text-gray-100 leading-tight truncate">
+                    <p className="text-[13.5px] font-bold text-white leading-tight truncate">
                         Raahe Hidayat App
                     </p>
-                    <p className="text-[11.5px] text-gray-400 leading-tight truncate">
+                    <p className="text-[11.5px] font-bold text-white leading-tight truncate">
                         Faster access, offline &amp; notifications
                     </p>
                 </div>
@@ -91,8 +91,8 @@ export default function DownloadAppBanner() {
                 >
                     <FaGooglePlay size={15} className="text-white shrink-0" />
                     <span className="flex flex-col items-start gap-0.5 leading-tight">
-                        <span className="text-[8px] text-white tracking-wide">GET IT ON</span>
-                        <span className="text-[11.5px] font-semibold text-white">Google Play</span>
+                        <span className="text-[8px] font-bold text-white tracking-wide">GET IT ON</span>
+                        <span className="text-[11.5px] font-bold text-white">Google Play</span>
                     </span>
                 </a>
 
@@ -104,8 +104,8 @@ export default function DownloadAppBanner() {
                 >
                     <FaApple size={16} className="text-white shrink-0" />
                     <span className="flex flex-col items-start gap-0.5 leading-tight">
-                        <span className="text-[8px] text-white tracking-wide">Download on the</span>
-                        <span className="text-[11.5px] font-semibold text-white">App Store</span>
+                        <span className="text-[8px] font-bold text-white tracking-wide">Download on the</span>
+                        <span className="text-[11.5px] font-bold text-white">App Store</span>
                     </span>
                 </a>
             </div>

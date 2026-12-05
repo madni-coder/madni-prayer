@@ -53,7 +53,7 @@ function ViewThisMasjidContent() {
         return (
             <div className="min-h-screen flex flex-col items-center justify-center bg-base-100 text-base-content p-4">
                 <h1 className="text-2xl font-bold text-base-content/80">Masjid Not Found</h1>
-                <p className="text-neutral-500 mt-2 mb-6 text-center max-w-md">The masjid you are looking for does not exist or has been removed.</p>
+                <p className="text-stone-500 mt-2 mb-6 text-center max-w-md">The masjid you are looking for does not exist or has been removed.</p>
                 <button 
                     onClick={() => router.back()}
                     className="px-6 py-3 bg-primary/20 text-primary rounded-xl border border-primary/50 hover:bg-primary/30 transition-all font-semibold flex items-center gap-2"
@@ -90,7 +90,7 @@ function ViewThisMasjidContent() {
                 {/* Back Button */}
                 <div style={{ alignSelf: "flex-start" }}>
                     <button
-                        className="flex items-center gap-2 mb-2 mt-[-5] text-lg text-primary hover:text-green-600 font-semibold"
+                        className="flex items-center gap-2 mb-2 mt-[-5] text-lg text-primary hover:text-emerald-600 font-semibold"
                         onClick={() => router.back()}
                         aria-label="Go Back"
                     >
@@ -100,7 +100,7 @@ function ViewThisMasjidContent() {
 
                 {/* Top Area (Header) */}
                 <div className="flex flex-col mt-[-30] text-center">
-                    <h1 className="text-4xl font-extrabold text-primary mb-4 tracking-tight drop-shadow-sm break-words leading-tight">
+                    <h1 className="rh-heading text-4xl font-extrabold text-primary mb-4 tracking-tight drop-shadow-sm break-words leading-tight">
                         {masjid.masjidName}
                     </h1>
                    
@@ -112,7 +112,7 @@ function ViewThisMasjidContent() {
 
             {/* Details Content Container (Full Width) */}
             <div className="w-full px-4 sm:px-6 py-8 z-10 flex flex-col pb-20">
-                <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-6 shadow-lg border border-slate-700/50">
+                <div className="p-2">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {renderField("Colony", masjid.colony)}
                         {renderField("City", masjid.city)}
@@ -154,11 +154,7 @@ function ViewThisMasjidContent() {
 
 export default function ViewThisMasjidPage() {
     return (
-        <Suspense fallback={
-            <div className="min-h-screen flex items-center justify-center bg-base-100">
-                <AnimatedLooader message="Loading Masjid Details..." />
-            </div>
-        }>
+        <Suspense fallback={<div className="min-h-screen bg-base-100" />}>
             <ViewThisMasjidContent />
         </Suspense>
     );

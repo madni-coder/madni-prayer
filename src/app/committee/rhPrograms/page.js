@@ -15,9 +15,9 @@ const btnClass = (color, active) => {
     const map = {
         green: { on: "bg-emerald-500 border-2 border-emerald-500 text-white shadow-lg shadow-emerald-500/30 scale-[1.03]", off: "bg-transparent border-2 border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10" },
         red: { on: "bg-red-500 border-2 border-red-500 text-white shadow-lg shadow-red-500/30 scale-[1.03]", off: "bg-transparent border-2 border-red-500/50 text-red-400 hover:bg-red-500/10" },
-        blue: { on: "bg-blue-500 border-2 border-blue-500 text-white shadow-lg shadow-blue-500/30 scale-[1.03]", off: "bg-transparent border-2 border-blue-500/50 text-blue-400 hover:bg-blue-500/10" },
-        orange: { on: "bg-orange-500 border-2 border-orange-500 text-white shadow-lg shadow-orange-500/30 scale-[1.03]", off: "bg-transparent border-2 border-orange-500/50 text-orange-400 hover:bg-orange-500/10" },
-        purple: { on: "bg-purple-500 border-2 border-purple-500 text-white shadow-lg shadow-purple-500/30 scale-[1.03]", off: "bg-transparent border-2 border-purple-500/50 text-purple-400 hover:bg-purple-500/10" },
+        blue: { on: "bg-emerald-500 border-2 border-emerald-500 text-white shadow-lg shadow-emerald-500/30 scale-[1.03]", off: "bg-transparent border-2 border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10" },
+        orange: { on: "bg-yellow-500 border-2 border-yellow-500 text-white shadow-lg shadow-yellow-500/30 scale-[1.03]", off: "bg-transparent border-2 border-yellow-500/50 text-yellow-400 hover:bg-yellow-500/10" },
+        purple: { on: "bg-emerald-500 border-2 border-emerald-500 text-white shadow-lg shadow-emerald-500/30 scale-[1.03]", off: "bg-transparent border-2 border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10" },
     };
     const c = map[color] || map.green;
     return `${base} ${active ? c.on : c.off}`;
@@ -180,7 +180,7 @@ function EventCard({ event }) {
     };
 
     return (
-        <div className="w-full max-w-[420px] rounded-2xl overflow-hidden shadow-2xl border border-slate-700/60 bg-slate-900">
+        <div className="w-full max-w-[420px] overflow-hidden">
 
             {/* ── 1. Image Carousel (inside card, at the top) ── */}
             {imageUrls.length > 0 && <CardCarousel images={imageUrls} />}
@@ -190,13 +190,13 @@ function EventCard({ event }) {
 
             {/* ── 3. Description ── */}
             <div className="px-5 py-4 bg-slate-800/60">
-                <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-wrap">{event.description}</p>
+                <p className="text-stone-300 text-sm leading-relaxed whitespace-pre-wrap">{event.description}</p>
             </div>
 
             {/* ── 4. PDF Attachments ── */}
             {pdfAttachments.length > 0 && (
-                <div className="px-5 py-3 bg-slate-800/40 border-t border-slate-700/30 space-y-2">
-                    <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Attachments</p>
+                <div className="px-5 py-3 bg-slate-800/40 border-t border-stone-700/30 space-y-2">
+                    <p className="text-xs text-stone-400 font-semibold uppercase tracking-wider">Attachments</p>
                     {pdfAttachments.map((pdf, i) => (
                         <a key={i} href={pdf.url} target="_blank" rel="noopener noreferrer"
                             className="flex items-center gap-2 bg-red-900/30 border border-red-500/30 rounded-lg px-3 py-2 hover:bg-red-900/50 transition-colors active:scale-[0.98]">
@@ -212,7 +212,7 @@ function EventCard({ event }) {
 
             {/* ── 5. Vote Buttons ── */}
             {buttons.length > 0 && (
-                <div className="border-t border-slate-700/30">
+                <div className="border-t border-stone-700/30">
                     {!submitted ? (
                         <div className="px-5 py-4 flex gap-3 bg-slate-800/80">
                             {buttons.map((btn, i) => (
@@ -240,7 +240,7 @@ function EventCard({ event }) {
                 <>
                     <div className="h-px bg-slate-700/40 mx-5" />
                     <div className="px-5 py-4 bg-slate-800/60">
-                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                        <label className="block text-xs font-semibold text-stone-300 uppercase tracking-wider mb-2">
                             Your Comment
                         </label>
                         <textarea
@@ -249,10 +249,10 @@ function EventCard({ event }) {
                             value={comment}
                             onChange={(e) => e.target.value.length <= MAX_COMMENT && setComment(e.target.value)}
                             disabled={submitted}
-                            className="w-full bg-slate-700/60 border border-slate-600/50 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full bg-slate-700/60 border border-stone-600/50 rounded-xl px-4 py-3 text-sm text-white placeholder-stone-500 resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                         />
                         <div className="flex justify-end mt-1">
-                            <span className={`text-xs ${comment.length >= MAX_COMMENT ? "text-red-400" : "text-slate-500"}`}>
+                            <span className={`text-xs ${comment.length >= MAX_COMMENT ? "text-red-400" : "text-stone-500"}`}>
                                 {comment.length} / {MAX_COMMENT}
                             </span>
                         </div>
@@ -263,7 +263,7 @@ function EventCard({ event }) {
                             <button
                                 onClick={handleSubmit}
                                 disabled={!vote || submitting}
-                                className="w-full py-3 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-2"
+                                className="w-full py-3 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-emerald-600 to-emerald-600 hover:from-emerald-500 hover:to-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-2"
                             >
                                 {submitting ? (
                                     <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Submitting…</>
@@ -277,7 +277,7 @@ function EventCard({ event }) {
                                 )}
                             </button>
                             {!vote && (
-                                <p className="text-center text-slate-500 text-xs mt-2">Please select an option above to submit</p>
+                                <p className="text-center text-stone-500 text-xs mt-2">Please select an option above to submit</p>
                             )}
                             {submitError && (
                                 <p className="text-center text-red-400 text-xs mt-2">{submitError}</p>
@@ -333,7 +333,7 @@ export default function RhPrograms() {
         <main className="min-h-screen bg-base-100 flex flex-col">
 
             {/* ── Sticky Header ── */}
-            <div className="bg-gradient-to-r from-teal-600 to-emerald-600 px-5 py-4 flex items-center gap-3 sticky top-0 z-20 shadow-lg">
+            <div className="bg-gradient-to-r from-emerald-600 to-emerald-600 px-5 py-4 flex items-center gap-3 sticky top-0 z-20 shadow-lg">
                 <button onClick={() => router.back()} aria-label="Go back"
                     className="bg-white/20 hover:bg-white/30 rounded-full p-2 transition-colors shrink-0">
                     <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -354,7 +354,7 @@ export default function RhPrograms() {
                 {loading && (
                     <div className="flex flex-col items-center justify-center mt-20 gap-4">
                         <div className="w-12 h-12 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin" />
-                        <p className="text-slate-400 text-sm">Loading announcements…</p>
+                        <p className="text-stone-400 text-sm">Loading announcements…</p>
                     </div>
                 )}
 
@@ -372,12 +372,12 @@ export default function RhPrograms() {
                 {!loading && !error && events.length === 0 && (
                     <div className="flex flex-col items-center justify-center mt-20 gap-4 text-center">
                         <div className="w-20 h-20 rounded-full bg-slate-800/60 flex items-center justify-center">
-                            <svg className="w-10 h-10 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-10 h-10 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"
                                     d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                         </div>
-                        <p className="text-slate-400 text-sm">No announcements available yet.</p>
+                        <p className="text-stone-400 text-sm">No announcements available yet.</p>
                     </div>
                 )}
 

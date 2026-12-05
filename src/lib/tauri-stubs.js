@@ -18,6 +18,7 @@ export const onAction = async () => () => {};
 // Haptics
 export const vibrate = async () => {};
 export const ImpactStyle = { Light: 'Light', Medium: 'Medium', Heavy: 'Heavy' };
+export const impactFeedback = async () => {};
 
 // Geolocation / OS / Opener no-ops
 export const getCurrentPosition = async () => null;

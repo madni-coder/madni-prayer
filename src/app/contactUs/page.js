@@ -108,7 +108,7 @@ export default function ContactUs() {
                         </div>
 
                         <div className="text-center">
-                            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent mb-0 mr-4 mt-[-40]">
+                            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight rh-heading mb-0 mr-4 mt-[-40]">
                                 Contact Us
                             </h1>
                         </div>
@@ -138,7 +138,7 @@ export default function ContactUs() {
 
                     <div className="rounded-lg bg-card text-card-foreground shadow-sm hover:shadow-md transition-shadow duration-300">
                         <div className="p-6">
-                            <h3 className="text-center text-xl md:text-2xl font-semibold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent mb-6">Get in touch</h3>
+                            <h3 className="text-center text-xl md:text-2xl font-semibold rh-heading mb-6">Get in touch</h3>
 
                             <div className="grid grid-cols-1 gap-4">
                                 <div className="flex items-start gap-4">

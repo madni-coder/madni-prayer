@@ -60,7 +60,7 @@ export default function EventsListingPage() {
                         <Link href="/" className="p-2 -ml-2 rounded-full hover:bg-base-200 text-muted transition">
                             <ArrowLeft className="w-5 h-5" />
                         </Link>
-                        <h1 className="text-2xl font-bold text-primary flex items-center gap-2">
+                        <h1 className="rh-heading text-2xl font-bold text-primary flex items-center gap-2">
                             <CalendarRange className="w-6 h-6 text-primary" />
                             Events & Programs
                         </h1>
@@ -115,7 +115,7 @@ export default function EventsListingPage() {
                                             )}
                                             {event.gender && event.gender !== "Both" && (
                                                 <div className="mt-2 text-xs">
-                                                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-white font-medium ${event.gender === 'Female' ? 'bg-pink-500' : 'bg-blue-500'}`}>
+                                                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-white font-medium ${event.gender === 'Female' ? 'bg-yellow-500' : 'bg-emerald-500'}`}>
                                                         For {event.gender}
                                                     </span>
                                                 </div>

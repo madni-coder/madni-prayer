@@ -94,14 +94,14 @@ export default function MasjidListsPage() {
                 {/* Header Area */}
                 <div className="w-full flex flex-col -mt-10 mb-2 gap-2">
                     <button
-                        className="flex w-fit items-center gap-1 text-lg text-primary hover:text-green-600 font-semibold z-20"
+                        className="flex w-fit items-center gap-1 text-lg text-primary hover:text-emerald-600 font-semibold z-20"
                         onClick={() => router.push("/")}
                         aria-label="Back to Home"
                     >
                         <FaAngleLeft /> Back
                     </button>
                     
-                    <h1 className="text-center text-3xl font-bold tracking-wider text-primary uppercase m-0 drop-shadow-sm">
+                    <h1 className="rh-heading text-center text-3xl font-bold tracking-wider text-primary uppercase m-0 drop-shadow-sm">
                         ALL MASJIDS
                     </h1>
                 </div>
@@ -113,7 +113,7 @@ export default function MasjidListsPage() {
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search name or address..."
-                        className="w-full bg-base-200 border border-base-300 rounded-full py-3 px-5 text-sm text-base-content placeholder:text-neutral-500 focus:outline-none focus:border-primary/60 transition-colors shadow-inner"
+                        className="w-full bg-base-200 border border-base-300 rounded-full py-3 px-5 text-sm text-base-content placeholder:text-stone-500 focus:outline-none focus:border-primary/60 transition-colors shadow-inner"
                     />
                 </div>
 
@@ -143,7 +143,7 @@ export default function MasjidListsPage() {
                                     className="w-full bg-base-200 rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:bg-base-300 active:bg-base-300 transition-colors border border-base-300/50 shadow-sm"
                                 >
                                     <div className="flex items-center gap-4 flex-1">
-                                        <span className="text-xs font-semibold text-neutral-500 w-4 text-center shrink-0">
+                                        <span className="text-xs font-semibold text-stone-500 w-4 text-center shrink-0">
                                             {globalIndex}
                                         </span>
                                         <div className="text-2xl drop-shadow-md shrink-0">
@@ -160,7 +160,7 @@ export default function MasjidListsPage() {
                                             </p>
                                         </div>
                                     </div>
-                                    <FaChevronRight className="text-xs text-neutral-500 ml-3 flex-shrink-0" />
+                                    <FaChevronRight className="text-xs text-stone-500 ml-3 flex-shrink-0" />
                                 </div>
                             );
                         })
@@ -197,7 +197,7 @@ export default function MasjidListsPage() {
                                     }, [])
                                     .map((page, idx) => (
                                         page === '...' ? (
-                                            <span key={`ellipsis-${idx}`} className="text-xs text-neutral-500 px-1">...</span>
+                                            <span key={`ellipsis-${idx}`} className="text-xs text-stone-500 px-1">...</span>
                                         ) : (
                                             <button 
                                                 key={page}

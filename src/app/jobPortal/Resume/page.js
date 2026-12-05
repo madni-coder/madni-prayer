@@ -125,12 +125,12 @@ export default function ResumePage() {
             <div className="min-h-screen bg-gradient-to-br from-[#0a0f1e] via-[#0d1528] to-[#0a0f1e] flex items-center justify-center">
                 <div className="flex flex-col items-center gap-4">
                     <div className="relative">
-                        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-purple-500"></div>
+                        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-emerald-500"></div>
                         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                            <FaBriefcase className="text-purple-500 text-xl animate-pulse" />
+                            <FaBriefcase className="text-emerald-500 text-xl animate-pulse" />
                         </div>
                     </div>
-                    <p className="text-gray-400 font-medium">Loading your profile...</p>
+                    <p className="text-stone-400 font-medium">Loading your profile...</p>
                 </div>
             </div>
         );
@@ -142,35 +142,35 @@ export default function ResumePage() {
 
     if (error) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-[#0a0f1e] via-[#0d1528] to-[#0a0f1e] text-gray-200">
+            <div className="min-h-screen bg-gradient-to-br from-[#0a0f1e] via-[#0d1528] to-[#0a0f1e] text-stone-200">
                 {/* Header */}
-                <div className="bg-gradient-to-r from-[#1a1f35] to-[#141929] border-b border-purple-500/20 shadow-xl">
+                <div className="bg-gradient-to-r from-[#1a1f35] to-[#141929] border-b border-emerald-500/20 shadow-xl">
                     <div className="max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
                         <div className="flex items-center gap-2 sm:gap-4 mb-3 sm:mb-4">
                             <button
                                 onClick={handleBack}
-                                className="group flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-lg sm:rounded-xl transition-all duration-300 border border-white/10 hover:border-purple-500/50 text-sm sm:text-base"
+                                className="group flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-lg sm:rounded-xl transition-all duration-300 border border-white/10 hover:border-emerald-500/50 text-sm sm:text-base"
                             >
                                 <FaArrowLeft className="text-xs sm:text-sm group-hover:-translate-x-1 transition-transform duration-300" />
                                 <span className="font-medium">Back</span>
                             </button>
                         </div>
-                        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-500 to-purple-600">
+                        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold rh-heading">
                             My Profile
                         </h1>
                     </div>
                 </div>
 
                 <div className="max-w-4xl mx-auto px-3 sm:px-6 py-8 sm:py-12">
-                    <div className="bg-gradient-to-br from-purple-500/10 to-pink-500/10 backdrop-blur-sm border border-purple-500/30 rounded-3xl p-8 sm:p-12 text-center">
+                    <div className="bg-gradient-to-br from-emerald-500/10 to-yellow-500/10 backdrop-blur-sm border border-emerald-500/30 rounded-3xl p-8 sm:p-12 text-center">
                         <div className="mb-4 sm:mb-6">
-                            <FaBriefcase className="text-5xl sm:text-6xl text-purple-400 mx-auto mb-3 sm:mb-4" />
+                            <FaBriefcase className="text-5xl sm:text-6xl text-emerald-400 mx-auto mb-3 sm:mb-4" />
                             <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">No Profile Found</h2>
-                            <p className="text-gray-300 text-base sm:text-lg">Create your profile to start applying for jobs</p>
+                            <p className="text-stone-300 text-base sm:text-lg">Create your profile to start applying for jobs</p>
                         </div>
                         <button
                             onClick={handleApplyForJob}
-                            className="group inline-flex items-center gap-2 sm:gap-3 px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-[0_0_30px_rgba(168,85,247,0.5)] shadow-lg text-sm sm:text-base"
+                            className="group inline-flex items-center gap-2 sm:gap-3 px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-emerald-600 to-yellow-600 hover:from-emerald-700 hover:to-yellow-600 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-[0_0_30px_rgba(168,85,247,0.5)] shadow-lg text-sm sm:text-base"
                         >
                             <FaBriefcase className="text-base sm:text-lg group-hover:scale-110 transition-transform duration-300" />
                             <span className="font-bold">Apply for a Job</span>
@@ -186,15 +186,15 @@ export default function ResumePage() {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#0a0f1e] via-[#0d1528] to-[#0a0f1e] text-gray-200 pb-20">
+        <div className="min-h-screen bg-gradient-to-br from-[#0a0f1e] via-[#0d1528] to-[#0a0f1e] text-stone-200 pb-20">
             {/* Header */}
-            <div className="bg-gradient-to-r from-[#1a1f35] to-[#141929] border-b border-purple-500/20 shadow-xl">
+            <div className="bg-gradient-to-r from-[#1a1f35] to-[#141929] border-b border-emerald-500/20 shadow-xl">
                 <div className="max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-3 sm:mb-4">
                         <div className="flex items-center gap-2 sm:gap-4">
                             <button
                                 onClick={handleBack}
-                                className="group flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-lg sm:rounded-xl transition-all duration-300 border border-white/10 hover:border-purple-500/50 text-sm sm:text-base"
+                                className="group flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-lg sm:rounded-xl transition-all duration-300 border border-white/10 hover:border-emerald-500/50 text-sm sm:text-base"
                             >
                                 <FaArrowLeft className="text-xs sm:text-sm group-hover:-translate-x-1 transition-transform duration-300" />
                                 <span className="font-medium">Back</span>
@@ -202,7 +202,7 @@ export default function ResumePage() {
 
                             <button
                                 onClick={handleEdit}
-                                className="group flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-yellow-500 to-orange-600 hover:from-yellow-600 hover:to-orange-700 rounded-lg sm:rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-[0_0_25px_rgba(251,191,36,0.5)] shadow-lg text-sm sm:text-base"
+                                className="group flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-600 rounded-lg sm:rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-[0_0_25px_rgba(251,191,36,0.5)] shadow-lg text-sm sm:text-base"
                             >
                                 <FaEdit className="text-xs sm:text-sm group-hover:scale-110 transition-transform duration-300" />
                                 <span className="font-bold">Edit</span>
@@ -213,7 +213,7 @@ export default function ResumePage() {
 
                     </div>
 
-                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-500 to-purple-600">
+                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold rh-heading">
                         My Profile
                     </h1>
                 </div>
@@ -224,52 +224,52 @@ export default function ResumePage() {
                 {/* Name Section */}
                 <div className="mb-6 sm:mb-8">
                     <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2">{profile.fullName}</h2>
-                    <div className="h-1 w-16 sm:w-24 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"></div>
+                    <div className="h-1 w-16 sm:w-24 bg-gradient-to-r from-emerald-500 to-yellow-500 rounded-full"></div>
                 </div>
 
                 {/* Contact Information */}
                 <div className="grid sm:grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
-                    <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 hover:border-purple-500/50 transition-all duration-300">
-                        <div className="p-2 sm:p-3 bg-purple-500/20 rounded-lg shrink-0">
-                            <FaEnvelope className="text-purple-400 text-lg sm:text-xl" />
+                    <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 hover:border-emerald-500/50 transition-all duration-300">
+                        <div className="p-2 sm:p-3 bg-emerald-500/20 rounded-lg shrink-0">
+                            <FaEnvelope className="text-emerald-400 text-lg sm:text-xl" />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-gray-400 text-xs sm:text-sm">Email</p>
+                            <p className="text-stone-400 text-xs sm:text-sm">Email</p>
                             <p className="text-white font-medium text-sm sm:text-base break-all">{profile.email}</p>
                         </div>
                     </div>
 
                     {profile.mobile && (
-                        <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 hover:border-purple-500/50 transition-all duration-300">
-                            <div className="p-2 sm:p-3 bg-blue-500/20 rounded-lg shrink-0">
-                                <FaPhone className="text-blue-400 text-lg sm:text-xl" />
+                        <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 hover:border-emerald-500/50 transition-all duration-300">
+                            <div className="p-2 sm:p-3 bg-emerald-500/20 rounded-lg shrink-0">
+                                <FaPhone className="text-emerald-400 text-lg sm:text-xl" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-gray-400 text-xs sm:text-sm">Mobile</p>
+                                <p className="text-stone-400 text-xs sm:text-sm">Mobile</p>
                                 <p className="text-white font-medium text-sm sm:text-base">{profile.mobile}</p>
                             </div>
                         </div>
                     )}
 
-                    <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 hover:border-purple-500/50 transition-all duration-300">
-                        <div className="p-2 sm:p-3 bg-green-500/20 rounded-lg shrink-0">
-                            <FaMapMarkerAlt className="text-green-400 text-lg sm:text-xl" />
+                    <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 hover:border-emerald-500/50 transition-all duration-300">
+                        <div className="p-2 sm:p-3 bg-emerald-500/20 rounded-lg shrink-0">
+                            <FaMapMarkerAlt className="text-emerald-400 text-lg sm:text-xl" />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-gray-400 text-xs sm:text-sm">City</p>
+                            <p className="text-stone-400 text-xs sm:text-sm">City</p>
                             <p className="text-white font-medium text-sm sm:text-base">{profile.city}</p>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 hover:border-purple-500/50 transition-all duration-300">
-                        <div className="p-2 sm:p-3 bg-pink-500/20 rounded-lg shrink-0">
-                            <FaBriefcase className="text-pink-400 text-lg sm:text-xl" />
+                    <div className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 hover:border-emerald-500/50 transition-all duration-300">
+                        <div className="p-2 sm:p-3 bg-yellow-500/20 rounded-lg shrink-0">
+                            <FaBriefcase className="text-yellow-400 text-lg sm:text-xl" />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-gray-400 text-xs sm:text-sm">Job Category</p>
+                            <p className="text-stone-400 text-xs sm:text-sm">Job Category</p>
                             <p className="text-white font-medium text-sm sm:text-base">{profile.jobCategory}</p>
                             {profile.otherCategory && (
-                                <p className="text-gray-400 text-xs sm:text-sm mt-1">({profile.otherCategory})</p>
+                                <p className="text-stone-400 text-xs sm:text-sm mt-1">({profile.otherCategory})</p>
                             )}
                         </div>
                     </div>
@@ -278,7 +278,7 @@ export default function ResumePage() {
                 {/* Professional Details */}
                 <div className="space-y-4 sm:space-y-6">
                     {/* Expected Salary */}
-                    <div className="p-4 sm:p-6 bg-gradient-to-br from-emerald-500/10 to-teal-500/10 backdrop-blur-sm rounded-2xl border border-emerald-500/20">
+                    <div className="p-4 sm:p-6 bg-gradient-to-br from-emerald-500/10 to-emerald-500/10 backdrop-blur-sm rounded-2xl border border-emerald-500/20">
                         <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
                             <FaMoneyBillWave className="text-emerald-400 text-xl sm:text-2xl shrink-0" />
                             <h3 className="text-lg sm:text-xl font-bold text-white">Expected Salary</h3>
@@ -287,30 +287,30 @@ export default function ResumePage() {
                     </div>
 
                     {/* Experience */}
-                    <div className="p-4 sm:p-6 bg-gradient-to-br from-blue-500/10 to-indigo-500/10 backdrop-blur-sm rounded-2xl border border-blue-500/20">
+                    <div className="p-4 sm:p-6 bg-gradient-to-br from-emerald-500/10 to-emerald-500/10 backdrop-blur-sm rounded-2xl border border-emerald-500/20">
                         <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
-                            <FaClock className="text-blue-400 text-xl sm:text-2xl shrink-0" />
+                            <FaClock className="text-emerald-400 text-xl sm:text-2xl shrink-0" />
                             <h3 className="text-lg sm:text-xl font-bold text-white">Experience</h3>
                         </div>
-                        <p className="text-blue-300 text-base sm:text-lg">{profile.experience}</p>
+                        <p className="text-emerald-300 text-base sm:text-lg">{profile.experience}</p>
                     </div>
 
                     {/* Skills */}
-                    <div className="p-4 sm:p-6 bg-gradient-to-br from-purple-500/10 to-pink-500/10 backdrop-blur-sm rounded-2xl border border-purple-500/20">
+                    <div className="p-4 sm:p-6 bg-gradient-to-br from-emerald-500/10 to-yellow-500/10 backdrop-blur-sm rounded-2xl border border-emerald-500/20">
                         <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
-                            <FaTools className="text-purple-400 text-xl sm:text-2xl shrink-0" />
+                            <FaTools className="text-emerald-400 text-xl sm:text-2xl shrink-0" />
                             <h3 className="text-lg sm:text-xl font-bold text-white">Skills</h3>
                         </div>
-                        <p className="text-gray-300 text-base sm:text-lg leading-relaxed whitespace-pre-line break-words">{profile.skills}</p>
+                        <p className="text-stone-300 text-base sm:text-lg leading-relaxed whitespace-pre-line break-words">{profile.skills}</p>
                     </div>
 
                     {/* Address */}
-                    <div className="p-4 sm:p-6 bg-gradient-to-br from-orange-500/10 to-red-500/10 backdrop-blur-sm rounded-2xl border border-orange-500/20">
+                    <div className="p-4 sm:p-6 bg-gradient-to-br from-yellow-500/10 to-red-500/10 backdrop-blur-sm rounded-2xl border border-yellow-500/20">
                         <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
-                            <FaMapMarkerAlt className="text-orange-400 text-xl sm:text-2xl shrink-0" />
+                            <FaMapMarkerAlt className="text-yellow-400 text-xl sm:text-2xl shrink-0" />
                             <h3 className="text-lg sm:text-xl font-bold text-white">Address</h3>
                         </div>
-                        <p className="text-gray-300 text-base sm:text-lg leading-relaxed break-words">{profile.address}</p>
+                        <p className="text-stone-300 text-base sm:text-lg leading-relaxed break-words">{profile.address}</p>
                     </div>
 
                 </div>
@@ -324,7 +324,7 @@ export default function ResumePage() {
                         {/* Logout Button */}
                         <button
                             onClick={handleLogout}
-                            className="group w-full flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 rounded-xl transition-all duration-300 transform hover:scale-[1.02] hover:shadow-[0_8px_30px_rgba(59,130,246,0.4)] shadow-lg border border-blue-500/30"
+                            className="group w-full flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 rounded-xl transition-all duration-300 transform hover:scale-[1.02] hover:shadow-[0_8px_30px_rgba(59,130,246,0.4)] shadow-lg border border-emerald-500/30"
                         >
                             <FaSignOutAlt className="text-lg group-hover:scale-110 transition-transform duration-300" />
                             <span className="font-bold text-lg">Logout</span>
@@ -338,7 +338,7 @@ export default function ResumePage() {
                             <FaTrash className="text-base group-hover:scale-110 transition-transform duration-300" />
                             <span className="font-bold text-lg">Delete My Account</span>
                         </button>
-                        <p className="text-gray-500 text-xs text-center">This action cannot be undone</p>
+                        <p className="text-stone-500 text-xs text-center">This action cannot be undone</p>
                     </div>
                 </div>
             </div>
@@ -352,7 +352,7 @@ export default function ResumePage() {
                                 <FaTrash className="text-red-500 text-3xl" />
                             </div>
                             <h3 className="text-2xl sm:text-3xl font-bold text-white mb-3">Delete Account?</h3>
-                            <p className="text-gray-400 text-sm sm:text-base leading-relaxed">
+                            <p className="text-stone-400 text-sm sm:text-base leading-relaxed">
                                 Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently removed.
                             </p>
                         </div>

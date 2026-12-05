@@ -354,7 +354,7 @@ function ButtonField({ field, color }) {
     return (
         <>
             <button type="button" onClick={handleClick}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 bg-transparent hover:bg-amber-500/10 active:scale-[0.97] transition font-bold tracking-widest text-xs uppercase"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 bg-transparent hover:bg-yellow-500/10 active:scale-[0.97] transition font-bold tracking-widest text-xs uppercase"
                 style={{ borderColor: "#f59e0b", color: "#f59e0b" }}>
                 {field.label}
                 <ChevronDown className="w-3.5 h-3.5 -rotate-90 shrink-0" />
@@ -388,7 +388,7 @@ function PopupField({ field }) {
                 </button>
             ) : (
                 <button type="button" onClick={() => setPopupOpen(true)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 bg-transparent hover:bg-amber-500/10 active:scale-[0.97] transition font-bold tracking-widest text-xs uppercase"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 bg-transparent hover:bg-yellow-500/10 active:scale-[0.97] transition font-bold tracking-widest text-xs uppercase"
                     style={{ borderColor: "#f59e0b", color: "#f59e0b" }}>
                     {field.label || "View"}
                     <ChevronDown className="w-3.5 h-3.5 -rotate-90 shrink-0" />
@@ -410,7 +410,7 @@ function PopupField({ field }) {
 
 function FieldWrapper({ field, value, onChange }) {
     if (field.type === "divider") {
-        return <hr className="border-gray-200 my-2" />;
+        return <hr className="border-stone-200 my-2" />;
     }
     if (field.type === "heading") {
         const Tag = field.size || "h3";
@@ -512,15 +512,15 @@ function SuccessScreen({ schema, onReset }) {
 // ─── Draft / Not Found Screen ─────────────────────────────────────────────────
 function NotFoundScreen({ slug, isDraft }) {
     return (
-        <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50">
+        <div className="min-h-screen flex items-center justify-center p-4 bg-base-100">
             <div className="max-w-md w-full text-center space-y-4">
-                <div className="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center mx-auto">
-                    {isDraft ? <Clock className="w-8 h-8 text-gray-500" /> : <AlertCircle className="w-8 h-8 text-gray-500" />}
+                <div className="w-16 h-16 rounded-full bg-yellow-500/15 border border-yellow-500/30 flex items-center justify-center mx-auto">
+                    {isDraft ? <Clock className="w-8 h-8 text-stone-500" /> : <AlertCircle className="w-8 h-8 text-stone-500" />}
                 </div>
-                <h2 className="text-xl font-bold text-gray-900">
+                <h2 className="text-xl rh-heading">
                     {isDraft ? "This Page is Not Live Yet" : "Page Not Found"}
                 </h2>
-                <p className="text-gray-500 text-sm">
+                <p className="text-stone-500 text-sm">
                     {isDraft
                         ? "This event page is currently in Draft mode. Please check back later."
                         : `No event page found for "${slug}". The link may be incorrect.`}
@@ -684,20 +684,9 @@ export default function DynamicEventPage() {
         }
     };
 
-    if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-base-100">
-                <div className="flex items-center justify-center">
-                    <AnimatedLooader message="Loading event..." />
-                </div>
-            </div>
-        );
-    }
-
-    // Avoid flashing the NotFound screen for a very short moment during
-    // client-side navigation/hydration — keep showing the loader until the
-    // small delay passes (see showNotFound state/effect above).
-    if (!schema && !showNotFound) {
+    // While loading — and briefly after, so the NotFound screen doesn't flash
+    // during client-side navigation/hydration (see showNotFound above).
+    if (loading || (!schema && !showNotFound)) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-base-100">
                 <div className="flex items-center justify-center">
@@ -718,7 +707,7 @@ export default function DynamicEventPage() {
                     <Link href="/events" className="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-base-200 text-base-content transition">
                         <ArrowLeft className="w-5 h-5" />
                     </Link>
-                    <h1 className="text-2xl font-bold text-base-content">Event Registration</h1>
+                    <h1 className="rh-heading text-2xl font-bold text-base-content">Event Registration</h1>
                 </div>
             </div>
 
@@ -755,7 +744,7 @@ export default function DynamicEventPage() {
                             <button
                                 type="button"
                                 onClick={() => { setFillForOther(true); setFormData({}); }}
-                                className="mt-4 text-base font-semibold text-amber-500 underline underline-offset-2 hover:opacity-80 transition">
+                                className="mt-4 text-base font-semibold text-yellow-500 underline underline-offset-2 hover:opacity-80 transition">
                                 Fill the form for others ?
                             </button>
                         )}

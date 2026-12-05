@@ -97,6 +97,7 @@ Page → `useXContext()` → `apiClient` → `src/app/api/<route>/route.js` → 
 
 ## Navigation / how pages open
 - The home page (`src/app/page.js`) is a grid of section cards. Each is a `CardLink` (`src/components/CardLink.client.js`). On tap it calls `router.push(href)`, injects a full-screen `#global-navigation-loader` overlay into `document.body`, and polls `location.href` every 100 ms. The overlay is removed once the URL changes, or after 10 s.
+- **Theme / touch / loader:** DaisyUI `forest` is re-skinned to Emerald & Gold in `globals.css` (`@plugin "daisyui/theme"`), so prefer `base-*`/`primary`/`secondary` and the `rh-*` tokens over raw Tailwind palette colours. `TouchFeedback` (root layout) adds a gold ripple + light haptic (`src/lib/haptics.js`) to every tappable element on click; mark an element `data-no-touch-fx` if it does its own haptic (e.g. the tasbih counter). Page-open/loading states use `RhLoader` (logo `public/logo-sm.png` with a gold sweep); `CardLink` injects the same markup.
 - `TopNav` is rendered in the root layout and hides itself on `/admin`, `/login` and `/pdf-viewer`. `BottomNav` exists but is commented out. Full-screen modals add `body.bottom-nav-hidden`.
 - The admin area has its own `admin/layout.js`, with `AdminSidebar` and the logout that clears the cookie.
 - Detail pages are opened with query strings (`/events/view?slug=…`, `/local-stores/viewStore?id=…`) so they work in the static export (see above).

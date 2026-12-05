@@ -56,13 +56,18 @@ const paras = paraNames.map((p, i) => ({
     arabic: p.arabic,
 }));
 
-async function getPara() {
-    try {
-        const { data } = await apiClient.get("/api/api-quran");
-        return data.files;
-    } catch (err) {
-        throw new Error(err?.message || "Failed to fetch para files");
-    }
+// One shared request: React Strict Mode (dev) runs the effect twice, and
+// re-opening the page shouldn't refetch either. Cleared on failure so it retries.
+let paraPromise = null;
+function getPara() {
+    paraPromise ??= apiClient
+        .get("/api/api-quran")
+        .then(({ data }) => data.files)
+        .catch((err) => {
+            paraPromise = null;
+            throw new Error(err?.message || "Failed to fetch para files");
+        });
+    return paraPromise;
 }
 
 async function getSurahPdf(surahName) {
@@ -321,7 +326,7 @@ export default function Page() {
         <section className="flex flex-col items-center justify-center min-h-[70vh] px-4 pb-20 animate-fade-in bg-base-100">
             <div style={{ alignSelf: "flex-start" }}>
                 <button
-                    className="flex items-center gap-2 mb-4 mt-2 text-lg text-primary hover:text-green-600 font-semibold"
+                    className="flex items-center gap-2 mb-4 mt-2 text-lg text-primary hover:text-emerald-600 font-semibold"
                     onClick={() => router.push("/")}
                     aria-label="Back to Home"
                 >
@@ -331,7 +336,7 @@ export default function Page() {
             <h2 className="text-2xl md:text-3xl font-bold text-primary mb-4">
                 Quran Sharif
             </h2>
-            <div className="glass-card p-8 max-w-4xl w-full bg-base-200 text-base-content pl-4 mx-auto">
+            <div className="p-4 max-w-4xl w-full text-base-content pl-4 mx-auto">
 
                 {/* Toggle buttons for Surah/Para/Kanzul Imaan */}
                 {/* Theme Note moved to bottom; kept state and save handler only */}
@@ -358,7 +363,7 @@ export default function Page() {
                         Kanzul Imaan
                     </button>
                 </div>
-                <h1 className="text-primary text-xl font-bold mb-4">Reminder Note</h1>
+                <h1 className="rh-heading text-primary text-xl font-bold mb-4">Reminder Note</h1>
 
                 <div className="mt-6 w-full">
                     <textarea

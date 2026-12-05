@@ -757,7 +757,7 @@ export default function PrayerTimesPage() {
 
 
             {/* Header Section */}
-            <div className="w-full bg-base-100 border-b border-base-300 shadow-sm">
+            <div className="w-full">
                 <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 md:py-4">
 
                     {/* GPS warning banner — shown above back button */}
@@ -843,44 +843,6 @@ export default function PrayerTimesPage() {
                     <h1 className="text-xl md:text-3xl lg:text-4xl font-bold text-primary mb-4 md:mb-6 text-center">
                         Prayer Times
                     </h1>
-
-                    {/* Info Cards */}
-                    <div className="grid grid-cols-2 gap-3 md:gap-4">
-                        {/* Date Card */}
-                        <div className="bg-base-200 rounded-lg p-3 md:p-4 flex items-center gap-3 border border-base-300">
-                            <div className="p-2 md:p-2.5 bg-primary/10 rounded-lg">
-                                <Calendar className="w-5 h-5 md:w-6 md:h-6 text-primary" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="text-sm md:text-base text-base-content font-bold">
-                                    {now ? now.toLocaleDateString("en-US", {
-                                        weekday: "short",
-                                        month: "short",
-                                        day: "numeric",
-                                    }) : "—"}
-                                </p>
-                                <p className="text-xs text-white">
-                                    {now ? now.toLocaleDateString("en-US", {
-                                        year: "numeric",
-                                    }) : "—"}
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Time Card */}
-                        <div className="bg-base-200 rounded-lg p-3 md:p-4 flex items-center gap-3 border border-base-300">
-                            <div className="p-2 md:p-2.5 bg-green-500/10 rounded-lg">
-                                <FaClock className="w-5 h-5 md:w-6 md:h-6 text-green-500" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="text-xs text-white font-large mb-0.5">Current Time</p>
-                                <p className="text-sm md:text-base text-base-content font-bold font-mono tabular-nums whitespace-nowrap">
-                                    {now ? formatTime(now) : "—"}
-                                </p>
-
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -890,7 +852,7 @@ export default function PrayerTimesPage() {
 
                     {/* Countdown Section */}
                     <div className="lg:col-span-1">
-                        <div className="bg-base-100 rounded-xl shadow-lg p-3 md:p-6 border border-base-300 lg:sticky lg:top-6">
+                        <div className="p-3 md:p-6 lg:sticky lg:top-6">
 
                             <div className="flex flex-col items-center justify-center">
                                 {(() => {
@@ -904,7 +866,7 @@ export default function PrayerTimesPage() {
                                     const R = 90, C = 2 * Math.PI * R;
                                     const ka = (-90 + 360 * rem) * (Math.PI / 180);
                                     const urgent = timeLeftSeconds != null && timeLeftSeconds < 15 * 60;
-                                    const [c1, c2] = urgent ? ["#f87171", "#fca5a5"] : ["#34d399", "#fbbf24"];
+                                    const [c1, c2] = urgent ? ["#f87171", "#fca5a5"] : ["#1eb854", "#fbbf24"];
                                     const t = timeLeftSeconds ?? null;
                                     const units = [["Hours", t != null ? Math.floor(t / 3600) : null], ["Minutes", t != null ? Math.floor((t % 3600) / 60) : null], ["Seconds", t != null ? t % 60 : null]];
                                     const name = prayerTimes[currentIdx]?.displayName;
@@ -950,11 +912,11 @@ export default function PrayerTimesPage() {
                                                 <circle cx="100" cy="100" r="80" fill="url(#pt-face)" stroke="url(#pt-rim)" strokeWidth="0.8" />
                                                 <g clipPath="url(#pt-faceclip)">
                                                     {/* mihrab arch behind the title */}
-                                                    <path d="M62 66 V52 Q62 40 76 36 Q86 33 92 26 Q100 18 108 26 Q114 33 124 36 Q138 40 138 52 V66" fill="none" stroke="#34d399" strokeOpacity="0.12" strokeWidth="1" />
+                                                    <path d="M62 66 V52 Q62 40 76 36 Q86 33 92 26 Q100 18 108 26 Q114 33 124 36 Q138 40 138 52 V66" fill="none" stroke="#1eb854" strokeOpacity="0.12" strokeWidth="1" />
                                                     {/* skyline */}
                                                     <path
                                                         d="M20 134 V126 H30 V118 Q36 110 42 118 V126 H50 V112 H52 V104 L53 100 L54 104 V112 H56 V126 H66 V120 Q74 108 82 120 V126 H90 V114 Q100 98 110 114 V126 H118 V120 Q126 108 134 120 V126 H144 V112 H146 V104 L147 100 L148 104 V112 H150 V126 H158 V118 Q164 110 170 118 V126 H180 V134 Z"
-                                                        fill="#34d399" fillOpacity="0.1" transform="translate(0 40) scale(1 0.7)"
+                                                        fill="#1eb854" fillOpacity="0.1" transform="translate(0 40) scale(1 0.7)"
                                                     />
                                                     <rect x="0" y="134" width="200" height="66" fill="#000" fillOpacity="0.25" />
                                                 </g>
@@ -963,15 +925,6 @@ export default function PrayerTimesPage() {
                                                 {/* bottom ornament on the ring */}
                                                 <path d="M92 196 Q94 190 100 186 Q106 190 108 196" fill="#0e1f17" stroke="#fbbf24" strokeOpacity="0.8" strokeWidth="0.9" />
                                             </svg>
-
-                                            {/* LIVE pill */}
-                                            <span className="absolute top-[2%] right-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-400/25 text-[10px] font-bold tracking-widest text-emerald-100 shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
-                                                <span className="relative flex w-2 h-2">
-                                                    <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" />
-                                                    <span className="relative w-2 h-2 rounded-full bg-emerald-400" />
-                                                </span>
-                                                LIVE
-                                            </span>
 
                                             {/* hourglass + title */}
                                             <div className="absolute top-[17%] inset-x-0 flex flex-col items-center gap-1">

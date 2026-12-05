@@ -32,14 +32,14 @@ export default function NoticeFeed() {
             <div className="w-full max-w-xs mx-auto">
                 <div className="mb-8 flex items-center gap-4">
                     <button
-                        className="flex items-center gap-2 text-lg text-primary hover:text-green-600 font-semibold"
+                        className="flex items-center gap-2 text-lg text-primary hover:text-emerald-600 font-semibold"
                         onClick={() => router.push("/")}
                         aria-label="Back to Home"
                     >
                         <FaAngleLeft /> Back
                     </button>
 
-                    <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent ml-2 text-left">
+                    <h1 className="text-3xl md:text-4xl font-bold rh-heading ml-2 text-left">
                         Aelaan
                     </h1>
                 </div>

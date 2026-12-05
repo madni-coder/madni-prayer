@@ -1,78 +1,16 @@
 "use client";
 
-import React from "react";
-
+// In-page loading indicator: a small spinner (+ optional message). The big
+// logo loader (RhLoader) is shown only once, while a page is opening
+// (CardLink) — using it here too made two loaders appear back to back.
 export default function AnimatedLooader({ className = "", message = "Submitting..." }) {
-	return (
-		<div className={className} aria-live="polite">
-			<span className="loader" aria-hidden="true"></span>
-			<div className="loader-message">{message}</div>
-			<style jsx>{`
-        /* Compact primary-colored loader */
-        .loader {
-          width: 16px;
-          height: 16px;
-          position: relative;
-          left: -32px;
-          border-radius: 50%;
-          color: var(--primary-color, var(--color-primary, #FF3D00));
-          background: currentColor;
-          box-shadow: 32px 0 , -32px 0 ,  64px 0;
-          display: inline-block;
-        }
-
-        .loader::after {
-          content: '';
-          position: absolute;
-          left: -32px;
-          top: 0;
-          width: 16px;
-          height: 16px;
-          border-radius: 10px;
-          background: var(--primary-color, var(--color-primary, #FF3D00));
-          animation: move 3s linear infinite alternate;
-        }
-
-        @keyframes move {
-          0% , 5%{
-            left: -32px;
-            width: 16px;
-          }
-          15% , 20%{
-            left: -32px;
-            width: 48px;
-          }
-          30% , 35%{
-            left: 0px;
-            width: 16px;
-          }
-          45% , 50%{
-            left: 0px;
-            width: 48px;
-          }
-          60% , 65%{
-            left: 32px;
-            width: 16px;
-          }
-
-          75% , 80% {
-            left: 32px;
-            width: 48px;
-          }
-          95%, 100% {
-            left: 64px;
-            width: 16px;
-          }
-        }
-
-        .loader-message {
-          margin-top: 12px;
-          color: var(--loader-text-color, #666);
-          font-size: 13px;
-          text-align: center;
-        }
-      `}</style>
-		</div>
-	);
+    if (className.includes("inline")) {
+        return <span className={`loading loading-spinner loading-sm text-warning ${className}`} aria-label={message} />;
+    }
+    return (
+        <div className={`flex flex-col items-center gap-3 py-6 ${className}`} aria-live="polite">
+            <span className="loading loading-spinner loading-lg text-primary" />
+            {message && <span className="text-sm text-base-content/70">{message}</span>}
+        </div>
+    );
 }
-

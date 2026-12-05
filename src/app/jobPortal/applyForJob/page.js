@@ -17,7 +17,7 @@ import {
     FaCalendarAlt,
     FaVenusMars,
 } from "react-icons/fa";
-import AnimatedLooader from "../../../components/animatedLooader";
+import RhLoader from "../../../components/RhLoader.client";
 import apiClient from "../../../lib/apiClient";
 
 // Calculate age from dd/mm/yyyy string
@@ -205,7 +205,7 @@ export default function JobSeekersPage() {
     const computedAge = calculateAge(formData.dateOfBirth);
 
     return (
-        <div className="min-h-screen bg-[#09152a] text-gray-200 p-4 sm:p-6 pb-24">
+        <div className="min-h-screen bg-[#09152a] text-stone-200 p-4 sm:p-6 pb-24">
             <div className="max-w-4xl mx-auto">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-6">
@@ -219,21 +219,21 @@ export default function JobSeekersPage() {
                 </div>
 
                 <div className="text-center mb-8">
-                    <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">
+                    <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-2 rh-heading">
                         Apply for Job
                     </h1>
-                    <p className="text-gray-400 text-sm sm:text-base">
+                    <p className="text-stone-400 text-sm sm:text-base">
                         Fill out the form below to submit your application
                     </p>
                 </div>
 
                 {/* Success Message */}
                 {showSuccess && (
-                    <div className="mb-6 bg-green-500/20 border border-green-500 rounded-lg p-4 flex items-center gap-3 animate-pulse">
-                        <FaCheckCircle className="text-green-400 text-2xl" />
+                    <div className="mb-6 bg-emerald-500/20 border border-emerald-500 rounded-lg p-4 flex items-center gap-3 animate-pulse">
+                        <FaCheckCircle className="text-emerald-400 text-2xl" />
                         <div>
-                            <p className="font-semibold text-green-400">Application Submitted Successfully!</p>
-                            <p className="text-sm text-gray-300">Redirecting you back to jobs...</p>
+                            <p className="font-semibold text-emerald-400">Application Submitted Successfully!</p>
+                            <p className="text-sm text-stone-300">Redirecting you back to jobs...</p>
                         </div>
                     </div>
                 )}
@@ -241,12 +241,12 @@ export default function JobSeekersPage() {
                 {/* Form */}
                 <form
                     onSubmit={handleSubmit}
-                    className="bg-[#243447] rounded-xl p-4 sm:p-8 border border-[#2d3f54] shadow-xl"
+                    className="p-2 sm:p-4"
                 >
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                         {/* Full Name */}
                         <div className="md:col-span-2">
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-purple-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
                                 <FaUser />
                                 Full Name *
                             </label>
@@ -255,8 +255,8 @@ export default function JobSeekersPage() {
                                 name="fullName"
                                 value={formData.fullName}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.fullName ? "border-red-500" : "border-[#2d3f54]"
-                                    } rounded-lg focus:outline-none focus:border-purple-500 transition-colors text-white placeholder-gray-500`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.fullName ? "border-red-500" : "border-[#4a4126]"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500`}
                                 placeholder="Enter your full name"
                             />
                             {errors.fullName && (
@@ -266,7 +266,7 @@ export default function JobSeekersPage() {
 
                         {/* Email */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-purple-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
                                 <FaEnvelope />
                                 Email Address *
                             </label>
@@ -275,8 +275,8 @@ export default function JobSeekersPage() {
                                 name="email"
                                 value={formData.email}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.email ? "border-red-500" : "border-[#2d3f54]"
-                                    } rounded-lg focus:outline-none focus:border-purple-500 transition-colors text-white placeholder-gray-500`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.email ? "border-red-500" : "border-[#4a4126]"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500`}
                                 placeholder="your.email@example.com"
                             />
                             {errors.email && (
@@ -286,7 +286,7 @@ export default function JobSeekersPage() {
 
                         {/* Mobile */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-purple-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
                                 <FaPhone />
                                 Mobile Number *
                             </label>
@@ -298,8 +298,8 @@ export default function JobSeekersPage() {
                                 inputMode="numeric"
                                 pattern="[0-9]*"
                                 maxLength="15"
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.mobile ? "border-red-500" : "border-[#2d3f54]"
-                                    } rounded-lg focus:outline-none focus:border-purple-500 transition-colors text-white placeholder-gray-500`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.mobile ? "border-red-500" : "border-[#4a4126]"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500`}
                                 placeholder="9876543210"
                             />
                             {errors.mobile && (
@@ -309,7 +309,7 @@ export default function JobSeekersPage() {
 
                         {/* Date of Birth */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-purple-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
                                 <FaCalendarAlt />
                                 Date of Birth (dd/mm/yyyy)
                             </label>
@@ -321,13 +321,13 @@ export default function JobSeekersPage() {
                                     onChange={handleChange}
                                     inputMode="numeric"
                                     maxLength="10"
-                                    className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.dateOfBirth ? "border-red-500" : "border-[#2d3f54]"
-                                        } rounded-lg focus:outline-none focus:border-purple-500 transition-colors text-white placeholder-gray-500 pr-28`}
+                                    className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.dateOfBirth ? "border-red-500" : "border-[#4a4126]"
+                                        } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 pr-28`}
                                     placeholder="dd/mm/yyyy"
                                 />
                                 {/* Live Age Badge */}
                                 {computedAge !== null && (
-                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 bg-purple-600/80 text-white text-xs font-semibold px-2 py-1 rounded-full pointer-events-none">
+                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 bg-emerald-600/80 text-white text-xs font-semibold px-2 py-1 rounded-full pointer-events-none">
                                         Age: {computedAge} yrs
                                     </span>
                                 )}
@@ -336,7 +336,7 @@ export default function JobSeekersPage() {
                                 <p className="text-red-400 text-xs mt-1">{errors.dateOfBirth}</p>
                             )}
                             {computedAge !== null && (
-                                <p className="text-purple-300 text-xs mt-1">
+                                <p className="text-emerald-300 text-xs mt-1">
                                     ✓ Your age is <strong>{computedAge} years</strong>
                                 </p>
                             )}
@@ -344,7 +344,7 @@ export default function JobSeekersPage() {
 
                         {/* Gender */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-purple-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
                                 <FaVenusMars />
                                 Gender *
                             </label>
@@ -352,8 +352,8 @@ export default function JobSeekersPage() {
                                 name="gender"
                                 value={formData.gender}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.gender ? "border-red-500" : "border-[#2d3f54]"
-                                    } rounded-lg focus:outline-none focus:border-purple-500 transition-colors text-white`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.gender ? "border-red-500" : "border-[#4a4126]"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white`}
                             >
                                 <option value="">Select gender</option>
                                 {genderOptions.map((g) => (
@@ -369,7 +369,7 @@ export default function JobSeekersPage() {
 
                         {/* Job Category */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-purple-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
                                 <FaBriefcase />
                                 Job Category *
                             </label>
@@ -377,8 +377,8 @@ export default function JobSeekersPage() {
                                 name="jobCategory"
                                 value={formData.jobCategory}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.jobCategory ? "border-red-500" : "border-[#2d3f54]"
-                                    } rounded-lg focus:outline-none focus:border-purple-500 transition-colors text-white`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.jobCategory ? "border-red-500" : "border-[#4a4126]"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white`}
                             >
                                 <option value="">Select category</option>
                                 {jobCategories.map((category) => (
@@ -395,7 +395,7 @@ export default function JobSeekersPage() {
                         {/* Other Category Input */}
                         {formData.jobCategory === "Other" && (
                             <div>
-                                <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-purple-400">
+                                <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
                                     <FaBriefcase />
                                     Specify Job Category *
                                 </label>
@@ -404,8 +404,8 @@ export default function JobSeekersPage() {
                                     name="otherCategory"
                                     value={formData.otherCategory}
                                     onChange={handleChange}
-                                    className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.otherCategory ? "border-red-500" : "border-[#2d3f54]"
-                                        } rounded-lg focus:outline-none focus:border-purple-500 transition-colors text-white placeholder-gray-500`}
+                                    className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.otherCategory ? "border-red-500" : "border-[#4a4126]"
+                                        } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500`}
                                     placeholder="Enter your job category"
                                 />
                                 {errors.otherCategory && (
@@ -416,7 +416,7 @@ export default function JobSeekersPage() {
 
                         {/* Expected Salary */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-purple-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
                                 <FaRupeeSign />
                                 Expected Salary *
                             </label>
@@ -427,8 +427,8 @@ export default function JobSeekersPage() {
                                 onChange={handleChange}
                                 inputMode="numeric"
                                 pattern="[0-9]*"
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.expectedSalary ? "border-red-500" : "border-[#2d3f54]"
-                                    } rounded-lg focus:outline-none focus:border-purple-500 transition-colors text-white placeholder-gray-500`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.expectedSalary ? "border-red-500" : "border-[#4a4126]"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500`}
                                 placeholder="e.g., 50000"
                             />
                             {errors.expectedSalary && (
@@ -438,7 +438,7 @@ export default function JobSeekersPage() {
 
                         {/* Years of Experience */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-purple-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
                                 <FaClock />
                                 Years of Experience *
                             </label>
@@ -449,8 +449,8 @@ export default function JobSeekersPage() {
                                 onChange={handleChange}
                                 min="0"
                                 step="0.5"
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.experience ? "border-red-500" : "border-[#2d3f54]"
-                                    } rounded-lg focus:outline-none focus:border-purple-500 transition-colors text-white placeholder-gray-500`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.experience ? "border-red-500" : "border-[#4a4126]"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500`}
                                 placeholder=""
                             />
                             {errors.experience && (
@@ -460,7 +460,7 @@ export default function JobSeekersPage() {
 
                         {/* Skills */}
                         <div className="md:col-span-2">
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-purple-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
                                 <FaTools />
                                 Skills *
                             </label>
@@ -469,8 +469,8 @@ export default function JobSeekersPage() {
                                 value={formData.skills}
                                 onChange={handleChange}
                                 rows="3"
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.skills ? "border-red-500" : "border-[#2d3f54]"
-                                    } rounded-lg focus:outline-none focus:border-purple-500 transition-colors text-white placeholder-gray-500 resize-none`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.skills ? "border-red-500" : "border-[#4a4126]"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 resize-none`}
                                 placeholder=""
                             />
                             {errors.skills && (
@@ -480,7 +480,7 @@ export default function JobSeekersPage() {
 
                         {/* Full Address */}
                         <div className="md:col-span-2">
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-purple-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
                                 <FaMapMarkerAlt />
                                 Full Address *
                             </label>
@@ -489,8 +489,8 @@ export default function JobSeekersPage() {
                                 value={formData.address}
                                 onChange={handleChange}
                                 rows="2"
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.address ? "border-red-500" : "border-[#2d3f54]"
-                                    } rounded-lg focus:outline-none focus:border-purple-500 transition-colors text-white placeholder-gray-500 resize-none`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.address ? "border-red-500" : "border-[#4a4126]"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 resize-none`}
                                 placeholder="Enter your complete address"
                             />
                             {errors.address && (
@@ -500,7 +500,7 @@ export default function JobSeekersPage() {
 
                         {/* City */}
                         <div className="md:col-span-2">
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-purple-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
                                 <FaCity />
                                 City *
                             </label>
@@ -509,8 +509,8 @@ export default function JobSeekersPage() {
                                 name="city"
                                 value={formData.city}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.city ? "border-red-500" : "border-[#2d3f54]"
-                                    } rounded-lg focus:outline-none focus:border-purple-500 transition-colors text-white placeholder-gray-500`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.city ? "border-red-500" : "border-[#4a4126]"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500`}
                                 placeholder=""
                             />
                             {errors.city && (
@@ -530,7 +530,7 @@ export default function JobSeekersPage() {
                         </button>
                         <button
                             type="submit"
-                            className="flex-1 py-3 bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg"
+                            className="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-yellow-600 hover:from-emerald-600 hover:to-yellow-600 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg"
                         >
                             Submit Application
                         </button>
@@ -538,7 +538,7 @@ export default function JobSeekersPage() {
                 </form>
             </div>
 
-            {showLoader && <AnimatedLooader message="Submitting your application..." />}
+            {showLoader && <RhLoader message="Submitting your application..." />}
         </div>
     );
 }

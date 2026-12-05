@@ -4,6 +4,43 @@
     themes: forest --default;
 }
 
+/* Re-skin DaisyUI's "forest" theme with the Emerald & Gold palette (see the
+   theme section at the end of this file). Every bg-base-*, text-primary,
+   btn-primary, badge, input… across the app picks these up. */
+@plugin "daisyui/theme" {
+    name: "forest";
+    default: true;
+    prefersdark: true;
+    color-scheme: dark;
+    /* base-* = DaisyUI forest's original brown surfaces (user wants the old page bg) */
+    --color-base-100: oklch(20.84% 0.008 17.911);
+    --color-base-200: oklch(18.522% 0.007 17.911);
+    --color-base-300: oklch(16.203% 0.007 17.911);
+    --color-base-content: oklch(83.768% 0.001 17.911);
+    --color-primary: oklch(68.628% 0.185 148.958); /* DaisyUI forest's own green */
+    --color-primary-content: oklch(0% 0 0);
+    --color-secondary: #d4af37;
+    --color-secondary-content: #1a1405;
+    --color-accent: #f3d98a;
+    --color-accent-content: #1a1405;
+    --color-neutral: oklch(30.698% 0.039 171.364);
+    --color-neutral-content: oklch(86.139% 0.007 171.364);
+    --color-info: #5eead4;
+    --color-info-content: #03140d;
+    --color-success: #34d399;
+    --color-success-content: #03140d;
+    --color-warning: oklch(84.71% 0.199 83.87);
+    --color-warning-content: oklch(0% 0 0);
+    --color-error: #f87171;
+    --color-error-content: #1a0505;
+    --radius-selector: 1rem;
+    --radius-field: 1rem;   /* buttons, inputs, selects */
+    --radius-box: 1.5rem;   /* cards, modals, alerts */
+    --border: 1px;
+    --depth: 1;
+    --noise: 0;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -222,15 +259,15 @@ select,
 input,
 textarea,
 select {
-    border-color: #ffffff !important;
+    border-color: rgba(243, 217, 138, 0.28) !important;
 }
 
-/* Also ensure selects use a visible outline when focused (optional UX tweak) */
 select:focus,
 input:focus,
 textarea:focus {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(255,255,255,0.06);
+    border-color: rgba(52, 211, 153, 0.6) !important;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.12);
 }
 
 /* ==========================================================================
@@ -240,16 +277,28 @@ textarea:focus {
    /jamat-times header + clock + search cards, /qibla compass.
    Every new or redesigned screen should follow these rules:
 
-   • Palette: deep green-black surfaces, emerald (#34d399) for "live"/accent,
-     gold (#d4af37 / #f3d98a) for rims, borders, icons and headings,
-     cream (#f5e6b8) for big numbers. Red (#f87171) only for urgent states
-     (e.g. last 15 min of a salah).
+   • COLOUR RULES (user-approved, 2026-12-05 — use ONLY these):
+     - Green = DaisyUI forest primary (#1eb854 / `primary`, `text-primary`,
+       `bg-primary`, `rh-emerald`). Never the faded mint #34d399.
+     - Gold (#d4af37 / #f3d98a, `rh-gold*`) for rims, borders and icons on
+       the HOME page, TopNav and the themed screens (prayer clock, /qibla…).
+     - Inner pages: bright Tailwind yellow (`yellow-400/500/600`, #FFD700,
+       DaisyUI `warning`) instead of the faded gold.
+     - Titles: solid `primary`, never a two-colour gradient (`rh-heading`).
+     - Page backgrounds (home + inner pages) and TopNav: DaisyUI forest's
+       original brown base-* and each page's original bg classes.
+     - Home section cards keep their original navy-tint glass surface
+       (not rh-card). Home + TopNav icons keep their ORIGINAL multi-colours.
+     - Loader: opaque theme background, logo only (no app-name text).
+     - Cream (#f5e6b8) for big numbers. Red (#f87171) only for urgent states.
+     - No purple / pink / blue / teal / orange in new UI (except the
+       original home + TopNav icon colours).
    • Calm, not flashy: borders ~25–35% opacity, soft glows, no neon.
    • Surfaces: dark gradient (green → near-black → warm brown), 1px
      emerald→gold gradient border, deep drop shadow, faint top inset highlight.
    • 3D: metallic gold rims (light→dark→light gradient), glass sheen on top,
      inset shadows for depth.
-   • Type: headings in serif (Georgia) with emerald→gold gradient text;
+   • Type: headings in serif (Georgia), solid primary colour (no gradient);
      small labels uppercase + wide tracking in gold; numbers tabular.
    • Ornaments (optional, subtle): 8-point star, mihrab arch, thin gold
      divider with a small diamond.
@@ -259,7 +308,17 @@ textarea:focus {
    `text-rh-gold`, `bg-rh-surface`, `border-rh-gold/30`.
    ========================================================================== */
 @theme {
-    --color-rh-emerald: #34d399;
+    /* Softer corners app-wide (user: "sharp borders ko rounded karo"):
+       every rounded-* utility is one step rounder than Tailwind's default. */
+    --radius: 0.5rem;
+    --radius-xs: 0.25rem;
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.25rem;
+    --radius-2xl: 1.5rem;
+    --radius-3xl: 2rem;
+    --color-rh-emerald: #1eb854; /* = DaisyUI forest primary */
     --color-rh-emerald-deep: #065f46;
     --color-rh-gold: #d4af37;
     --color-rh-gold-light: #f3d98a;
@@ -274,21 +333,18 @@ textarea:focus {
 /* Card: dark surface + 1px emerald→gold gradient border (single element). */
 .rh-card {
     border: 1px solid transparent;
-    border-radius: 1rem;
+    border-radius: 1.5rem;
     background:
         linear-gradient(135deg, #16241c, #121a15 50%, #14110d) padding-box,
         linear-gradient(90deg, rgba(52, 211, 153, 0.32), rgba(255, 255, 255, 0.05), rgba(243, 217, 138, 0.28)) border-box;
     box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-/* Heading: serif with emerald→gold gradient text. */
+/* Heading: serif in the solid primary colour (no gradient, by request). */
 .rh-heading {
     font-family: Georgia, "Times New Roman", serif;
     font-weight: 700;
-    background: linear-gradient(90deg, #34d399, #f3d98a);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--color-primary);
 }
 
 /* Small uppercase gold label (e.g. "CURRENT TIME"). */
@@ -338,5 +394,156 @@ textarea:focus {
     border-radius: 9999px;
     background: linear-gradient(135deg, #f3dc93, #a9812c 50%, #e6c873);
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -3px 5px rgba(0, 0, 0, 0.4);
+}
+
+/* App-wide skin: background + DaisyUI components dressed in the theme.
+   Kept in @layer components so per-element Tailwind utilities still win. */
+@layer components {
+    /* Used by /quran, /qibla, /islamicStar panels; was never defined, so those
+       panels rendered with sharp corners. */
+    .glass-card {
+        border-radius: 1.5rem;
+    }
+    .card,
+    .modal-box,
+    .collapse {
+        border: 1px solid rgba(243, 217, 138, 0.16);
+        box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .modal-box {
+        background: linear-gradient(135deg, #16241c, #121a15 50%, #14110d);
+    }
+    .btn-secondary {
+        color: #1a1405;
+        background: linear-gradient(180deg, #f3dc93, #c9a43a);
+        border-color: rgba(143, 106, 28, 0.6);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .tab-active,
+    .tabs-boxed .tab-active {
+        color: #f3d98a;
+    }
+}
+
+/* ==========================================================================
+   TOUCH FEEDBACK — every tap gets a press-in, a gold ripple (TouchFeedback
+   component) and a light haptic. Opt out of the ripple/haptic with
+   data-no-touch-fx on the element or an ancestor.
+   ========================================================================== */
+@layer base {
+    :where(button, a[href], [role="button"], .btn, summary, label[for]) {
+        -webkit-tap-highlight-color: transparent;
+        transition: scale 0.12s ease, filter 0.12s ease;
+    }
+    /* elements with data-no-touch-fx (tasbih counter) handle their own press look */
+    :where(button, a[href], [role="button"], .btn, summary):active:not(:disabled):not([data-no-touch-fx]) {
+        scale: 0.96;
+        filter: brightness(1.15);
+    }
+}
+
+.rh-ripple {
+    position: fixed;
+    z-index: 2147483000;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 9999px;
+    pointer-events: none;
+    border: 2px solid rgba(243, 217, 138, 0.85);
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.35), rgba(243, 217, 138, 0.12) 60%, transparent 70%);
+    animation: rh-ripple 0.45s ease-out forwards;
+}
+@keyframes rh-ripple {
+    from { transform: scale(1); opacity: 1; }
+    to { transform: scale(7); opacity: 0; }
+}
+
+/* ==========================================================================
+   PAGE-OPEN LOADER — logo with a gold light sweeping over it like an
+   engraving catching the light.
+   Markup: CardLink overlay + RhLoader component. (No separate app-name text: the logo already says it.)
+   ========================================================================== */
+.rh-loader-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(circle at 50% 45%, rgba(6, 95, 70, 0.45), transparent 65%),
+        linear-gradient(180deg, #0f1712, #0b120e 60%, #120f0b);
+    animation: rh-fade-in 0.18s ease-out;
+}
+.rh-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+.rh-loader-logo {
+    position: relative;
+    width: min(62vw, 240px);
+    aspect-ratio: 2494 / 908;
+    filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.25));
+    animation: rh-breathe 2.4s ease-in-out infinite;
+}
+.rh-loader-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: sepia(0.5) brightness(0.75) contrast(1.1);
+}
+.rh-loader-logo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    -webkit-mask: url("/logo-sm.png") center / contain no-repeat;
+    mask: url("/logo-sm.png") center / contain no-repeat;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 240, 190, 0.95) 48%, rgba(212, 175, 55, 0.8) 52%, transparent 70%) 0 0 / 250% 100% no-repeat;
+    mix-blend-mode: screen;
+    animation: rh-sweep 1.8s ease-in-out infinite;
+}
+.rh-loader-bar {
+    position: relative;
+    width: 120px;
+    height: 2px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: rgba(243, 217, 138, 0.15);
+}
+.rh-loader-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, #34d399, #f3d98a, transparent);
+    animation: rh-bar 1.1s ease-in-out infinite;
+}
+.rh-loader-text {
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(243, 217, 138, 0.75);
+}
+@keyframes rh-sweep {
+    from { background-position: 100% 0; }
+    to { background-position: -50% 0; }
+}
+@keyframes rh-breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+}
+@keyframes rh-bar {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+}
+@keyframes rh-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .rh-loader-logo, .rh-loader-logo::after, .rh-loader-bar::after { animation-duration: 4s; }
 }
 /* ======================= end Emerald & Gold theme ======================= */

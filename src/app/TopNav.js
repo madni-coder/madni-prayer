@@ -153,7 +153,7 @@ export default function TopNav() {
             <div className="w-full px-4 lg:px-8 py-2 mt-6 flex items-center justify-between gap-3">
                 <Link href="/" className="flex items-center gap-2 flex-shrink-0">
                     <img
-                        src="/logo.png"
+                        src="/logo-sm.png"
                         alt="Raah-e-Hidayat Logo"
                         className="w-24 h-auto md:w-10 md:h-10 object-contain"
                     />

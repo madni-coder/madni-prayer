@@ -64,7 +64,7 @@ export default function DownloadPage() {
                         <FaStar className="text-[10px]" /> Official App
                     </span>
 
-                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight text-primary mb-5">
+                    <h1 className="rh-heading text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight text-primary mb-5">
                         Download Our App
                     </h1>
 

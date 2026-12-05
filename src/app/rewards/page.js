@@ -156,21 +156,21 @@ const RewardsPage = () => {
             <div className="w-full max-w-md px-4">
                 <div className="mb-2 flex items-center gap-4">
                     <button
-                        className="flex items-center gap-2 text-lg text-primary hover:text-green-600 font-semibold"
+                        className="flex items-center gap-2 text-lg text-primary hover:text-emerald-600 font-semibold"
                         onClick={() => router.push("/")}
                         aria-label="Back to Home"
                     >
                         <FaAngleLeft /> Back
                     </button>
 
-                    <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent flex-1 text-center">
+                    <h1 className="text-3xl md:text-4xl font-bold rh-heading flex-1 text-center">
                         Rewards
                     </h1>
                 </div>
             </div>
             {/* Winner Announcement Card */}
             <div
-                className="w-full max-w-md mx-auto bg-base-100 rounded-2xl p-3 mb-2 shadow-lg"
+                className="w-full max-w-md mx-auto p-3 mb-2"
                 style={{
                     textAlign: "center",
                     position: "relative",
@@ -287,7 +287,7 @@ const RewardsPage = () => {
                     </svg>
                 </div>
                 <div className="flex justify-center mb-1">
-                    <div className="alert alert-success py-2 px-4 rounded-lg shadow text-lg text-white font-bold w-fit mx-auto">
+                    <div className="rh-btn py-2 px-4 text-lg font-bold w-fit mx-auto">
                         🎉 Congratulations!
                     </div>
                 </div>
@@ -303,7 +303,7 @@ const RewardsPage = () => {
                     {goldWinner ? goldWinner.fullName : "No winner"}
                 </div>
 
-                <div className="text-sm font-semibold mb-2" style={{ color: "#93C5FD" }}>
+                <div className="text-sm font-semibold mb-2" style={{ color: "#34d399" }}>
                     To Get Rank 1 on Durood Sharif Reciting
                 </div>
                 {/* Theme-based address for gold winner */}
@@ -343,7 +343,7 @@ const RewardsPage = () => {
                     <div className="text-sm  text-white-content/60 font-semibold tracking-wide uppercase">
                         From
                     </div>
-                    <div className="px-3 py-1 rounded-full bg-gradient-to-r from-indigo-600 to-indigo-400 text-white font-bold text-sm">
+                    <div className="px-3 py-1 rounded-full bg-gradient-to-r from-emerald-600 to-emerald-400 text-white font-bold text-sm">
                         {formatDateDMY(weekRange.from)}
                     </div>
                     <div className="text-sm text-white-content/60 ">To</div>
@@ -397,7 +397,7 @@ const RewardsPage = () => {
                                         <td className="px-0 py-1 align-top break-words whitespace-normal font-medium text-[15px]" style={{ width: '42%' }}>
                                             {user.empty ? "-" : user.fullName}
                                         </td>
-                                        <td className="py-1 align-top text-gray-400 break-words whitespace-normal">
+                                        <td className="py-1 align-top text-stone-400 break-words whitespace-normal">
                                             {user.empty ? "-" : user.address || "-"}
                                         </td>
                                         <td className="px-0 py-1 text-right font-semibold whitespace-nowrap" style={{ width: 70 }}>
@@ -470,14 +470,14 @@ const RewardsPage = () => {
                                 </div>
                             </div>
                             <div className="flex flex-col items-center">
-                                <div className="w-0.5 h-4 bg-gradient-to-b from-yellow-200 to-yellow-400 rounded" />
+                                <div className="w-0.5 h-4 bg-gradient-to-b from-yellow-100 to-yellow-400 rounded" />
                                 <FaArrowDown className="my-0 text-yellow-500" />
-                                <div className="w-0.5 h-4 bg-gradient-to-b from-yellow-200 to-yellow-400 rounded" />
+                                <div className="w-0.5 h-4 bg-gradient-to-b from-yellow-100 to-yellow-400 rounded" />
                             </div>
 
                             <div className="flex items-center gap-2">
                                 <div>
-                                    <div className="w-14 h-14 rounded-full bg-gradient-to-br from-indigo-400 to-indigo-600 flex items-center justify-center text-white text-xl shadow-lg">
+                                    <div className="w-14 h-14 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-xl shadow-lg">
                                         📍
                                     </div>
                                 </div>
@@ -492,14 +492,14 @@ const RewardsPage = () => {
                                 </div>
                             </div>
                             <div className="flex flex-col items-center">
-                                <div className="w-0.5 h-4 bg-gradient-to-b from-indigo-200 to-indigo-400 rounded" />
-                                <FaArrowDown className="my-0 text-indigo-500" />
-                                <div className="w-0.5 h-4 bg-gradient-to-b from-indigo-200 to-indigo-400 rounded" />
+                                <div className="w-0.5 h-4 bg-gradient-to-b from-emerald-200 to-emerald-400 rounded" />
+                                <FaArrowDown className="my-0 text-emerald-500" />
+                                <div className="w-0.5 h-4 bg-gradient-to-b from-emerald-200 to-emerald-400 rounded" />
                             </div>
 
                             <div className="flex items-center gap-2">
                                 <div>
-                                    <div className="w-14 h-14 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white text-xl shadow-lg">
+                                    <div className="w-14 h-14 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-xl shadow-lg">
                                         <FaRegCheckCircle />
                                     </div>
                                 </div>
@@ -514,14 +514,14 @@ const RewardsPage = () => {
                                 </div>
                             </div>
                             <div className="flex flex-col items-center">
-                                <div className="w-0.5 h-4 bg-gradient-to-b from-green-200 to-green-400 rounded" />
-                                <FaArrowDown className="my-0 text-green-500" />
-                                <div className="w-0.5 h-4 bg-gradient-to-b from-green-200 to-green-400 rounded" />
+                                <div className="w-0.5 h-4 bg-gradient-to-b from-emerald-200 to-emerald-400 rounded" />
+                                <FaArrowDown className="my-0 text-emerald-500" />
+                                <div className="w-0.5 h-4 bg-gradient-to-b from-emerald-200 to-emerald-400 rounded" />
                             </div>
 
                             <div className="flex items-center gap-2">
                                 <div>
-                                    <div className="w-14 h-14 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center text-white text-xl shadow-lg">
+                                    <div className="w-14 h-14 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-white text-xl shadow-lg">
                                         <FaStar />
                                     </div>
                                 </div>
@@ -550,12 +550,12 @@ const RewardsPage = () => {
                         onClick={(e) => e.stopPropagation()}
                     >
                         <button
-                            className="absolute top-2 right-2 text-gray-400 hover:text-gray-200 text-xl"
+                            className="absolute top-2 right-2 text-stone-400 hover:text-stone-200 text-xl"
                             onClick={() => setShowModal(false)}
                         >
                             &times;
                         </button>
-                        <h3 className="text-lg font-bold mb-4 text-center text-gray-200">
+                        <h3 className="text-lg font-bold mb-4 text-center text-stone-200">
                             Register for Weekly Durood
                         </h3>
                     </div>

@@ -762,7 +762,7 @@ export default function JamatTimesPage() {
                         Back
                     </button>
                     <h1
-                        className="text-center whitespace-nowrap text-[clamp(18px,6vw,26px)] font-bold bg-gradient-to-r from-emerald-400 to-amber-300 bg-clip-text text-transparent"
+                        className="text-center whitespace-nowrap text-[clamp(18px,6vw,26px)] font-bold text-primary"
                         style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
                     >
                         Jama'at Times

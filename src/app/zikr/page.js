@@ -314,15 +314,15 @@ export default function Page() {
                         >
                             <FaAngleLeft /> Back
                         </button>
-                        <h1 className="text-2xl sm:text-3xl  font-semibold bg-linear-to-r from-green-400 via-green-200 to-white bg-clip-text text-transparent">
+                        <h1 className="text-2xl sm:text-3xl  font-semibold rh-heading">
                             Aaj Aapne Kya Padha
                         </h1>
                         <img
                             src="/zikrImg.jpg"
                             alt="Zikr"
                             className={`mt-4 w-full max-w-full h-auto rounded-lg object-cover sm:h-40 transition-shadow duration-300 ${effectiveTheme() === "dark"
-                                ? "border-4 border-green-400/60 shadow-lg"
-                                : "border-2 border-green-400/30 shadow-sm"
+                                ? "border-4 border-emerald-400/60 shadow-lg"
+                                : "border-2 border-emerald-400/30 shadow-sm"
                                 }`}
                         />
                     </div>
@@ -330,7 +330,7 @@ export default function Page() {
 
                 <form
                     onSubmit={handleSubmit}
-                    className="bg-base-200 p-6 rounded-xl shadow-sm relative z-10"
+                    className="p-2 relative z-10"
                     aria-label="Zikr registration form"
                 >
 
@@ -464,7 +464,7 @@ export default function Page() {
 
             {/* Full-width Zikr history container */}
             <div className="w-full">
-                <div className="mt-6 mb-14 bg-gradient-to-br from-base-200 to-base-300 p-4 sm:p-6 rounded-none sm:rounded-xl shadow-lg border-y sm:border border-primary/20">
+                <div className="mt-6 mb-14 p-2 sm:p-4">
                     <h3 className="text-xl font-bold mb-6 text-primary flex items-center justify-between">
                         <span className="flex items-center gap-2">
                             <span className="inline-block w-1 h-6 bg-primary rounded-full"></span>

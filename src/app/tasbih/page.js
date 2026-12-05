@@ -1,8 +1,10 @@
 "use client";
 import React, { useState, useCallback, useEffect, useRef } from "react";
+import { haptic } from "../../lib/haptics";
 import { toast } from "react-toastify";
 import { RotateCw, Trash2 } from "lucide-react";
-import { PiHandTapLight } from "react-icons/pi";
+import { PiFingerprint } from "react-icons/pi";
+import { TbMosque } from "react-icons/tb";
 import { FaAngleLeft, FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import apiClient from "../../lib/apiClient";
@@ -10,46 +12,15 @@ import AnimatedLooader from "../../components/animatedLooader";
 
 export default function Tasbih() {
     // Initialize count from localStorage
-    const [count, setCount] = useState(() => {
-        if (typeof window !== "undefined") {
-            const saved = localStorage.getItem("tasbihCount");
-            return saved ? Number(saved) : 0;
-        }
-        return 0;
-    });
+    const [count, setCount] = useState(0);
     const [showResetConfirm, setShowResetConfirm] = useState(false);
     const [showLimitReached, setShowLimitReached] = useState(false);
-    const [history, setHistory] = useState(() => {
-        if (typeof window !== "undefined") {
-            const saved = localStorage.getItem("duroodHistory");
-            return saved ? JSON.parse(saved) : [];
-        }
-        return [];
-    });
+    const [history, setHistory] = useState([]);
     const [deleteIndex, setDeleteIndex] = useState(null);
-    const [savedMobile, setSavedMobile] = useState(() => {
-        if (typeof window !== "undefined") {
-            return localStorage.getItem("userMobile") || "";
-        }
-        return "";
-    });
-    const [isUserLoggedIn, setIsUserLoggedIn] = useState(() => {
-        if (typeof window !== "undefined") {
-            const userData = localStorage.getItem('userData');
-            return !!userData;
-        }
-        return false;
-    });
     const [isClearingHistory, setIsClearingHistory] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [theme, setTheme] = useState("system");
-    const [target, setTarget] = useState(() => {
-        if (typeof window !== "undefined") {
-            const saved = localStorage.getItem("tasbihTarget");
-            return saved ? Number(saved) : 0;
-        }
-        return 0;
-    });
+    const [target, setTarget] = useState(0);
     const [targetInput, setTargetInput] = useState("");
     const [showTargetTooltip, setShowTargetTooltip] = useState(false);
     const [showTargetReached, setShowTargetReached] = useState(false);
@@ -76,7 +47,8 @@ export default function Tasbih() {
 
     const createRipple = useCallback(() => {
         try {
-            const el = tapInnerRef.current;
+            // On the outer button (not the clipped dome) so the ripple can spread past the edge
+            const el = tapInnerRef.current?.parentElement;
             if (!el) return;
             const r = document.createElement('span');
             r.className = 'tap-ripple';
@@ -165,12 +137,7 @@ export default function Tasbih() {
     const [showActiveTargetWarning, setShowActiveTargetWarning] = useState(false);
     const [pendingTarget, setPendingTarget] = useState(null);
     const [showIncompleteTargetWarning, setShowIncompleteTargetWarning] = useState(false);
-    const [allowFreeCounting, setAllowFreeCounting] = useState(() => {
-        if (typeof window !== 'undefined') {
-            return localStorage.getItem('tasbihAllowFree') === '1';
-        }
-        return false;
-    });
+    const [allowFreeCounting, setAllowFreeCounting] = useState(false);
 
     // Pagination state
     const [currentPage, setCurrentPage] = useState(1);
@@ -185,6 +152,17 @@ export default function Tasbih() {
         useState(false);
 
     const router = useRouter();
+
+    // Load saved state after mount (reading localStorage during render breaks hydration).
+    // Must stay above the persist effects below so they don't overwrite it first.
+    useEffect(() => {
+        try {
+            setCount(Number(localStorage.getItem("tasbihCount")) || 0);
+            setHistory(JSON.parse(localStorage.getItem("duroodHistory") || "[]"));
+            setTarget(Number(localStorage.getItem("tasbihTarget")) || 0);
+            setAllowFreeCounting(localStorage.getItem("tasbihAllowFree") === "1");
+        } catch (e) { }
+    }, []);
 
     // Sync count to localStorage whenever it changes
     useEffect(() => {
@@ -308,61 +286,8 @@ export default function Tasbih() {
         return theme;
     };
 
-    // Helper function to trigger low intensity vibration on mobile
-    // Tries multiple fallbacks: standard Vibration API, Tauri haptics plugin,
-    // and other common WebView bridges. Nothing is done if no API exists.
-    const triggerVibration = useCallback(async () => {
-        if (typeof window === "undefined") return;
-
-        try {
-            // 1) Tauri Haptics Plugin - For Tauri mobile apps (iOS & Android)
-            // This is the primary method for Tauri v2 mobile apps
-            if (window.__TAURI_INTERNALS__) {
-                try {
-                    // Import haptics dynamically
-                    const { vibrate, ImpactStyle } = await import('@tauri-apps/plugin-haptics');
-                    // Use light impact for subtle feedback
-                    await vibrate(ImpactStyle.Light);
-                    return;
-                } catch (e) {
-                    // Plugin might not be loaded, try other methods
-                    console.debug('Tauri haptics not available:', e);
-                }
-            }
-
-            // 2) Standard web Vibration API (works in Android Chrome and many browsers)
-            if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-                navigator.vibrate(20);
-                return;
-            }
-
-            // 3) React Native WebView bridge
-            if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === "function") {
-                window.ReactNativeWebView.postMessage(JSON.stringify({ type: "vibrate", duration: 20 }));
-                return;
-            }
-
-            // 4) Android/JavascriptInterface commonly exposed as `Android` or `android`
-            if (window.Android && typeof window.Android.vibrate === "function") {
-                window.Android.vibrate(20);
-                return;
-            }
-            if (window.android && typeof window.android.vibrate === "function") {
-                window.android.vibrate(20);
-                return;
-            }
-
-            // 5) WKWebView iOS message handler (app must expose a `vibrate` handler)
-            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.vibrate) {
-                window.webkit.messageHandlers.vibrate.postMessage({ duration: 20 });
-                return;
-            }
-        } catch (err) {
-            // swallow errors — vibration is non-essential
-            // eslint-disable-next-line no-console
-            console.warn("triggerVibration error:", err);
-        }
-    }, []);
+    // Counter tap haptic (the counter button opts out of the global TouchFeedback buzz)
+    const triggerVibration = useCallback(() => haptic("medium"), []);
 
     // shared increment handler (respects custom target and global 10000 limit)
     const increment = useCallback(() => {
@@ -469,30 +394,21 @@ export default function Tasbih() {
         }
     };
 
-    // determine which tick is active (scale count to 100 ticks)
-    const activeTick = count > 0 ? (count - 1) % 100 : -1;
-
-    // helper to render 100 tick marks around a circle
-    const ticks = Array.from({ length: 100 }).map((_, i) => {
-        const angle = (i / 100) * 360;
-        const long = i % 5 === 0; // every 5th tick longer
-        const isActive = i === activeTick;
-        const y2 = isActive ? -72 : long ? -78 : -84;
-        const strokeW = isActive ? 2.5 : long ? 2 : 1;
-        const strokeColor = isActive ? "white" : "currentColor";
-        return (
-            <line
-                key={i}
-                x1="0"
-                y1={-90}
-                x2="0"
-                y2={y2}
-                strokeWidth={strokeW}
-                transform={`rotate(${angle})`}
-                stroke={strokeColor}
-                strokeLinecap="round"
-            />
-        );
+    // Dial scale: a full circle with ruler-style ticks and a progress ring that fills
+    // clockwise from the top. With a target it fills toward it; with no target it laps every 100.
+    const hasTarget = target > 0;
+    const frac = hasTarget
+        ? Math.min(count / target, 1)
+        : (count > 0 ? (((count - 1) % 100) + 1) / 100 : 0);
+    const GR = 96;
+    const polar = (deg, r) => [r * Math.sin((deg * Math.PI) / 180), -r * Math.cos((deg * Math.PI) / 180)];
+    const NT = 100; // scale divisions; every 10th is a long tick, every 5th medium
+    const ticks = Array.from({ length: NT }).map((_, i) => {
+        const long = i % 10 === 0, mid = i % 5 === 0;
+        const deg = (360 * i) / NT;
+        const [x1, y1] = polar(deg, GR - 6), [x2, y2] = polar(deg, GR - (long ? 17 : mid ? 14 : 11));
+        const lit = (i + 1) / NT <= frac + 1e-9 && frac > 0;
+        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={lit ? "#facc15" : "#fff"} strokeOpacity={lit ? 0.95 : 0.28} strokeWidth={long ? 1.6 : 0.9} />;
     });
 
     return (
@@ -500,18 +416,43 @@ export default function Tasbih() {
             {/* Press animation keyframes for the tap button */}
             <style>{`
                 @keyframes pressAnim {
-                    0% { transform: translateY(0) scale(1); box-shadow: 0 10px 20px rgba(0,0,0,0.10); }
-                    30% { transform: translateY(4px) scale(0.97); box-shadow: 0 6px 10px rgba(0,0,0,0.06); }
-                    60% { transform: translateY(-2px) scale(1.02); box-shadow: 0 12px 20px rgba(0,0,0,0.12); }
-                    100% { transform: translateY(0) scale(1); box-shadow: 0 10px 20px rgba(0,0,0,0.10); }
+                    0% { transform: translateY(0) scale(1); }
+                    35% { transform: translateY(6px) scale(0.95); box-shadow: 0 2px 0 #0d4426, 0 4px 10px rgba(0,0,0,0.5), inset 0 3px 10px rgba(0,0,0,0.35); }
+                    70% { transform: translateY(-1px) scale(1.02); }
+                    100% { transform: translateY(0) scale(1); }
                 }
-                @keyframes rippleAnim { 0% { transform: scale(0.2); opacity: 0.6; } 100% { transform: scale(2.6); opacity: 0; } }
-                .tap-ripple { position: absolute; width: 40px; height: 40px; left: calc(50% - 20px); top: calc(50% - 20px); border-radius: 999px; background: rgba(255,255,255,0.26); pointer-events: none; animation: rippleAnim 520ms cubic-bezier(.2,.9,.3,1) forwards; }
-                .tap-glow-strong { box-shadow: 0 10px 38px rgba(99, 179, 95, 0.62), inset 0 4px 12px rgba(255,255,255,0.08); transform: translateY(-2px) scale(1.035); transition: box-shadow 260ms ease, transform 260ms ease; }
+                /* 3D counter dial */
+                /* Tasbih dial: beads float on a soft green glow (no disc) */
+                .tb-dial { position: relative; width: min(336px, calc(100vw - 24px)); aspect-ratio: 1; border-radius: 9999px; flex-shrink: 0;
+                    background: radial-gradient(circle, rgba(30,184,84,0.16), rgba(30,184,84,0.04) 55%, transparent 70%); }
+                /* Centre screen with a metallic gold rim */
+                .tb-screen { position: absolute; inset: 17%; border-radius: 9999px; border: 2.5px solid transparent; overflow: hidden;
+                    background: radial-gradient(circle at 50% 35%, #173524, #0b1a11 70%) padding-box,
+                                linear-gradient(135deg, #f3dc93, #a9812c 50%, #e6c873) border-box;
+                    box-shadow: 0 10px 26px rgba(0,0,0,0.6), 0 0 18px rgba(30,184,84,0.18), inset 0 6px 16px rgba(0,0,0,0.6);
+                    display: flex; flex-direction: column; align-items: center; justify-content: center; }
+                /* Invisible oval hit area around the button (~48px left/right, ~28px
+                   above/below): near-misses still count, corners don't (oval, not box). */
+                .tb-bezel::before { content: ""; position: absolute; inset: -28px -48px; border-radius: 50%; }
+                /* 3D tap dome */
+                .tb-bezel { padding: 10px; border-radius: 9999px;
+                    background: linear-gradient(180deg, #2a2828, #121111);
+                    box-shadow: 0 0 0 2px #c9a43a, 0 0 0 4px rgba(0,0,0,0.55), 0 0 22px rgba(30,184,84,0.2), 0 16px 30px rgba(0,0,0,0.6),
+                                inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -4px 10px rgba(0,0,0,0.6); }
+                .tb-dome { background: radial-gradient(circle at 50% 28%, #2f9e5a, #1f7f47 50%, #155f36 100%);
+                    box-shadow: 0 8px 0 #0d4426, 0 14px 22px rgba(0,0,0,0.55), inset 0 -6px 12px rgba(0,0,0,0.25), inset 0 3px 6px rgba(255,255,255,0.18);
+                    transition: transform 120ms ease, box-shadow 120ms ease; }
+                .tb-dome::before { content: ""; position: absolute; top: 7%; left: 20%; right: 20%; height: 34%; border-radius: 9999px;
+                    background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0)); pointer-events: none; }
+                button:active .tb-dome { transform: translateY(6px) scale(0.96);
+                    box-shadow: 0 2px 0 #0d4426, 0 4px 10px rgba(0,0,0,0.5), inset 0 3px 10px rgba(0,0,0,0.35); }
+                @keyframes rippleAnim { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.3); opacity: 0; } }
+                .tap-ripple { position: absolute; inset: 0; border-radius: 999px; border: 3px solid rgba(255,255,255,0.5); background: transparent; pointer-events: none; animation: rippleAnim 500ms ease-out forwards; }
+                .tap-glow-strong { filter: drop-shadow(0 0 8px rgba(255,255,255,0.14)); }
             `}</style>
             {/* Header */}
             <button
-                className="flex items-center gap-2 mb-2 text-lg text-primary hover:text-green-600 font-semibold"
+                className="flex items-center gap-2 mb-2 text-lg text-primary hover:text-emerald-600 font-semibold"
                 onClick={() => router.push("/")}
                 aria-label="Back to Home"
                 style={{ alignSelf: "flex-start" }}
@@ -528,7 +469,7 @@ export default function Tasbih() {
             {/* Card */}
             {/* Make this entire card respond to pointer and keyboard so taps anywhere increment the counter */}
             <div
-                className="w-full max-w-3xl  card bg-base-200 shadow-md rounded-2xl p-4 flex flex-col items-center "
+                className="w-full max-w-3xl  p-4 flex flex-col items-center "
             >
                 {/* Header row with label and reset button */}
                 <div
@@ -536,10 +477,10 @@ export default function Tasbih() {
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={(e) => e.stopPropagation()}
                 >
-                    <p className="text-lg font-semibold text-primary">Tasbih Counter</p>
+                    <h1 className="rh-heading text-2xl">Tasbih Counter</h1>
                     <button
                         aria-label="Reset"
-                        className="btn btn-ghost btn-circle"
+                        className="btn btn-circle border border-white/10 bg-gradient-to-b from-white/10 to-white/[0.02] shadow-[0_6px_14px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] text-base-content"
                         onClick={(e) => {
                             e.stopPropagation();
                             setShowResetConfirm(true);
@@ -548,10 +489,10 @@ export default function Tasbih() {
                         <RotateCw className="h-6 w-6" />
                     </button>
                 </div>
-                <div className="divider my-1" />
+                <div className="h-px w-full bg-gradient-to-r from-transparent via-primary/40 to-transparent my-2" />
 
                 {/* Target setter - Beautiful Dropdown */}
-                <div className="w-full  p-4 bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 rounded-xl shadow-sm border border-primary/20">
+                <div className="w-full p-4 rounded-2xl border border-primary/25 bg-gradient-to-b from-primary/10 to-black/20 shadow-[0_12px_26px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]">
                     <div className="flex flex-col md:flex-row items-center justify-between gap-3">
                         <div className="flex items-center gap-3 w-full md:w-auto">
                             <label className="text-sm font-semibold text-primary">Set Target:</label>
@@ -655,7 +596,7 @@ export default function Tasbih() {
                                 className={
                                     "flex items-center justify-center w-11 h-11 rounded-full text-primary border shadow-md hover:scale-105 transition-transform focus:outline-none mt-2 " +
                                     (typeof window !== 'undefined' && effectiveTheme() === 'dark'
-                                        ? 'bg-neutral/10 border-neutral/20'
+                                        ? 'bg-stone/10 border-stone/20'
                                         : 'bg-primary/8 border-primary/20')
                                 }
                             >
@@ -668,7 +609,7 @@ export default function Tasbih() {
                                 className={
                                     "flex items-center justify-center w-11 h-11 rounded-full text-primary border shadow-md hover:scale-105 transition-transform focus:outline-none mt-2 " +
                                     (typeof window !== 'undefined' && effectiveTheme() === 'dark'
-                                        ? 'bg-neutral/10 border-neutral/20'
+                                        ? 'bg-stone/10 border-stone/20'
                                         : 'bg-primary/8 border-primary/20')
                                 }
                             >
@@ -685,7 +626,7 @@ export default function Tasbih() {
                                     className={
                                         "overflow-hidden rounded-xl border p-0 " +
                                         (typeof window !== 'undefined' && effectiveTheme() === 'dark'
-                                            ? 'bg-neutral/6 border-neutral/20'
+                                            ? 'bg-stone/6 border-stone/20'
                                             : 'bg-base-100/60 border-primary/10')
                                     }
                                     style={{ height: carouselHeight ? `${carouselHeight}px` : 'auto', transition: 'height 280ms ease' }}
@@ -760,34 +701,62 @@ export default function Tasbih() {
                     </div>
                 </div>
 
-                {/* Circular ring with ticks */}
-                <div className="relative flex items-center justify-center ">
-                    <svg
-                        viewBox="-110 -110 220 220"
-                        width="260"
-                        height="260"
-                        className="text-primary/80"
-                    >
-                        <g transform="translate(0,0)">{ticks}</g>
-                        <circle
-                            cx="0"
-                            cy="0"
-                            r="92"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeOpacity="0.08"
-                            strokeWidth="6"
-                        />
+                {/* Tasbih dial: progress ticks + gold stars, mosque medallion on top, count in the centre */}
+                <div className="tb-dial mt-6 mb-2 flex items-center justify-center">
+                    <svg viewBox="-110 -110 220 220" width="100%" height="100%" overflow="visible" className="absolute inset-0 pointer-events-none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="tbGold" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stopColor="#f3dc93" />
+                                <stop offset="0.5" stopColor="#a9812c" />
+                                <stop offset="1" stopColor="#e6c873" />
+                            </linearGradient>
+                            <linearGradient id="tbArc" x1="0" y1="1" x2="1" y2="0">
+                                <stop offset="0" stopColor="#1fb854" />
+                                <stop offset="0.55" stopColor="#c9d65a" />
+                                <stop offset="1" stopColor="#facc15" />
+                            </linearGradient>
+                            <radialGradient id="tbMedal" cx="35%" cy="30%" r="80%">
+                                <stop offset="0" stopColor="#1f8f4a" />
+                                <stop offset="1" stopColor="#0b3a20" />
+                            </radialGradient>
+                        </defs>
+                        {/* track + progress ring (starts at the top, runs clockwise) */}
+                        <circle r={GR} fill="none" stroke="#fff" strokeOpacity="0.09" strokeWidth="3" />
+                        {frac > 0 && (
+                            <circle r={GR} pathLength="100" fill="none" stroke="url(#tbArc)" strokeWidth="3" strokeLinecap="round"
+                                strokeDasharray={`${frac * 100} 100`} transform="rotate(-90)"
+                                style={{ filter: "drop-shadow(0 0 4px rgba(250,204,21,0.55))", transition: "stroke-dasharray 200ms ease" }} />
+                        )}
+                        <circle r={GR + 8} fill="none" stroke="#c9a43a" strokeOpacity="0.4" strokeWidth="0.7" />
+                        {ticks}
+                        {/* medallion on top */}
+                        <g transform={`translate(0 ${-GR})`} style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.6))" }}>
+                            <circle r="12.5" fill="url(#tbGold)" />
+                            <circle r="10.5" fill="url(#tbMedal)" />
+                            <TbMosque x={-7} y={-7.5} size={14} color="#facc15" />
+                        </g>
                     </svg>
-
-                    <div className="absolute inset-0 flex items-center justify-center ">
-                        <div className="text-center">
-                            <div className="text-4xl md:text-5xl font-extrabold text-primary">
-                                {target > 0
-                                    ? `${count}/${target}`
-                                    : count.toString().padStart(2, "0")
-                                }
-                            </div>
+                    <div className="tb-screen">
+                        {/* faint mosque skyline */}
+                        <svg viewBox="0 0 100 40" className="absolute top-[14%] w-[62%] text-primary" aria-hidden="true">
+                            <g fill="currentColor" fillOpacity="0.22">
+                                <rect x="14" y="10" width="4" height="30" />
+                                <polygon points="13.5,10 16,3 18.5,10" />
+                                <rect x="82" y="10" width="4" height="30" />
+                                <polygon points="81.5,10 84,3 86.5,10" />
+                                <path d="M22 40 V32 Q22 26 27 25 Q32 26 32 32 V40 Z" />
+                                <path d="M68 40 V32 Q68 26 73 25 Q78 26 78 32 V40 Z" />
+                                <path d="M32 40 V26 Q32 12 50 8 Q68 12 68 26 V40 Z" />
+                                <rect x="49.4" y="1" width="1.2" height="7" />
+                            </g>
+                        </svg>
+                        <div className="relative mt-5 text-[44px] font-bold leading-none tabular-nums text-[#fdf6e3] drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
+                            {count.toString().padStart(2, "0")}
+                        </div>
+                        <div className="relative mt-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-warning">
+                            <span className="h-px w-5 bg-gradient-to-r from-transparent to-yellow-500/80" />
+                            {target > 0 ? `of ${target}` : "Count"}
+                            <span className="h-px w-5 bg-gradient-to-l from-transparent to-yellow-500/80" />
                         </div>
                     </div>
                 </div>
@@ -795,12 +764,13 @@ export default function Tasbih() {
                 {/* Large tappable area */}
                 <div className="flex flex-col items-center gap-6 w-full">
                     <button
+                        data-no-touch-fx
                         onClick={() => increment()}
                         onPointerDown={startPress}
                         onTouchStart={startPress}
                         aria-disabled={!allowFreeCounting && target <= 0}
                         aria-label="Increment Tasbih"
-                        className="relative -mb-1 p-4 rounded-full focus:outline-none"
+                        className="relative rounded-full focus:outline-none tb-bezel"
                         title="Tap to increment"
                     >
                         <span
@@ -808,17 +778,19 @@ export default function Tasbih() {
                             style={{ animation: pressing ? 'pressAnim 260ms cubic-bezier(.2,.9,.3,1)' : 'none' }}
                             ref={tapInnerRef}
                             className={
-                                "relative flex items-center justify-center w-28 h-28 rounded-full transition-transform shadow-xl overflow-hidden " +
-                                (!allowFreeCounting && target <= 0
-                                    ? 'bg-base-100 border border-primary/30 text-primary/70 opacity-90'
-                                    : 'bg-gradient-to-b from-primary to-primary/80 text-white')
+                                "relative flex items-center justify-center w-32 h-32 rounded-full overflow-hidden " +
+                                'tb-dome text-white'
                             }
                         >
-                            <PiHandTapLight className="h-16 w-16" />
+                            <PiFingerprint className="relative h-16 w-16 text-white/90 drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]" />
                         </span>
                     </button>
 
-                    <div className="text-xl font-bold">Tap Above</div>
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-base-content/80">
+                        <span className="h-px w-8 bg-gradient-to-r from-transparent to-yellow-500/70" />
+                        Tap to count
+                        <span className="h-px w-8 bg-gradient-to-l from-transparent to-yellow-500/70" />
+                    </div>
                 </div>
             </div>
 
@@ -909,7 +881,7 @@ export default function Tasbih() {
                         <div className={
                             "modal-box text-center " +
                             (typeof window !== 'undefined' && effectiveTheme() === 'dark'
-                                ? 'bg-neutral text-neutral-content'
+                                ? 'bg-stone text-stone-content'
                                 : 'bg-base-100 text-primary')
                         }>
                             <h3 className="font-bold text-lg">Target Achieved</h3>
@@ -944,7 +916,7 @@ export default function Tasbih() {
                         <div className={
                             "modal-box text-center " +
                             (typeof window !== 'undefined' && effectiveTheme() === 'dark'
-                                ? 'bg-neutral text-neutral-content'
+                                ? 'bg-stone text-stone-content'
                                 : 'bg-base-100 text-primary')
                         }>
                             <h3 className="font-bold text-lg">Active Target In Progress</h3>
@@ -1003,7 +975,7 @@ export default function Tasbih() {
                         <div className={
                             "modal-box text-center " +
                             (typeof window !== 'undefined' && effectiveTheme() === 'dark'
-                                ? 'bg-neutral text-neutral-content'
+                                ? 'bg-stone text-stone-content'
                                 : 'bg-base-100 text-primary')
                         }>
                             <h3 className="font-bold text-lg">Target Incomplete</h3>
@@ -1026,7 +998,7 @@ export default function Tasbih() {
 
 
             {/* Durood history list */}
-            <div className="w-full max-w-3xl mt-6 mb-14 card bg-base-200 shadow-md rounded-2xl p-6">
+            <div className="w-full max-w-3xl mt-6 mb-14 p-6">
                 <button
                     className="btn btn-sm btn-primary mb-4"
                     onClick={() => submitCount(count)}

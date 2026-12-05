@@ -114,15 +114,15 @@ export default function MasjidCommitteeLogin() {
 
             <div className="w-full max-w-sm sm:max-w-md md:max-w-lg">
                 <button
-                    className="flex items-center gap-2 mb-2 text-xl text-primary hover:text-green-600 font-semibold p-0 h-6 leading-none"
+                    className="flex items-center gap-2 mb-2 text-xl text-primary hover:text-emerald-600 font-semibold p-0 h-6 leading-none"
                     onClick={() => router.push("/")}
                     aria-label="Back to Home"
                 >
                     <FaAngleLeft size={26} /> Back
                 </button>
-                <div className="card bg-[rgba(255,255,255,0.04)] shadow-xl rounded-xl p-6 sm:p-8 text-white mb-100 mt-5">
+                <div className="card rh-card p-6 sm:p-8 text-white mb-100 mt-5">
                     <div className="mb-4">
-                        <h1 className="text-2xl sm:text-3xl font-semibold">Only For Masjid Committee Login</h1>
+                        <h1 className="rh-heading text-2xl sm:text-3xl font-semibold">Only For Masjid Committee Login</h1>
                     </div>
 
 
@@ -136,7 +136,7 @@ export default function MasjidCommitteeLogin() {
                                 type="number"
                                 value={masjidId}
                                 onChange={(e) => setMasjidId(e.target.value)}
-                                className="input input-bordered input-primary w-full bg-transparent text-white placeholder:text-slate-400"
+                                className="input input-bordered input-primary w-full bg-transparent text-white placeholder:text-stone-400"
                                 required
                             />
                         </div>
@@ -151,7 +151,7 @@ export default function MasjidCommitteeLogin() {
                                 pattern="\d*"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="input input-bordered input-primary w-full bg-transparent text-white placeholder:text-slate-400"
+                                className="input input-bordered input-primary w-full bg-transparent text-white placeholder:text-stone-400"
                                 required
                             />
                         </div>
@@ -172,7 +172,7 @@ export default function MasjidCommitteeLogin() {
                         </div>
 
                         {message && (
-                            <div className={`p-2 rounded ${message.type === "error" ? "bg-red-600/20 text-red-100" : "bg-green-600/20 text-green-100"}`}>
+                            <div className={`p-2 rounded ${message.type === "error" ? "bg-red-600/20 text-red-100" : "bg-emerald-600/20 text-emerald-100"}`}>
                                 {message.text}
                             </div>
                         )}

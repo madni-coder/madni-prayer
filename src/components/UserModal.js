@@ -134,7 +134,7 @@ export default function UserModal({
                         <div className="bg-gradient-to-r from-primary to-secondary p-2">
                             <div className="flex items-center justify-between">
                                 <h3 className="font-bold text-base text-white flex items-center gap-2">
-                                    <img src="/iconZikr.png" alt="Zikr" className="w-6 h-6 object-contain bg-white rounded-full p-0.5" />
+                                    <img src="/iconZikr.png" alt="Zikr" className="w-6 h-6 object-contain bg-rh-cream rounded-full p-0.5" />
                                     {pageType === "zikr" ? "Register for Zikr" : "Register for Durood"}
                                 </h3>
                                 <button
@@ -186,7 +186,7 @@ export default function UserModal({
                                     <select
                                         value={gender}
                                         onChange={(e) => setGender(e.target.value)}
-                                        className={`select select-bordered w-full input-sm rounded-md appearance-none pr-8 ${isDark ? 'bg-transparent text-white border-neutral-700' : 'bg-white text-base-content border-neutral-300'}`}
+                                        className={`select select-bordered w-full input-sm rounded-md appearance-none pr-8 ${isDark ? 'bg-transparent text-white border-stone-700' : 'bg-base-200 text-base-content'}`}
                                     >
                                         <option value="">Any</option>
                                         <option value="Male">Male</option>

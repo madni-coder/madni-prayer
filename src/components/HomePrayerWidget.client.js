@@ -71,7 +71,7 @@ function Side({ icon: Icon, color, main, sub, noTruncate }) {
             <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/[0.05] border border-amber-200/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_10px_rgba(0,0,0,0.5)]">
                 <Icon className={`w-4 h-4 ${color}`} />
             </span>
-            <span className={`max-w-full text-[12px] font-semibold text-slate-100 ${noTruncate ? "whitespace-nowrap" : "truncate"}`}>{main}</span>
+            <span className={`max-w-full text-[12px] font-bold text-white ${noTruncate ? "whitespace-nowrap" : "truncate"}`}>{main}</span>
             {sub && <span className="max-w-full text-[10px] leading-tight font-bold text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.35)]">{sub}</span>}
         </div>
     );
@@ -174,7 +174,7 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
     const rem = 1 - pct;
     const knobA = (-90 + 360 * rem) * (Math.PI / 180);
     const knob = [100 + R * Math.cos(knobA), 100 + R * Math.sin(knobA)];
-    const [c1, c2] = urgent ? ["#f87171", "#fca5a5"] : ["#34d399", "#fbbf24"];
+    const [c1, c2] = urgent ? ["#f87171", "#fca5a5"] : ["#1eb854", "#fbbf24"];
 
     return (
         <>
@@ -184,7 +184,7 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
             onTap={onTap}
             className="group relative z-15 w-full flex flex-col items-center active:scale-[0.97] transition-transform"
         >
-            <div className="absolute top-4 w-40 h-40 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute top-4 w-40 h-40 bg-primary/15 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative w-full grid grid-cols-[1fr_auto_1fr] items-center gap-1">
             <div
@@ -237,22 +237,22 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
 
                 {/* centre text */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-100">
+                    <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
                         {slot ? `${slot.name} ends in` : "Prayer Times"}
                         <span className="relative flex w-1.5 h-1.5">
-                            <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" />
-                            <span className="relative w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-60" />
+                            <span className="relative w-1.5 h-1.5 rounded-full bg-primary" />
                         </span>
                     </p>
                     <div className="flex items-start mt-1">
                         {units.map(([v, label], i) => (
                             <div key={label} className="flex items-start">
-                                {i > 0 && <span className={`text-lg leading-[1.75rem] px-px ${urgent ? "text-red-400" : "text-amber-400/80"}`}>:</span>}
+                                {i > 0 && <span className={`text-lg leading-[1.75rem] px-px ${urgent ? "text-red-400" : "text-white"}`}>:</span>}
                                 <div className="flex flex-col items-center">
-                                    <span className={`text-[29px] leading-[2.1rem] font-light tabular-nums drop-shadow-[0_0_10px_rgba(253,230,138,0.25)] ${urgent ? "text-red-300" : "text-[#fdf0c8]"}`}>
+                                    <span className={`text-[29px] leading-[2.1rem] font-bold tabular-nums drop-shadow-[0_0_10px_rgba(255,255,255,0.2)] ${urgent ? "text-red-300" : "text-white"}`}>
                                         {typeof v === "number" ? pad(v) : v}
                                     </span>
-                                    <span className="text-[7px] uppercase tracking-wider text-emerald-400/90">{label}</span>
+                                    <span className="text-[7px] font-bold uppercase tracking-wider text-white">{label}</span>
                                 </div>
                             </div>
                         ))}
@@ -262,7 +262,7 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
 
             <Side
                 icon={Clock}
-                color="text-emerald-400"
+                color="text-primary"
                 main={now ? hm(now) : "—"}
                 noTruncate
                 sub="Current Time"

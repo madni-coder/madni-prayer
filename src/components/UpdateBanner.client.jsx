@@ -311,7 +311,7 @@ const bannerInnerStyle = {
     gap: "clamp(8px, 2vw, 16px)",
     width: "min(720px, 100%)",
     margin: "0 auto",
-    background: "linear-gradient(135deg, #16a34a, #0f766e)",
+    background: "linear-gradient(135deg, #059669, #065f46)",
     color: "#fff",
     padding: "clamp(8px, 2vw, 12px) clamp(12px, 2.5vw, 18px)",
     borderRadius: "10px",
@@ -350,7 +350,7 @@ const actionsWrapStyle = {
 
 const updateBtnStyle = {
     background: "#fff",
-    color: "#0f766e",
+    color: "#065f46",
     border: "none",
     padding: "clamp(6px, 1.8vw, 9px) clamp(12px, 3vw, 16px)",
     borderRadius: 8,

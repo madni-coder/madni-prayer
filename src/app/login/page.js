@@ -46,14 +46,14 @@ export default function AdminLogin() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4 sm:px-6 lg:px-8">
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 to-emerald-100 py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-md w-full space-y-8">
-                <div className="bg-white rounded-xl shadow-lg p-8">
+                <div className="rh-card p-8">
                     <div className="text-center">
-                        <h2 className="text-3xl font-bold text-gray-900 mb-2">
+                        <h2 className="text-3xl font-bold text-yellow-100 mb-2">
                             Admin Login
                         </h2>
-                        <p className="text-gray-600">
+                        <p className="text-stone-300">
                             Enter your credentials to access admin panel
                         </p>
                     </div>
@@ -63,7 +63,7 @@ export default function AdminLogin() {
                             <div>
                                 <label
                                     htmlFor="email"
-                                    className="block text-sm font-medium text-gray-700 mb-2"
+                                    className="block text-sm font-medium text-yellow-400/80 mb-2"
                                 >
                                     Email Address
                                 </label>
@@ -74,7 +74,7 @@ export default function AdminLogin() {
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition duration-200 outline-none text-black"
+                                    className="w-full px-4 py-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition duration-200 outline-none text-black"
                                     placeholder="Enter your email"
                                 />
                             </div>
@@ -82,7 +82,7 @@ export default function AdminLogin() {
                             <div>
                                 <label
                                     htmlFor="password"
-                                    className="block text-sm font-medium text-gray-700 mb-2"
+                                    className="block text-sm font-medium text-yellow-400/80 mb-2"
                                 >
                                     Password
                                 </label>
@@ -95,14 +95,14 @@ export default function AdminLogin() {
                                     onChange={(e) =>
                                         setPassword(e.target.value)
                                     }
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 text-black focus:border-transparent transition duration-200 outline-none"
+                                    className="w-full px-4 py-3 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-500 text-black focus:border-transparent transition duration-200 outline-none"
                                     placeholder="Enter your password"
                                 />
                             </div>
                         </div>
 
                         {error && (
-                            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                            <div className="bg-red-500/10 border border-red-500/40 rounded-lg p-4">
                                 <p className="text-red-600 text-sm">{error}</p>
                             </div>
                         )}
@@ -110,7 +110,7 @@ export default function AdminLogin() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition duration-200"
+                            className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition duration-200"
                         >
                             {loading ? (
                                 <div className="flex items-center">

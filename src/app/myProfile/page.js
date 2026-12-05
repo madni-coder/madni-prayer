@@ -391,14 +391,14 @@ export default function MyProfilePage() {
                 {/* Title Section */}
                 <div className="mb-8 flex items-center gap-4">
                     <button
-                        className="flex items-center gap-2 text-lg text-primary hover:text-green-600 font-semibold"
+                        className="flex items-center gap-2 text-lg text-primary hover:text-emerald-600 font-semibold"
                         onClick={() => router.push("/")}
                         aria-label="Back to Home"
                     >
                         <FaAngleLeft /> Back
                     </button>
 
-                    <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent ml-2 text-left">
+                    <h1 className="text-3xl md:text-4xl font-bold rh-heading ml-2 text-left">
                         My Profile
                     </h1>
 
@@ -430,7 +430,7 @@ export default function MyProfilePage() {
                                         String(loginError).toLowerCase().includes('invalid') ||
                                         String(loginError).toLowerCase().includes('credential') ||
                                         String(loginError).toLowerCase().includes('incorrect')) && (
-                                        <div className={`text-sm mt-2 ${isDark ? 'text-gray-300' : 'text-white-800'}`}>
+                                        <div className={`text-sm mt-2 ${isDark ? 'text-stone-300' : 'text-white-800'}`}>
                                             If you forgot your password then{' '}
                                             <a
                                                 href="/contactUs"
@@ -471,7 +471,7 @@ export default function MyProfilePage() {
                         profileLoading ? (
                             <div className="w-full text-center py-12">Loading profile...</div>
                         ) : (
-                            <div className="w-full space-y-2 bg-base-100 backdrop-blur border border-base-300 shadow-sm rounded-2xl p-4">
+                            <div className="w-full space-y-2 p-2">
                                 {/* Welcome Banner */}
                                 <div className="bg-gradient-to-r from-primary to-secondary p-2 flex items-center gap-3 rounded-xl ">
                                     <div className="w-12 h-12 rounded-xl bg-white/30 backdrop-blur-sm flex items-center justify-center border-2 border-white/50">
@@ -619,8 +619,8 @@ export default function MyProfilePage() {
 
                                 {/* Delete Account (theme-aware) */}
                                 <div className="flex items-center gap-3 p-3">
-                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${isDark ? 'bg-red-600/20' : 'bg-red-200'}`}>
-                                        <FaTrashAlt className={`${isDark ? 'text-red-300' : 'text-red-700'} text-base`} />
+                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${'bg-red-600/20'}`}>
+                                        <FaTrashAlt className={`text-red-300 text-base`} />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <button
@@ -637,11 +637,11 @@ export default function MyProfilePage() {
                                     <div className="fixed inset-0 z-50 flex items-center justify-center">
                                         <div className="absolute inset-0 bg-black/50" onClick={() => setShowDeleteModal(false)} />
                                         <div
-                                            className={`relative w-full max-w-md mx-4 rounded-xl p-6 shadow-lg z-10 ${isDark ? 'bg-neutral-900/95 text-white' : 'bg-white text-base-content'}`}
+                                            className={`relative w-full max-w-md mx-4 rounded-xl p-6 shadow-lg z-10 ${isDark ? 'bg-neutral-900/95 text-white' : 'rh-card text-base-content'}`}
                                             onClick={(e) => e.stopPropagation()}
                                         >
                                             <h3 className="text-lg text-black font-bold mb-3">Confirm Delete ?</h3>
-                                            <p className={`mb-4 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Deleting the account will lose all your data, are you sure you want to delete?</p>
+                                            <p className={`mb-4 text-stone-300`}>Deleting the account will lose all your data, are you sure you want to delete?</p>
                                             <div className="flex items-center justify-end gap-3">
                                                 <button autoFocus type="button" className="btn btn-primary" onClick={() => setShowDeleteModal(false)}>No</button>
                                                 <button
@@ -941,7 +941,7 @@ export default function MyProfilePage() {
                                     </button>
                                     <div className="mb-4 text-warning font-extrabold text-lg mt-2.5">Already Have Account ? Login</div>
 
-                                    <button type="button" onClick={() => setShowLoginModal(true)} className="w-full mt-4 flex items-center justify-center gap-3 rounded-full h-14 border-2 border-green-500 text-white font-semibold bg-transparent hover:bg-green-600/10">
+                                    <button type="button" onClick={() => setShowLoginModal(true)} className="w-full mt-4 flex items-center justify-center gap-3 rounded-full h-14 border-2 border-emerald-500 text-white font-semibold bg-transparent hover:bg-emerald-600/10">
 
                                         <FaSignInAlt className="text-lg" />
                                         <span>Login</span>
@@ -957,7 +957,7 @@ export default function MyProfilePage() {
 
             {showSuccessToast && (
                 <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-3xl">
-                    <div className="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 w-full h-12">
+                    <div className="bg-emerald-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 w-full h-12">
                         <div className="flex items-center gap-3 flex-1">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                             <span className="font-semibold truncate">{successMessage}</span>

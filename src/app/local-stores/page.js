@@ -112,7 +112,7 @@ export default function LocalStoresPage() {
 
                 <div className="mb-2 flex items-center gap-4">
                     <button
-                        className="flex items-center gap-2 text-lg text-primary hover:text-green-600 font-semibold"
+                        className="flex items-center gap-2 text-lg text-primary hover:text-emerald-600 font-semibold"
                         onClick={() => router.push("/")}
                         aria-label="Back to Home"
                     >
@@ -121,7 +121,7 @@ export default function LocalStoresPage() {
 
                 </div>
                 <div>
-                    <h1 className="text-2xl font-bold text-primary mb-1">Raahe Tijarat</h1>
+                    <h1 className="rh-heading text-2xl font-bold text-primary mb-1">Raahe Tijarat</h1>
                 </div>
                 {loading ? (
                     <div className="min-h-screen flex items-center justify-center bg-base-200">
@@ -141,7 +141,7 @@ export default function LocalStoresPage() {
                         {stores.length > 0 && (
                             <div className="mb-6">
                                 <div className="max-w-2xl">
-                                    <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-base-200/60 border border-gray-600/30 focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500">
+                                    <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-base-200/60 border border-stone-600/30 focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500">
                                         <FaSearch className="text-muted" />
                                         <input
                                             type="search"
@@ -183,7 +183,7 @@ export default function LocalStoresPage() {
                                             <div className="p-4 bg-base-100/70 backdrop-blur-sm border border-base-200/50">
                                                 <div className="flex items-center gap-3 mb-3">
                                                     <div className="flex-1">
-                                                        <h2 className="text-lg font-semibold text-emerald-600">{s.shopName || "Untitled Store"}</h2>
+                                                        <h2 className="text-lg font-semibold text-yellow-400">{s.shopName || "Untitled Store"}</h2>
                                                     </div>
                                                 </div>
 
@@ -203,7 +203,7 @@ export default function LocalStoresPage() {
                                                                 router.push(`/local-stores/viewStore?id=${s.id}`);
                                                             }}
                                                             aria-label={`View ${s.shopName || 'store'}`}
-                                                            className="inline-block px-4 py-2 rounded-md bg-yellow-800 text-white text-sm font-medium shadow hover:brightness-95"
+                                                            className="inline-block px-4 py-2 rounded-md bg-yellow-600 text-white text-sm font-medium shadow hover:brightness-95"
                                                         >View</button>
                                                     </div>
                                                 </div>

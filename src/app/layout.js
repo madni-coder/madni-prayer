@@ -8,6 +8,7 @@ import IosClassSetter from "./IosClassSetter.client";
 import UpdateBanner from "../components/UpdateBanner.client";
 import OfflineBanner from "../components/OfflineBanner.client";
 import OtaUpdater from "../components/OtaUpdater.client";
+import TouchFeedback from "../components/TouchFeedback.client";
 import AppProviders from "../context/AppProviders";
 import RootErrorBoundary from "../components/RootErrorBoundary.client";
 
@@ -27,8 +28,9 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+    // suppressHydrationWarning: extensions (e.g. LastPass) add attributes to <html> before React loads
     return (
-        <html lang="en" data-theme="forest">
+        <html lang="en" data-theme="forest" suppressHydrationWarning>
             <body
                 className={`${geistSans.variable} ${geistMono.variable} antialiased`}
             >
@@ -38,6 +40,7 @@ export default function RootLayout({ children }) {
                 <UpdateBanner />
                 <OfflineBanner />
                 <OtaUpdater />
+                <TouchFeedback />
 
                 <RootErrorBoundary>
                     <AppProviders>

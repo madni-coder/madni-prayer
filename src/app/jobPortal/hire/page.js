@@ -16,7 +16,7 @@ import {
     FaPhone,
     FaCopy,
 } from "react-icons/fa";
-import AnimatedLooader from "../../../components/animatedLooader";
+import RhLoader from "../../../components/RhLoader.client";
 import apiClient from "../../../lib/apiClient";
 
 // module-level cache/guard to prevent duplicate requests (helps in dev StrictMode)
@@ -144,21 +144,21 @@ export default function HirePage() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#0a1e1e] via-[#0d1f28] to-[#0a1e1e] text-gray-200 pb-20">
+        <div className="min-h-screen bg-gradient-to-br from-[#0a1e1e] via-[#0d1f28] to-[#0a1e1e] text-stone-200 pb-20">
             {/* Header Section */}
-            <div className="bg-gradient-to-r from-[#1a3535] to-[#142933] border-b border-teal-500/20 shadow-xl">
+            <div className="bg-gradient-to-r from-[#1a3535] to-[#142933] border-b border-emerald-500/20 shadow-xl">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 mt-4">
                     {/* Back Button and Title Row */}
                     <div className="flex items-center gap-4 mb-6">
                         <button
                             onClick={handleBack}
-                            className="group flex items-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-xl transition-all duration-300 border border-white/10 hover:border-teal-500/50"
+                            className="group flex items-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-xl transition-all duration-300 border border-white/10 hover:border-emerald-500/50"
                         >
                             <FaArrowLeft className="text-sm group-hover:-translate-x-1 transition-transform duration-300" />
                             <span className="font-medium">Back</span>
                         </button>
 
-                        <h1 className="text-2xl sm:text-2xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-teal-400 via-cyan-500 to-teal-600">
+                        <h1 className="text-2xl sm:text-2xl font-extrabold rh-heading">
                             Job Seekers
                         </h1>
 
@@ -177,7 +177,7 @@ export default function HirePage() {
                         <div className="mb-8">
                             <div className="relative max-w-2xl mx-auto">
                                 <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
-                                    <FaSearch className="text-teal-400 text-lg" />
+                                    <FaSearch className="text-emerald-400 text-lg" />
                                 </div>
                                 <input
                                     type="text"
@@ -187,7 +187,7 @@ export default function HirePage() {
                                         setSearchTerm(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full pl-14 pr-4 py-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all duration-300"
+                                    className="w-full pl-14 pr-4 py-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300"
                                 />
                             </div>
                         </div>
@@ -196,27 +196,27 @@ export default function HirePage() {
                             <div className="flex items-center justify-center py-32">
                                 <div className="flex flex-col items-center gap-4">
                                     <div className="relative">
-                                        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-teal-500"></div>
+                                        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-emerald-500"></div>
                                         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                                            <FaUser className="text-teal-500 text-xl animate-pulse" />
+                                            <FaUser className="text-emerald-500 text-xl animate-pulse" />
                                         </div>
                                     </div>
-                                    <p className="text-gray-400 font-medium">Loading job seekers...</p>
+                                    <p className="text-stone-400 font-medium">Loading job seekers...</p>
                                 </div>
                             </div>
                         ) : filteredSeekers.length === 0 ? (
                             <div className="flex items-center justify-center py-32">
                                 <div className="text-center">
                                     <div className="mb-4">
-                                        <FaUser className="text-6xl text-gray-600 mx-auto mb-4" />
+                                        <FaUser className="text-6xl text-stone-600 mx-auto mb-4" />
                                     </div>
-                                    <p className="text-gray-400 text-lg font-medium mb-2">
+                                    <p className="text-stone-400 text-lg font-medium mb-2">
                                         {searchTerm ? "No job seekers found matching your search" : "No job seekers available at the moment"}
                                     </p>
                                     {searchTerm && (
                                         <button
                                             onClick={() => setSearchTerm("")}
-                                            className="mt-4 px-6 py-2 bg-teal-500/20 hover:bg-teal-500/30 rounded-lg text-teal-400 font-medium transition-all duration-300"
+                                            className="mt-4 px-6 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 rounded-lg text-emerald-400 font-medium transition-all duration-300"
                                         >
                                             Clear Search
                                         </button>
@@ -227,8 +227,8 @@ export default function HirePage() {
                             <div className="space-y-8">
                                 {/* Results Count */}
                                 <div className="flex items-center justify-between px-2">
-                                    <p className="text-gray-400 text-sm">
-                                        <span className="text-teal-400 font-semibold">Total {filteredSeekers.length} Job Seekers</span> 
+                                    <p className="text-stone-400 text-sm">
+                                        <span className="text-emerald-400 font-semibold">Total {filteredSeekers.length} Job Seekers</span> 
                                     </p>
                                 </div>
 
@@ -237,52 +237,52 @@ export default function HirePage() {
                                     {currentSeekers.map((seeker, index) => (
                                         <div
                                             key={seeker.id}
-                                            className="group relative bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-teal-500/50 transition-all duration-500 hover:shadow-[0_0_30px_rgba(20,184,166,0.3)] hover:-translate-y-1"
+                                            className="group relative bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-emerald-500/50 transition-all duration-500 hover:shadow-[0_0_30px_rgba(20,184,166,0.3)] hover:-translate-y-1"
                                             style={{
                                                 animationDelay: `${index * 100}ms`
                                             }}
                                         >
                                             {/* Gradient overlay on hover */}
-                                            <div className="absolute inset-0 bg-gradient-to-br from-teal-500/0 to-cyan-500/0 group-hover:from-teal-500/5 group-hover:to-cyan-500/5 rounded-2xl transition-all duration-500 pointer-events-none"></div>
+                                            <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/0 to-emerald-500/0 group-hover:from-emerald-500/5 group-hover:to-emerald-500/5 rounded-2xl transition-all duration-500 pointer-events-none"></div>
 
                                             <div className="relative z-10">
                                                 <div className="flex items-start justify-between mb-4">
                                                     <div className="flex-1 pr-3">
                                                        
-                                                        <p className="text-teal-400 font-semibold text-xl line-clamp-1">
+                                                        <p className="text-emerald-400 font-semibold text-xl line-clamp-1">
                                                             {seeker.jobCategory}
                                                         </p>
                                                         
                                                     </div>
-                                                    <div className="bg-gradient-to-br from-teal-500/20 to-cyan-500/20 p-3 rounded-xl flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
-                                                        <FaUser className="text-xl text-teal-400" />
+                                                    <div className="bg-gradient-to-br from-emerald-500/20 to-emerald-500/20 p-3 rounded-xl flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
+                                                        <FaUser className="text-xl text-emerald-400" />
                                                     </div>
                                                 </div>
 
                                                 <div className="space-y-2.5 mb-5">
-                                                    <div className="flex items-center gap-2.5 text-sm text-gray-300">
-                                                        <div className="flex items-center justify-center w-8 h-8 bg-teal-500/10 rounded-lg">
-                                                            <FaCity className="text-teal-400 text-xs" />
+                                                    <div className="flex items-center gap-2.5 text-sm text-stone-300">
+                                                        <div className="flex items-center justify-center w-8 h-8 bg-emerald-500/10 rounded-lg">
+                                                            <FaCity className="text-emerald-400 text-xs" />
                                                         </div>
                                                         <span className="line-clamp-1">{seeker.city}</span>
                                                     </div>
-                                                    <div className="flex items-center gap-2.5 text-sm text-gray-300">
-                                                        <div className="flex items-center justify-center w-8 h-8 bg-teal-500/10 rounded-lg">
-                                                            <FaClock className="text-teal-400 text-xs" />
+                                                    <div className="flex items-center gap-2.5 text-sm text-stone-300">
+                                                        <div className="flex items-center justify-center w-8 h-8 bg-emerald-500/10 rounded-lg">
+                                                            <FaClock className="text-emerald-400 text-xs" />
                                                         </div>
                                                         <span>{seeker.experience} years exp.</span>
                                                     </div>
-                                                    <div className="flex items-center gap-2.5 text-sm text-gray-300">
-                                                        <div className="flex items-center justify-center w-8 h-8 bg-teal-500/10 rounded-lg">
-                                                            <FaRupeeSign className="text-teal-400 text-xs" />
+                                                    <div className="flex items-center gap-2.5 text-sm text-stone-300">
+                                                        <div className="flex items-center justify-center w-8 h-8 bg-emerald-500/10 rounded-lg">
+                                                            <FaRupeeSign className="text-emerald-400 text-xs" />
                                                         </div>
-                                                        <span className="font-semibold text-teal-300">{seeker.expectedSalary}</span>
+                                                        <span className="font-semibold text-emerald-300">{seeker.expectedSalary}</span>
                                                     </div>
                                                 </div>
 
                                                 <button
                                                     onClick={() => handleViewSeeker(seeker)}
-                                                    className="w-full py-3 text-sm bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 rounded-xl font-bold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-teal-500/50"
+                                                    className="w-full py-3 text-sm bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 rounded-xl font-bold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-emerald-500/50"
                                                 >
                                                     View Details
                                                 </button>
@@ -298,8 +298,8 @@ export default function HirePage() {
                                             onClick={() => handlePageChange(currentPage - 1)}
                                             disabled={currentPage === 1}
                                             className={`px-5 py-3 rounded-xl font-semibold transition-all duration-300 ${currentPage === 1
-                                                ? 'bg-white/5 text-gray-500 cursor-not-allowed border border-white/5'
-                                                : 'bg-white/5 backdrop-blur-sm text-white hover:bg-gradient-to-r hover:from-teal-500 hover:to-cyan-600 border border-white/10 hover:border-transparent hover:shadow-lg hover:shadow-teal-500/30'
+                                                ? 'bg-white/5 text-stone-500 cursor-not-allowed border border-white/5'
+                                                : 'bg-white/5 backdrop-blur-sm text-white hover:bg-gradient-to-r hover:from-emerald-500 hover:to-emerald-600 border border-white/10 hover:border-transparent hover:shadow-lg hover:shadow-emerald-500/30'
                                                 }`}
                                         >
                                             Previous
@@ -313,8 +313,8 @@ export default function HirePage() {
                                                         key={pageNumber}
                                                         onClick={() => handlePageChange(pageNumber)}
                                                         className={`px-4 py-3 rounded-xl font-semibold transition-all duration-300 ${currentPage === pageNumber
-                                                            ? 'bg-gradient-to-r from-teal-500 to-cyan-600 text-white shadow-lg shadow-teal-500/50 scale-110'
-                                                            : 'bg-white/5 backdrop-blur-sm text-white hover:bg-white/10 border border-white/10 hover:border-teal-500/50'
+                                                            ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/50 scale-110'
+                                                            : 'bg-white/5 backdrop-blur-sm text-white hover:bg-white/10 border border-white/10 hover:border-emerald-500/50'
                                                             }`}
                                                     >
                                                         {pageNumber}
@@ -327,8 +327,8 @@ export default function HirePage() {
                                             onClick={() => handlePageChange(currentPage + 1)}
                                             disabled={currentPage === totalPages}
                                             className={`px-5 py-3 rounded-xl font-semibold transition-all duration-300 ${currentPage === totalPages
-                                                ? 'bg-white/5 text-gray-500 cursor-not-allowed border border-white/5'
-                                                : 'bg-white/5 backdrop-blur-sm text-white hover:bg-gradient-to-r hover:from-teal-500 hover:to-cyan-600 border border-white/10 hover:border-transparent hover:shadow-lg hover:shadow-teal-500/30'
+                                                ? 'bg-white/5 text-stone-500 cursor-not-allowed border border-white/5'
+                                                : 'bg-white/5 backdrop-blur-sm text-white hover:bg-gradient-to-r hover:from-emerald-500 hover:to-emerald-600 border border-white/10 hover:border-transparent hover:shadow-lg hover:shadow-emerald-500/30'
                                                 }`}
                                         >
                                             Next
@@ -343,7 +343,7 @@ export default function HirePage() {
                         {/* Back Button */}
                         <button
                             onClick={() => setSelectedSeeker(null)}
-                            className="flex items-center gap-2 px-4 py-2.5 mb-4 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-xl transition-all duration-300 border border-white/10 hover:border-teal-500/50 text-white"
+                            className="flex items-center gap-2 px-4 py-2.5 mb-4 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-xl transition-all duration-300 border border-white/10 hover:border-emerald-500/50 text-white"
                         >
                             <FaArrowLeft className="text-sm" />
                             <span className="font-medium">Back to Seekers</span>
@@ -352,16 +352,16 @@ export default function HirePage() {
                         {/* Seeker Details Card */}
                         <div className="bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-sm rounded-3xl border border-white/10 shadow-2xl">
                             {/* Header Section with User Info */}
-                            <div className="bg-gradient-to-r from-teal-600/10 via-cyan-600/10 to-teal-600/10 p-6 sm:p-8 border-b border-white/10">
+                            <div className="bg-gradient-to-r from-emerald-600/10 via-emerald-600/10 to-emerald-600/10 p-6 sm:p-8 border-b border-white/10">
                                 <div className="flex items-center gap-5">
-                                    <div className="bg-gradient-to-br from-teal-500 to-cyan-600 p-5 rounded-2xl shadow-lg">
+                                    <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 p-5 rounded-2xl shadow-lg">
                                         <FaUser className="text-4xl text-white" />
                                     </div>
                                     <div className="flex-1">
                                         <h2 className="text-3xl sm:text-4xl font-bold text-white mb-1 leading-tight">
                                             {selectedSeeker.fullName}
                                         </h2>
-                                        <p className="text-teal-400 font-semibold text-xl">
+                                        <p className="text-emerald-400 font-semibold text-xl">
                                             {selectedSeeker.jobCategory}
                                         </p>
                                     </div>
@@ -373,78 +373,78 @@ export default function HirePage() {
                                 <div className="space-y-6">
                                     {/* Location */}
                                     <div className="flex items-center gap-4 py-4 border-b border-white/5">
-                                        <FaCity className="text-teal-400 text-2xl flex-shrink-0" />
+                                        <FaCity className="text-emerald-400 text-2xl flex-shrink-0" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-gray-400 mb-1">Location</p>
+                                            <p className="text-sm text-stone-400 mb-1">Location</p>
                                             <p className="text-lg font-semibold text-white">{selectedSeeker.city}</p>
                                         </div>
                                     </div>
 
                                     {/* Skills */}
                                     <div className="flex items-start gap-4 py-4 border-b border-white/5">
-                                        <FaTools className="text-teal-400 text-2xl flex-shrink-0 mt-1" />
+                                        <FaTools className="text-emerald-400 text-2xl flex-shrink-0 mt-1" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-gray-400 mb-2">Skills</p>
-                                            <p className="text-base text-gray-200 leading-relaxed">{selectedSeeker.skills}</p>
+                                            <p className="text-sm text-stone-400 mb-2">Skills</p>
+                                            <p className="text-base text-stone-200 leading-relaxed">{selectedSeeker.skills}</p>
                                         </div>
                                     </div>
 
                                     {/* Experience */}
                                     <div className="flex items-center gap-4 py-4 border-b border-white/5">
-                                        <FaClock className="text-teal-400 text-2xl flex-shrink-0" />
+                                        <FaClock className="text-emerald-400 text-2xl flex-shrink-0" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-gray-400 mb-1">Experience</p>
+                                            <p className="text-sm text-stone-400 mb-1">Experience</p>
                                             <p className="text-lg font-semibold text-white">{selectedSeeker.experience} years</p>
                                         </div>
                                     </div>
 
                                     {/* Expected Salary */}
                                     <div className="flex items-center gap-4 py-4 border-b border-white/5">
-                                        <FaRupeeSign className="text-teal-400 text-2xl flex-shrink-0" />
+                                        <FaRupeeSign className="text-emerald-400 text-2xl flex-shrink-0" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-gray-400 mb-1">Expected Salary</p>
-                                            <p className="text-lg font-semibold text-teal-300">₹{selectedSeeker.expectedSalary}</p>
+                                            <p className="text-sm text-stone-400 mb-1">Expected Salary</p>
+                                            <p className="text-lg font-semibold text-emerald-300">₹{selectedSeeker.expectedSalary}</p>
                                         </div>
                                     </div>
 
                                     {/* Address */}
                                     <div className="flex items-start gap-4 py-4 border-b border-white/5">
-                                        <FaMapMarkerAlt className="text-teal-400 text-2xl flex-shrink-0 mt-1" />
+                                        <FaMapMarkerAlt className="text-emerald-400 text-2xl flex-shrink-0 mt-1" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-gray-400 mb-2">Full Address</p>
-                                            <p className="text-base text-gray-200 leading-relaxed">{selectedSeeker.address}</p>
+                                            <p className="text-sm text-stone-400 mb-2">Full Address</p>
+                                            <p className="text-base text-stone-200 leading-relaxed">{selectedSeeker.address}</p>
                                         </div>
                                     </div>
 
                                     {/* Mobile */}
                                     <div className="flex items-center gap-4 py-4 border-b border-white/5">
-                                        <FaPhone className="text-teal-400 text-2xl flex-shrink-0" />
+                                        <FaPhone className="text-emerald-400 text-2xl flex-shrink-0" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-gray-400 mb-1">Mobile Number</p>
+                                            <p className="text-sm text-stone-400 mb-1">Mobile Number</p>
                                             <div className="flex items-center gap-3">
                                                 <p className="text-lg font-semibold text-white">{selectedSeeker.mobile || 'N/A'}</p>
                                                 {selectedSeeker.mobile && (
                                                     <button
                                                         onClick={() => handleCopyMobile(selectedSeeker.mobile)}
-                                                        className="p-2 bg-teal-500/10 hover:bg-teal-500/20 rounded-lg transition-all duration-300 group"
+                                                        className="p-2 bg-emerald-500/10 hover:bg-emerald-500/20 rounded-lg transition-all duration-300 group"
                                                         title={copied ? 'Copied!' : 'Copy mobile number'}
                                                     >
-                                                        <FaCopy className={`text-sm ${copied ? 'text-green-400' : 'text-teal-400'} group-hover:scale-110 transition-transform duration-300`} />
+                                                        <FaCopy className={`text-sm ${copied ? 'text-emerald-400' : 'text-emerald-400'} group-hover:scale-110 transition-transform duration-300`} />
                                                     </button>
                                                 )}
                                             </div>
                                             {copied && (
-                                                <p className="text-xs text-green-400 mt-1">Copied to clipboard!</p>
+                                                <p className="text-xs text-emerald-400 mt-1">Copied to clipboard!</p>
                                             )}
                                         </div>
                                     </div>
 
                                     {/* Email */}
                                     <div className="flex items-center gap-4 py-4">
-                                        <FaEnvelope className="text-teal-400 text-2xl flex-shrink-0" />
+                                        <FaEnvelope className="text-emerald-400 text-2xl flex-shrink-0" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-gray-400 mb-1">Email Address</p>
-                                            <a href={`mailto:${selectedSeeker.email}`} className="text-lg font-semibold text-white hover:text-teal-400 transition-colors underline">
+                                            <p className="text-sm text-stone-400 mb-1">Email Address</p>
+                                            <a href={`mailto:${selectedSeeker.email}`} className="text-lg font-semibold text-white hover:text-emerald-400 transition-colors underline">
                                                 {selectedSeeker.email}
                                             </a>
                                         </div>
@@ -456,11 +456,11 @@ export default function HirePage() {
                                     {/* Call Button */}
                                     <a
                                         href={`tel:${selectedSeeker.mobile}`}
-                                        className="flex items-center justify-center gap-3 w-full py-4 px-6 bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-600 hover:to-cyan-700 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-teal-500/50 text-white"
+                                        className="flex items-center justify-center gap-3 w-full py-4 px-6 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-emerald-500/50 text-white"
                                     >
                                         <FaPhone className="text-lg" />
                                         <div className="flex flex-col items-start">
-                                            <span className="text-xs text-teal-100">Call Now</span>
+                                            <span className="text-xs text-emerald-100">Call Now</span>
                                             <span className="text-base font-bold">{selectedSeeker.mobile || 'N/A'}</span>
                                         </div>
                                     </a>
@@ -471,7 +471,7 @@ export default function HirePage() {
                 )}
             </div>
 
-            {showLoader && <AnimatedLooader message="Loading..." />}
+            {showLoader && <RhLoader message="Loading..." />}
         </div>
     );
 }

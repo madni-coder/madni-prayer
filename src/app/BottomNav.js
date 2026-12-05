@@ -69,7 +69,7 @@ export default function BottomNav() {
     return (
         <nav
             data-app-bottom-nav
-            className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex px-2 py-2 h-16 bg-neutral-900/95 border-t border-gray-700 backdrop-blur-lg shadow-lg"
+            className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex px-2 py-2 h-16 bg-neutral-900/95 border-t border-stone-700 backdrop-blur-lg shadow-lg"
             role="navigation"
             aria-label="Bottom Navigation"
             style={{ position: "fixed", bottom: 0, left: 0, right: 0 }}
@@ -84,26 +84,26 @@ export default function BottomNav() {
                         href={item.href}
                         onClick={() => handleItemClick(item.name)}
                         className={`relative overflow-hidden flex flex-col justify-center items-center flex-1 text-xs font-medium gap-1 py-1 px-1 rounded-lg transition-all duration-300 ${active
-                                ? "text-green-400 bg-green-400/10 scale-95 shadow-lg"
-                                : "text-gray-200 hover:text-green-400 hover:bg-green-400/5 active:scale-95 hover:shadow-md"
+                                ? "text-emerald-400 bg-emerald-400/10 scale-95 shadow-lg"
+                                : "text-stone-200 hover:text-emerald-400 hover:bg-emerald-400/5 active:scale-95 hover:shadow-md"
                             } ${hasRipple ? "animate-pulse" : ""}`}
                         aria-label={item.name}
                     >
                         {/* Ripple Effect */}
                         {hasRipple && (
-                            <div className="absolute inset-0 bg-green-400/20 rounded-lg animate-ping" />
+                            <div className="absolute inset-0 bg-emerald-400/20 rounded-lg animate-ping" />
                         )}
 
                         <ActiveIcon
                             className={`text-xl transition-all duration-300 transform ${active
-                                    ? "scale-110 text-green-400 drop-shadow-sm"
-                                    : "scale-100 hover:scale-105 hover:text-green-400"
+                                    ? "scale-110 text-emerald-400 drop-shadow-sm"
+                                    : "scale-100 hover:scale-105 hover:text-emerald-400"
                                 } ${hasRipple ? "animate-bounce" : ""}`}
                         />
                         <span
                             className={`leading-none text-[10px] font-medium truncate transition-all duration-300 ${active
-                                    ? "text-green-400 font-semibold"
-                                    : "text-gray-200 hover:text-green-400"
+                                    ? "text-emerald-400 font-semibold"
+                                    : "text-stone-200 hover:text-emerald-400"
                                 } ${hasRipple ? "animate-pulse" : ""}`}
                         >
                             {item.name}
@@ -111,7 +111,7 @@ export default function BottomNav() {
 
                         {/* Active indicator */}
                         {active && (
-                            <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-6 h-0.5 bg-green-400 rounded-full animate-fadeIn" />
+                            <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-6 h-0.5 bg-emerald-400 rounded-full animate-fadeIn" />
                         )}
                     </Link>
                 );

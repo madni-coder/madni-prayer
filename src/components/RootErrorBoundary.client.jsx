@@ -50,7 +50,7 @@ export default class RootErrorBoundary extends React.Component {
                     <button
                         onClick={this.handleReload}
                         style={{
-                            background: "#16a34a",
+                            background: "#059669",
                             color: "#fff",
                             border: "none",
                             padding: "10px 18px",
