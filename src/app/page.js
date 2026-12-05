@@ -21,9 +21,10 @@ import { FaUserGroup } from 'react-icons/fa6'
 import { Megaphone, UsersRound, CalendarRange } from "lucide-react";
 import Image from "next/image";
 import TasbihSvgIcon from "../components/TasbihSvgIcon";
-import AppTitle from "../components/AppTitle.client";
+// import AppTitle from "../components/AppTitle.client";
 import DownloadAppBanner from "../components/DownloadAppBanner.client";
 import apiClient from "../lib/apiClient";
+import HomePrayerWidget from "../components/HomePrayerWidget.client";
 
 const sections = [
     {
@@ -304,7 +305,7 @@ export default function Home() {
 
     return (
         <main
-            className="flex min-h-screen flex-col items-center justify-start pt-12 sm:pt-20 bg-[#160e09] text-gray-100 p-4 sm:p-6 pb-24 sm:pb-32 relative overflow-hidden"
+            className="flex min-h-screen flex-col items-center justify-start pt-3 sm:pt-8 bg-[#160e09] text-gray-100 p-4 sm:p-6 pb-24 sm:pb-32 relative overflow-hidden"
             style={{
                 paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 2rem)",
             }}
@@ -313,23 +314,31 @@ export default function Home() {
             <div className="absolute top-0 left-0 w-[40vw] h-[40vw] max-w-[500px] max-h-[500px] bg-emerald-600/15 rounded-full blur-[100px] pointer-events-none" />
             <div className="absolute bottom-0 right-0 w-[40vw] h-[40vw] max-w-[500px] max-h-[500px] bg-blue-600/15 rounded-full blur-[100px] pointer-events-none" />
 
+            <header className="text-center relative z-15 w-full max-w-4xl mx-auto">
+                <DownloadAppBanner />
+            </header>
+
+            {/* ===== Raahe Hidayat title (commented out) =====
             <header className=" text-center mb-15 sm:mb-14 relative z-15 w-full max-w-4xl mx-auto">
                 <div className="relative flex flex-col items-center mt-[-30px]">
                     <DownloadAppBanner />
 
-                    {/* Glowing background blur (base-200 like + white) */}
+                    {/ * Glowing background blur (base-200 like + white) * /}
 
                     <AppTitle />
 
-                    {/* Glowing underline accent */}
+                    {/ * Glowing underline accent * /}
                     <div className="mt-[-2] sm:mt-4 h-[3px] w-32 sm:w-48 rounded-full bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_15px_rgba(52,211,153,0.8)] relative overflow-hidden">
                         <div className="absolute inset-0 w-[50%] bg-white/60 -translate-x-[200%] skew-x-[-30deg] animate-[shimmer_2.5s_infinite]" />
                     </div>
                 </div>
 
             </header>
+            ===== end Raahe Hidayat title ===== */}
 
-            <div className="mt-[-20] grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 w-full max-w-7xl relative z-15 px-0 sm:px-4">
+            <HomePrayerWidget onDelayedShow={setShowLoader} onTap={triggerVibration} />
+
+            <div className="mt-5 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 w-full max-w-7xl relative z-15 px-0 sm:px-4">
                 {sections.map((section, idx) => {
                     const isNotice = section.href === "/notice";
 

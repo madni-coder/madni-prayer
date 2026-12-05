@@ -20,6 +20,10 @@ const nextConfig = {
 
     skipTrailingSlashRedirect: true,
 
+    // Persist Turbopack's compile cache in .next/ so restarting `npm run dev`
+    // doesn't recompile everything from scratch (default-on from Next 16.1).
+    experimental: { turbopackFileSystemCacheForDev: true },
+
     // Keep all @tauri-apps/* packages out of the SSR/RSC bundle —
     // they reference native APIs that don't exist in Node.js.
     // The dev script uses NEXT_DISABLE_TURBOPACK=1 (webpack mode), so we

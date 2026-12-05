@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
-import { Calendar, X } from "lucide-react";
+import { Calendar, X, Hourglass } from "lucide-react";
 import { FaPeriscope, FaAngleLeft, FaMapMarkerAlt, FaClock } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import apiClient from "../../lib/apiClient";
@@ -110,6 +110,18 @@ function formatTo12Hour(timeStr) {
         if (hh === 0) hh = 12;
     }
     return `${hh}:${mm} ${ampm}`;
+}
+
+// Map an API `timings` object onto the displayed prayer rows.
+function applyTimings(rows, timings) {
+    const tokensMap = { Fajr: ["fajr"], "Sun Rise": ["sunrise", "sun rise", "sun"], Zuhr: ["dhuhr", "zuhr", "zuhur"], Asr: ["asr"], Maghrib: ["maghrib"], Isha: ["isha", "isya"] };
+    const keys = Object.keys(timings || {});
+    return rows.map((p) => {
+        const tokens = tokensMap[p.name] || [p.name.toLowerCase()];
+        const key = keys.find((k) => tokens.some((t) => k.toLowerCase().includes(t)));
+        const val = key && typeof timings[key] === "string" ? timings[key].replace(/\s*\(.*?\)/, "").trim() : null;
+        return { ...p, time: val ? formatTo12Hour(val) : p.time, displayName: val ? p.name : "" };
+    });
 }
 
 export default function PrayerTimesPage() {
@@ -461,8 +473,23 @@ export default function PrayerTimesPage() {
                     hasCachedLocation = true;
                     cachedLat = parseFloat(parsed.lat);
                     cachedLon = parseFloat(parsed.lon);
-                    // Load cache immediately so UI is not blank
-                    fetchPrayerTimesAndSetState(cachedLat, cachedLon, parsed.display_name || "");
+                    // Paint last saved timings instantly (no loading flash); hit the
+                    // network only when that data is from another day or another place.
+                    let fresh = false;
+                    try {
+                        const cached = JSON.parse(localStorage.getItem(LS_PRAYER_DATA_KEY) || "null");
+                        if (cached?.timings) {
+                            setLocationName(cached.location || parsed.display_name || "");
+                            setPrayerTimes((prev) => applyTimings(prev, cached.timings));
+                            locationSuccessRef.current = true;
+                            const t = new Date();
+                            const today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+                            fresh = cached.date === today &&
+                                Math.abs(parseFloat(cached.lat) - cachedLat) < 0.001 &&
+                                Math.abs(parseFloat(cached.lon) - cachedLon) < 0.001;
+                        }
+                    } catch (e) { /* fall through to fetch */ }
+                    if (!fresh) fetchPrayerTimesAndSetState(cachedLat, cachedLon, parsed.display_name || "");
                 }
             }
         } catch (e) {
@@ -901,88 +928,135 @@ export default function PrayerTimesPage() {
                         <div className="bg-base-100 rounded-xl shadow-lg p-3 md:p-6 border border-base-300 lg:sticky lg:top-6">
 
                             <div className="flex flex-col items-center justify-center">
-                                <div className="relative w-36 h-36 md:w-48 md:h-48 lg:w-56 lg:h-56 mb-2 md:mb-4">
-                                    <svg
-                                        className="absolute top-0 left-0 w-full h-full transform -rotate-90"
-                                        viewBox="0 0 180 180"
-                                    >
-                                        {(() => {
-                                            const circumference = 2 * Math.PI * 80;
-                                            const idx = currentIdx;
-                                            const start = prayerDateTimes[idx];
-                                            let next = prayerDateTimes[(idx + 1) % prayerDateTimes.length];
-                                            if (next && start && next <= start) {
-                                                next = new Date(next.getTime() + 24 * 60 * 60 * 1000);
-                                            }
-                                            const duration = start && next
-                                                ? Math.max(1, Math.floor((next.getTime() - start.getTime()) / 1000))
-                                                : null;
-                                            const progress = duration && timeLeftSeconds != null
-                                                ? Math.max(0, Math.min(1, 1 - timeLeftSeconds / duration))
-                                                : 0;
-                                            const offset = circumference * (1 - progress);
+                                {(() => {
+                                    // Ring arc = time remaining in the current salah, clockwise from 12 o'clock.
+                                    const idx = currentIdx;
+                                    const start = prayerDateTimes[idx];
+                                    let next = prayerDateTimes[(idx + 1) % prayerDateTimes.length];
+                                    if (next && start && next <= start) next = new Date(next.getTime() + 864e5);
+                                    const duration = start && next ? Math.max(1, (next - start) / 1000) : null;
+                                    const rem = duration && timeLeftSeconds != null ? Math.max(0, Math.min(1, timeLeftSeconds / duration)) : 0;
+                                    const R = 90, C = 2 * Math.PI * R;
+                                    const ka = (-90 + 360 * rem) * (Math.PI / 180);
+                                    const urgent = timeLeftSeconds != null && timeLeftSeconds < 15 * 60;
+                                    const [c1, c2] = urgent ? ["#f87171", "#fca5a5"] : ["#34d399", "#fbbf24"];
+                                    const t = timeLeftSeconds ?? null;
+                                    const units = [["Hours", t != null ? Math.floor(t / 3600) : null], ["Minutes", t != null ? Math.floor((t % 3600) / 60) : null], ["Seconds", t != null ? t % 60 : null]];
+                                    const name = prayerTimes[currentIdx]?.displayName;
 
-                                            return (
-                                                <>
-                                                    <circle
-                                                        cx="90"
-                                                        cy="90"
-                                                        r="80"
-                                                        stroke="currentColor"
-                                                        className="text-base-300"
-                                                        strokeWidth="8"
-                                                        fill="none"
-                                                    />
-                                                    <circle
-                                                        cx="90"
-                                                        cy="90"
-                                                        r="80"
-                                                        stroke="currentColor"
-                                                        className="text-warning"
-                                                        strokeWidth="8"
-                                                        fill="none"
-                                                        strokeDasharray={circumference}
-                                                        strokeDashoffset={offset}
-                                                        strokeLinecap="round"
-                                                        style={{ transition: "stroke-dashoffset 0.5s ease" }}
-                                                    />
-                                                </>
-                                            );
-                                        })()}
-                                    </svg>
-                                    <div className="absolute inset-0 flex flex-col items-center justify-center">
-                                        <span className="text-warning font-semibold text-sm md:text-lg mb-1 md:mb-2">
-                                            {prayerTimes[currentIdx]?.displayName || "Loading"}
-                                        </span>
-                                        <span className="text-xl md:text-3xl lg:text-4xl font-bold text-base-content">
-                                            {timeLeftSeconds != null
-                                                ? formatDuration(timeLeftSeconds)
-                                                : "--:--:--"}
-                                        </span>
-                                    </div>
-                                </div>
-                                <p className="text-xxl md:text-sm text-bold text-white text-center">
-                                    Time remaining
-                                </p>
+                                    return (
+                                        <div className="relative w-[min(86vw,340px)] aspect-square mb-2">
+                                            <div className="absolute inset-[10%] bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
+                                            <svg viewBox="0 0 200 200" className="absolute inset-0 w-full h-full drop-shadow-[0_16px_28px_rgba(0,0,0,0.7)]" aria-hidden="true">
+                                                <defs>
+                                                    <radialGradient id="pt-bezel" cx="50%" cy="35%" r="65%">
+                                                        <stop offset="0" stopColor="#163024" />
+                                                        <stop offset="1" stopColor="#050a07" />
+                                                    </radialGradient>
+                                                    <radialGradient id="pt-face" cx="50%" cy="30%" r="75%">
+                                                        <stop offset="0" stopColor="#1a3a2a" />
+                                                        <stop offset="0.65" stopColor="#0e1f17" />
+                                                        <stop offset="1" stopColor="#08110c" />
+                                                    </radialGradient>
+                                                    <linearGradient id="pt-arc" x1="0" y1="0" x2="1" y2="0">
+                                                        <stop offset="0" stopColor={c1} />
+                                                        <stop offset="1" stopColor={c2} />
+                                                    </linearGradient>
+                                                    <linearGradient id="pt-rim" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0" stopColor="#fff" stopOpacity="0.22" />
+                                                        <stop offset="0.5" stopColor="#fff" stopOpacity="0.03" />
+                                                        <stop offset="1" stopColor="#fbbf24" stopOpacity="0.25" />
+                                                    </linearGradient>
+                                                    <clipPath id="pt-faceclip"><circle cx="100" cy="100" r="80" /></clipPath>
+                                                </defs>
 
-                                {/* Location Button */}
-                                <button
-                                    className="mt-4 w-full bg-base-200 hover:bg-base-300 rounded-lg p-3 flex items-center justify-center gap-2 border border-base-300 transition-colors"
-                                    onClick={() => setShowLocationModal(true)}
-                                >
-                                    <FaMapMarkerAlt className="w-4 h-4 text-warning" />
-                                    <div className="flex flex-col items-start">
-                                        {loading ? (
-                                            <span className="text-xs text-base-content/60 animate-pulse">{locationStatus}</span>
-                                        ) : locationName ? (
-                                            <span className="text-sm font-semibold text-base-content underline">
-                                                {locationName.split(",")[0]}
+                                                <circle cx="100" cy="100" r="99" fill="url(#pt-bezel)" stroke="url(#pt-rim)" strokeWidth="0.8" />
+                                                <circle cx="100" cy="100" r={R} fill="none" stroke="rgba(0,0,0,0.55)" strokeWidth="6" />
+                                                <circle
+                                                    cx="100" cy="100" r={R} fill="none" stroke="url(#pt-arc)" strokeWidth="5" strokeLinecap="round"
+                                                    strokeDasharray={C} strokeDashoffset={C * (1 - rem)} transform="rotate(-90 100 100)"
+                                                    style={{ filter: `drop-shadow(0 0 4px ${c2}aa)`, transition: "stroke-dashoffset 1s linear" }}
+                                                />
+                                                {t != null && (
+                                                    <circle cx={100 + R * Math.cos(ka)} cy={100 + R * Math.sin(ka)} r="5" fill="#fff7e0" stroke={c2} strokeWidth="2" style={{ filter: `drop-shadow(0 0 5px ${c2})` }} />
+                                                )}
+
+                                                {/* inner face */}
+                                                <circle cx="100" cy="100" r="80" fill="url(#pt-face)" stroke="url(#pt-rim)" strokeWidth="0.8" />
+                                                <g clipPath="url(#pt-faceclip)">
+                                                    {/* mihrab arch behind the title */}
+                                                    <path d="M62 66 V52 Q62 40 76 36 Q86 33 92 26 Q100 18 108 26 Q114 33 124 36 Q138 40 138 52 V66" fill="none" stroke="#34d399" strokeOpacity="0.12" strokeWidth="1" />
+                                                    {/* skyline */}
+                                                    <path
+                                                        d="M20 134 V126 H30 V118 Q36 110 42 118 V126 H50 V112 H52 V104 L53 100 L54 104 V112 H56 V126 H66 V120 Q74 108 82 120 V126 H90 V114 Q100 98 110 114 V126 H118 V120 Q126 108 134 120 V126 H144 V112 H146 V104 L147 100 L148 104 V112 H150 V126 H158 V118 Q164 110 170 118 V126 H180 V134 Z"
+                                                        fill="#34d399" fillOpacity="0.1" transform="translate(0 40) scale(1 0.7)"
+                                                    />
+                                                    <rect x="0" y="134" width="200" height="66" fill="#000" fillOpacity="0.25" />
+                                                </g>
+                                                {/* gold divider with small arch ornament */}
+                                                <path d="M40 134 H92 Q96 134 97 130 Q100 124 103 130 Q104 134 108 134 H160" fill="none" stroke="#fbbf24" strokeOpacity="0.7" strokeWidth="0.8" />
+                                                {/* bottom ornament on the ring */}
+                                                <path d="M92 196 Q94 190 100 186 Q106 190 108 196" fill="#0e1f17" stroke="#fbbf24" strokeOpacity="0.8" strokeWidth="0.9" />
+                                            </svg>
+
+                                            {/* LIVE pill */}
+                                            <span className="absolute top-[2%] right-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-400/25 text-[10px] font-bold tracking-widest text-emerald-100 shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
+                                                <span className="relative flex w-2 h-2">
+                                                    <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" />
+                                                    <span className="relative w-2 h-2 rounded-full bg-emerald-400" />
+                                                </span>
+                                                LIVE
                                             </span>
-                                        ) : (
-                                            <span className="text-sm text-base-content/40">Tap to select location</span>
-                                        )}
-                                    </div>
-                                </button>
+
+                                            {/* hourglass + title */}
+                                            <div className="absolute top-[17%] inset-x-0 flex flex-col items-center gap-1">
+                                                <Hourglass className={`w-5 h-5 ${urgent ? "text-red-400" : "text-amber-400"} drop-shadow-[0_0_6px_rgba(251,191,36,0.6)]`} />
+                                                <p className="text-sm font-bold tracking-[0.12em] uppercase">
+                                                    <span className="text-white">{name || "Loading"}</span>{" "}
+                                                    <span className="text-slate-400">ends in</span>
+                                                </p>
+                                            </div>
+
+                                            {/* digit tiles */}
+                                            <div className="absolute top-[36%] inset-x-0 flex items-center justify-center gap-1">
+                                                {units.map(([label, v], i) => (
+                                                    <div key={label} className="flex items-center gap-1">
+                                                        {i > 0 && <span className={`text-xl font-bold ${urgent ? "text-red-400" : "text-amber-400"}`}>:</span>}
+                                                        <div className="flex flex-col items-center justify-center w-[19%] min-w-[58px] py-1.5 rounded-xl bg-gradient-to-b from-emerald-300/[0.10] to-emerald-900/[0.15] border border-emerald-300/15 shadow-[0_6px_14px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.15)]">
+                                                            <span className={`text-[28px] leading-8 font-extrabold tabular-nums ${urgent ? "text-red-300" : "text-white"} drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]`}>
+                                                                {v != null ? String(v).padStart(2, "0") : "--"}
+                                                            </span>
+                                                            <span className="text-[8px] font-semibold tracking-widest uppercase text-slate-300">{label}</span>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            {/* city (tap → change location) + date */}
+                                            <div className="absolute top-[69%] inset-x-0 flex flex-col items-center gap-1">
+                                                <button
+                                                    className="flex items-center gap-1.5 px-2 py-0.5 rounded-full active:bg-white/10"
+                                                    onClick={() => setShowLocationModal(true)}
+                                                >
+                                                    <FaMapMarkerAlt className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                                                    {loading && !locationName ? (
+                                                        <span className="text-xs text-slate-300 animate-pulse">{locationStatus}</span>
+                                                    ) : locationName ? (
+                                                        <span className="text-sm font-semibold text-white underline decoration-white/30 underline-offset-2 max-w-[140px] truncate">
+                                                            {locationName.split(",")[0]}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-xs text-slate-400">Tap to select location</span>
+                                                    )}
+                                                </button>
+                                                <span className="flex items-center gap-1.5 text-xs text-slate-200">
+                                                    <Calendar className="w-3.5 h-3.5 text-emerald-400" />
+                                                    {now ? now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) : "—"}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    );
+                                })()}
                             </div>
                         </div>
                     </div>
