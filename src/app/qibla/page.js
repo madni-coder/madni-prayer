@@ -193,7 +193,10 @@ export default function Qibla() {
             const previouslyGranted = localStorage.getItem('qiblaCompassPermission') === 'granted';
 
             if (typeof DeviceOrientationEvent !== "undefined") {
-                if (typeof DeviceOrientationEvent.requestPermission === "function") {
+                // Only iOS needs the permission prompt. Newer Chrome/Android WebView also
+                // expose requestPermission, but the button for it is iOS-only, so on
+                // Android the compass would wait forever — attach the listener directly.
+                if (prefersIOSHeading && typeof DeviceOrientationEvent.requestPermission === "function") {
                     // iOS 13+ - check if we already have permission
                     if (previouslyGranted) {
                         try {
