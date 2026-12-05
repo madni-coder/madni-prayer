@@ -1,11 +1,33 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
-import { MapPin, Save, Check } from "lucide-react";
+import { MapPin, Save, Check, Search } from "lucide-react";
 import { FaAngleLeft, FaMosque, FaTimes, FaWhatsapp, FaCopy, FaCheck } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import apiClient from "../../lib/apiClient";
 import { usePushNotificationContext } from "../../context/PushNotificationContext";
+
+// Small analog dial, same palette as the digital time (warning gold + primary green).
+function AnalogFace({ time }) {
+    const sec = time.getSeconds(), min = time.getMinutes() + sec / 60, hr = (time.getHours() % 12) + min / 60;
+    const hand = (deg, len, w, cls) => (
+        <line x1="50" y1="50" x2="50" y2={50 - len} strokeWidth={w} strokeLinecap="round" className={cls} transform={`rotate(${deg} 50 50)`} />
+    );
+    return (
+        <svg viewBox="0 0 100 100" className="w-12 h-12 shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]" aria-hidden="true">
+            <circle cx="50" cy="50" r="47" className="fill-base-300 stroke-warning/60" strokeWidth="3" />
+            <circle cx="50" cy="50" r="40" className="fill-base-100" />
+            {Array.from({ length: 12 }, (_, i) => (
+                <line key={i} x1="50" y1="13" x2="50" y2={i % 3 ? 17 : 20} strokeWidth={i % 3 ? 2 : 3.5} strokeLinecap="round"
+                    className={i % 3 ? "stroke-base-content/30" : "stroke-warning"} transform={`rotate(${i * 30} 50 50)`} />
+            ))}
+            {hand(hr * 30, 20, 5, "stroke-base-content")}
+            {hand(min * 6, 29, 3.5, "stroke-base-content/80")}
+            {hand(sec * 6, 32, 1.5, "stroke-primary")}
+            <circle cx="50" cy="50" r="3.5" className="fill-warning" />
+        </svg>
+    );
+}
 
 function DigitalClock() {
     const [time, setTime] = useState(new Date());
@@ -22,27 +44,22 @@ function DigitalClock() {
     hours = pad(hours);
 
     return (
-        <div className="flex flex-col items-center mb-4">
-            <span className="mt-1 text-xl text-white font-bold  tracking-widest">
-                Current Time
-            </span>
-            <br />
-            <div className="flex items-end gap-2">
-                <span
-                    className="text-4xl md:text-5xl font-mono font-extrabold text-warning bg-black/80 px-6 py-3 rounded-xl shadow-lg border-4 border-warning"
-                    style={{
-                        fontFamily: "'Orbitron', 'Fira Mono', monospace",
-                        letterSpacing: "0.08em",
-                        boxShadow: "0 4px 24px #0004, 0 1px 0 #fff2",
-                    }}
-                >
-                    {hours}:{minutes}:{seconds}
-                </span>
-                <span className="text-xl md:text-xl font-bold text-warning ml-1 mb-2 select-none">
-                    {ampm}
-                </span>
+        <div className="flex items-center justify-between gap-2 rounded-2xl px-3.5 py-3 bg-gradient-to-br from-base-100 to-base-300/60 border border-white/[0.06] shadow-[0_10px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]">
+            <div className="flex items-center gap-2.5 min-w-0">
+                <AnalogFace time={time} />
+                <div>
+                    <p className="text-[10px] uppercase tracking-wider text-base-content/60 whitespace-nowrap">Current Time</p>
+                    <p className="text-[11px] text-base-content/40">
+                        {time.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}
+                    </p>
+                </div>
             </div>
-
+            <div className="flex items-baseline gap-1 shrink-0">
+                <span className="text-[26px] font-mono font-extrabold tabular-nums text-warning tracking-wide drop-shadow-[0_0_10px_rgba(250,204,21,0.25)]">
+                    {hours}:{minutes}<span className="text-base text-warning/70">:{seconds}</span>
+                </span>
+                <span className="text-xs font-bold text-warning/80">{ampm}</span>
+            </div>
         </div>
     );
 }
@@ -710,81 +727,118 @@ export default function JamatTimesPage() {
     // and `error` states and show contextual UI inside the main render.
 
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center bg-base-200 pb-12">
-            <div className="w-full max-w-md px-4">
-                <div className="mb-8 flex items-center gap-4">
+        <div className="min-h-screen bg-base-200 pb-12">
+            <div className="w-full max-w-md mx-auto px-4 pt-3 flex flex-col gap-4">
+                {/* header */}
+                <div className="relative flex items-center justify-center">
                     <button
-                        className="flex items-center gap-2 text-lg text-primary hover:text-green-600 font-semibold"
+                        className="absolute left-0 flex items-center gap-1 text-base text-primary font-semibold active:opacity-70"
                         onClick={() => router.push("/")}
                         aria-label="Back to Home"
                     >
                         <FaAngleLeft /> Back
                     </button>
-
+                    <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                        Jama'at Times
+                    </h1>
                 </div>
+                <p className="-mt-3 text-center text-xs text-base-content/60">
+                    <MapPin className="inline w-3 h-3 mr-1 text-primary" />
+                    Bilaspur &amp; Raipur (C.G) only
+                </p>
 
-                <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent flex-1 text-center">
-                    Jamat Times
-                </h1>
-            </div>
+                <DigitalClock />
 
-            <div className="sticky top-0 left-0 w-full z-10 flex justify-center bg-base-200/80 backdrop-blur-sm py-2">
-                <div className="w-full max-w-xs sm:max-w-sm md:max-w-md">
-                    <DigitalClock />
-                </div>
-            </div>
-
-            {isOffline && (
-                <div className="w-full max-w-md px-4 mt-3">
-                    <div className="alert shadow-lg alert-warning text-center mt -2">
+                {isOffline && (
+                    <div className="alert alert-warning py-2 justify-center shadow">
                         <span className="font-bold">No Internet</span>
                     </div>
-                </div>
-            )}
+                )}
 
-            <div className="bg-white backdrop-blur-sm p-3 md:p-4 rounded-lg shadow-sm max-w-2xl mx-4 sm:mx-auto">
-                <h2 className="text-base md:text-lg font-extrabold text-primary text-center leading-tight">
-                    Jama'at Times for Bilaspur and Raipur (C.G)
-                    Only
-                </h2>
-            </div>
-
-            <div className="w-full max-w-md mt-8 mb-12 p-4">
-                <div className="flex justify-start mb-8 ml-6">
-                    <button
-                        onClick={handleAutoLocate}
-                        disabled={autoLocating}
-                        className=" btn btn-outline btn-primary btn-xxl transition-all duration-200 hover:scale-105 hover:bg-primary hover:text-primary-content"
-                    >
-                        {autoLocating ? (
-                            <>
-                                <span className="loading loading-spinner loading-sm mr-2"></span>
-                                LOCATING...
-                            </>
-                        ) : (
-                            <>
-                                <MapPin className="w-5 h-5" />
-                                See Nearby Masjid
-                            </>
+                {/* search + filters */}
+                <div className="rounded-2xl p-4 bg-base-100 border border-white/[0.05] shadow-lg flex flex-col gap-3">
+                    <div className="relative">
+                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-primary/70 pointer-events-none" />
+                        <input
+                            ref={masjidInputRef}
+                            className="input input-primary w-full h-12 pl-11 pr-10 rounded-xl bg-base-200"
+                            value={selectedMasjid}
+                            onChange={handleMasjidChange}
+                            onKeyDown={handleMasjidKeyDown}
+                            onFocus={() => {
+                                if (selectedMasjid.trim().length > 0 && filteredMasjids.length > 0)
+                                    setMasjidSuggestionsVisible(true);
+                            }}
+                            onBlur={() => setTimeout(() => setMasjidSuggestionsVisible(false), 150)}
+                            placeholder="Search masjid or colony"
+                            aria-autocomplete="list"
+                        />
+                        {selectedMasjid.length > 0 && (
+                            <button
+                                type="button"
+                                onMouseDown={(ev) => ev.preventDefault()}
+                                onClick={clearMasjid}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 transform text-primary bg-primary/10 hover:bg-primary/20 rounded-full p-1.5 z-50"
+                                aria-label="Clear search"
+                            >
+                                <FaTimes className="w-3.5 h-3.5" />
+                            </button>
                         )}
-                    </button>
-                    <div className="ml-4 flex items-center gap-3">
-                        <label className="flex items-center gap-2 text-sm text-primary">
-                            <input
 
+                        {showMasjidDropdown && (
+                            <ul className="absolute left-0 right-0 mt-1 z-50 max-h-56 overflow-auto bg-base-100 border border-primary/20 rounded-xl shadow-xl">
+                                {filteredMasjids.length > 0 ? (
+                                    filteredMasjids.map((m, idx) => (
+                                        <li
+                                            key={m.id}
+                                            className={`px-3 py-2.5 cursor-pointer border-b border-white/[0.04] last:border-0 hover:bg-primary/10 ${idx === masjidHighlight ? "bg-primary/10" : ""}`}
+                                            onMouseDown={(ev) => ev.preventDefault()}
+                                            onClick={() => selectMasjid(m)}
+                                        >
+                                            <div className="font-semibold text-primary">{m.masjidName}</div>
+                                            <div className="text-sm text-base-content/50">{m.colony}{m.locality ? `, ${m.locality}` : ""}</div>
+                                        </li>
+                                    ))
+                                ) : selectedMasjid.trim().length >= 4 ? (
+                                    <li key="no-match" className="px-3 py-2 text-center text-sm text-primary opacity-80 cursor-default">{isOffline ? "No Internet" : "No Match Found"}</li>
+                                ) : null}
+                            </ul>
+                        )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={handleAutoLocate}
+                            disabled={autoLocating}
+                            className="btn btn-primary btn-outline flex-1 h-11 min-h-0 rounded-xl"
+                        >
+                            {autoLocating ? (
+                                <>
+                                    <span className="loading loading-spinner loading-sm"></span>
+                                    Locating...
+                                </>
+                            ) : (
+                                <>
+                                    <MapPin className="w-4 h-4" />
+                                    Nearby Masjid
+                                </>
+                            )}
+                        </button>
+                        <label className="flex items-center gap-2 h-11 px-3 rounded-xl bg-base-200 border border-white/[0.05] text-sm text-primary cursor-pointer select-none">
+                            <input
                                 type="checkbox"
-                                className="toggle toggle-2xl checked:bg-primary checked:border-primary checked:after:bg-primary"
+                                className="toggle toggle-sm toggle-primary"
                                 checked={onlyRaipur}
                                 onChange={(e) => setOnlyRaipur(e.target.checked)}
                                 aria-label="Show only Raipur masjids"
                             />
-                            <span className="select-none">Only Raipur</span>
+                            Only Raipur
                         </label>
                     </div>
                 </div>
 
                 {mapEmbedUrl && (
-                    <div className="mx-4 mb-6 rounded-lg overflow-hidden border border-primary/20">
+                    <div className="rounded-2xl overflow-hidden border border-primary/20">
                         <iframe
                             title="Embedded Map"
                             src={mapEmbedUrl}
@@ -795,81 +849,23 @@ export default function JamatTimesPage() {
                     </div>
                 )}
 
-                <div className="flex flex-col gap-2 mb-6 ml-4 mr-4">
-                    <div className="w-full">
-                        <h3 className="text-lg font-bold text-primary mb-3 flex items-center gap-2">
-                            🔎 Search By Masjid or Locality
-                        </h3>
-                        <div className="relative">
-                            <input
-                                ref={masjidInputRef}
-                                className="input input-primary input-lg w-full pr-10"
-                                value={selectedMasjid}
-                                onChange={handleMasjidChange}
-                                onKeyDown={handleMasjidKeyDown}
-                                onFocus={() => {
-                                    if (selectedMasjid.trim().length > 0 && filteredMasjids.length > 0)
-                                        setMasjidSuggestionsVisible(true);
-                                }}
-                                onBlur={() => setTimeout(() => setMasjidSuggestionsVisible(false), 150)}
-                                placeholder="Search By Masjid or Colony"
-                                aria-autocomplete="list"
-                            />
-                            {selectedMasjid.length > 0 && (
-                                <button
-                                    type="button"
-                                    onMouseDown={(ev) => ev.preventDefault()}
-                                    onClick={clearMasjid}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 transform text-primary bg-primary/10 hover:bg-primary/20 rounded-full p-1 z-50"
-                                    aria-label="Clear search"
-                                >
-                                    <FaTimes className="w-4 h-4" />
-                                </button>
-                            )}
-
-                            {showMasjidDropdown && (
-                                <ul className="absolute left-0 right-0 mt-1 z-50 max-h-44 overflow-auto bg-base-100 border border-primary/20 rounded-md shadow-lg">
-                                    {filteredMasjids.length > 0 ? (
-                                        filteredMasjids.map((m, idx) => (
-                                            <li
-                                                key={m.id}
-                                                className={`px-3 py-2 cursor-pointer hover:bg-primary/10 ${idx === masjidHighlight ? "bg-primary/10" : ""}`}
-                                                onMouseDown={(ev) => ev.preventDefault()}
-                                                onClick={() => selectMasjid(m)}
-                                            >
-                                                <div className="font-semibold text-primary">{m.masjidName}</div>
-                                                <div className="text-sm text-gray-500">{m.colony}{m.locality ? `, ${m.locality}` : ""}</div>
-                                            </li>
-                                        ))
-                                    ) : selectedMasjid.trim().length >= 4 ? (
-                                        <li key="no-match" className="px-3 py-2 text-center text-sm text-primary opacity-80 cursor-default">{isOffline ? "No Internet" : "No Match Found"}</li>
-                                    ) : null}
-                                </ul>
-                            )}
+                {/* jamat times */}
+                <div className="rounded-2xl bg-base-100 border border-white/[0.05] shadow-xl overflow-hidden">
+                    {selectedMasjidData && (
+                        <div className="px-4 py-3 bg-gradient-to-r from-primary/15 to-transparent border-b border-white/[0.05] flex items-center gap-3">
+                            <span className="shrink-0 w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center">
+                                <FaMosque className="w-5 h-5 text-primary" />
+                            </span>
+                            <div className="min-w-0">
+                                <div className="font-bold text-primary leading-tight">{selectedMasjidData.masjidName}</div>
+                                <div className="text-sm text-base-content/60 truncate">
+                                    {selectedMasjidData.colony}
+                                    {selectedMasjidData.locality && <span>, {selectedMasjidData.locality}</span>}
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                </div>
-
-                <h1 className="text-2xl font-bold mb-2 text-center">
-                    Jama'at Time In
-                </h1>
-
-                {selectedMasjidData && (
-                    <div className="text-center mb-4 p-3 bg-primary/10 rounded-lg border border-primary/20">
-                        <div className="text-xl font-semibold text-primary">
-                            {selectedMasjidData.masjidName}
-                        </div>
-                        <div className="text-xl text-white-600 mt-1">
-                            {selectedMasjidData.colony}
-                            {selectedMasjidData.locality && (
-                                <span>, {selectedMasjidData.locality}</span>
-                            )}
-                        </div>
-                    </div>
-                )}
-
-                <div className="card bg-base-100 shadow-xl mb-8">
-                    <div className="card-body p-6">
+                    )}
+                    <div className="p-3">
                         {selectedMasjidData ? (
                             getJamatTimes().map((prayer) => {
                                 const isChanged = changedPrayers.includes(prayer.name);
@@ -877,7 +873,7 @@ export default function JamatTimesPage() {
                                     <div
                                         key={prayer.name}
                                         title={isChanged ? `${prayer.name} time changed today` : undefined}
-                                        className={`group relative flex justify-between items-center border-l-4 ${prayer.color} rounded-lg px-4 py-3 mb-3 last:mb-0 transition-all duration-500 ${isChanged
+                                        className={`group relative flex justify-between items-center border-l-4 ${prayer.color} rounded-xl px-4 py-3 mb-2 last:mb-0 transition-all duration-500 ${isChanged
                                             ? "bg-primary/20 shadow-md scale-[1.02]"
                                             : "bg-base-200"
                                             }`}
@@ -908,23 +904,24 @@ export default function JamatTimesPage() {
                                 )
                             })
                         ) : (
-                            <div className="flex flex-col items-center justify-center py-12 px-6">
-                                <div className="w-20 h-20 mb-6 rounded-full bg-primary/10 flex items-center justify-center">
+                            <div className="flex flex-col items-center justify-center py-10 px-6">
+                                <div className="w-16 h-16 mb-4 rounded-full bg-primary/10 flex items-center justify-center">
                                     <FaMosque
                                         className="w-10 h-10 text-primary"
                                         aria-hidden="true"
                                     />
                                 </div>
-                                <h3 className="text-2xl font-semibold text-center mb-3 text-primary">
-                                    Select A Masjid To View Jama'at Time
+                                <h3 className="text-lg font-semibold text-center text-primary">
+                                    Select a masjid to view Jama'at times
                                 </h3>
+                                <p className="mt-1 text-xs text-center text-base-content/50">Search above or tap Nearby Masjid</p>
                             </div>
                         )}
                     </div>
                 </div>
                 {selectedMasjidData && (
-                    <div className="mt-6 mb-8 text-center">
-                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 font-medium">
+                    <div className="text-center">
+                        <p className="text-xs text-base-content/50 mb-2">
                             {savedMasjid?.masjidName ===
                                 selectedMasjidData.masjidName &&
                                 savedMasjid?.colony === selectedMasjidData.colony
@@ -940,7 +937,7 @@ export default function JamatTimesPage() {
                                 savedMasjid?.colony ===
                                 selectedMasjidData.colony
                             }
-                            className={`group relative inline-flex items-center gap-3 px-3 py-2 rounded-xl font-bold text-lg shadow-lg transition-all duration-300 transform overflow-hidden ${savedMasjid?.masjidName ===
+                            className={`group relative w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-base shadow-lg transition-all duration-300 transform overflow-hidden ${savedMasjid?.masjidName ===
                                 selectedMasjidData.masjidName &&
                                 savedMasjid?.colony ===
                                 selectedMasjidData.colony
@@ -953,9 +950,9 @@ export default function JamatTimesPage() {
                                 selectedMasjidData.masjidName &&
                                 savedMasjid?.colony ===
                                 selectedMasjidData.colony ? (
-                                <Check className="w-6 h-6 relative z-10" />
+                                <Check className="w-5 h-5 relative z-10" />
                             ) : (
-                                <Save className="w-6 h-6 relative z-10 group-hover:rotate-12 transition-transform duration-300" />
+                                <Save className="w-5 h-5 relative z-10 group-hover:rotate-12 transition-transform duration-300" />
                             )}
                             <span className="relative z-10">
                                 {savedMasjid?.masjidName ===
@@ -970,31 +967,27 @@ export default function JamatTimesPage() {
                     </div>
                 )}
                 {selectedMasjidData && (
-                    <div className="mt-4 mb-8 text-center">
-                        <div className="inline-flex items-center justify-center">
+                    <div>
+                        <div className="grid grid-cols-2 gap-2">
                             <button
                                 type="button"
                                 onClick={copyMapUrl}
                                 aria-label="Copy map URL"
-                                className="inline-flex items-center gap-2 px-4 py-3 rounded-md bg-primary/20 hover:bg-primary/30 text-primary transition font-semibold"
+                                className="flex items-center justify-center gap-2 px-3 py-3 rounded-xl bg-primary/15 active:bg-primary/25 text-primary text-sm font-semibold"
                             >
-                                {copiedMap ? (
-                                    <FaCheck className="w-4 h-4 text-green-600" />
-                                ) : (
-                                    <FaCopy className="w-4 h-4" />
-                                )}
-                                <span>Copy Location Of This Masjid</span>
+                                {copiedMap ? <FaCheck className="w-4 h-4 text-green-500" /> : <FaCopy className="w-4 h-4" />}
+                                Copy Location
                             </button>
-                        </div>
-                        <div className="mt-4">
                             <button
                                 type="button"
                                 onClick={reportUs}
-                                className="inline-flex items-center gap-2 px-4 py-3 btn btn-error text-white transition font-semibold"
+                                className="flex items-center justify-center gap-2 px-3 py-3 rounded-xl bg-error/15 active:bg-error/25 text-error text-sm font-semibold"
                             >
-                                <FaWhatsapp className="w-5 h-5" />
-                                <span>Jamat Time Changed ? Tell Us</span>
+                                <FaWhatsapp className="w-4 h-4" />
+                                Time Changed?
                             </button>
+                        </div>
+                        <div>
                             {reportVisible && (
                                 <div className="relative mt-3 w-full max-w-full">
                                     <div className="p-3 rounded-md flex flex-col md:flex-row items-start md:items-center justify-between gap-3 border border-base-200 bg-base-100 dark:bg-base-900 dark:border-base-700 text-left">
