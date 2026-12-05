@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "../../../../lib/prisma";
+import surahs from "../../quran/surahs.json";
 
 export const runtime = "nodejs";
 
@@ -10,6 +11,9 @@ if (!supabaseUrl || !supabaseKey) {
     throw new Error("Missing Supabase environment variables");
 }
 
+// Para/Surah PDFs live on R2 (Supabase egress quota exceeded). Falls back to Supabase if unknown.
+const R2 = process.env.R2_MEDIA_PUBLIC_URL || "https://pub-3940331e1dd54735b93d1b27c34afd3b.r2.dev";
+
 export async function GET(request) {
     try {
         const { searchParams } = new URL(request.url);
@@ -18,7 +22,10 @@ export async function GET(request) {
         // If surah parameter is provided, handle surah PDF request
         if (surahName) {
             // Use hardcoded Supabase storage URL
-            const fileUrl = `${supabaseUrl}/storage/v1/object/public/Quran/${surahName}.pdf`;
+            const num = surahs.find((x) => x.name === surahName)?.number;
+            const fileUrl = num
+                ? `${R2}/quran-pdfs/surah-${num}.pdf`
+                : `${supabaseUrl}/storage/v1/object/public/Quran/${surahName}.pdf`;
 
             return NextResponse.json({
                 success: true,
@@ -54,7 +61,7 @@ export async function GET(request) {
             
             return {
                 ...file,
-                fileUrl: fullUrl,
+                fileUrl: file.id >= 1 && file.id <= 30 ? `${R2}/quran-pdfs/para-${file.id}.pdf` : fullUrl,
             };
         });
         

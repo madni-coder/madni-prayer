@@ -1,13 +1,18 @@
 export const dynamic = 'force-dynamic';
 export const runtime = "nodejs";
 
-const ALLOWED_PREFIX = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const ALLOWED_PREFIXES = [
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.R2_MEDIA_PUBLIC_URL || "https://pub-3940331e1dd54735b93d1b27c34afd3b.r2.dev",
+];
 
 function isAllowedUrl(url) {
     try {
         const u = new URL(url);
-        const p = new URL(ALLOWED_PREFIX);
-        return u.protocol === p.protocol && u.host === p.host;
+        return ALLOWED_PREFIXES.some((x) => {
+            const p = new URL(x);
+            return u.protocol === p.protocol && u.host === p.host;
+        });
     } catch (_) {
         return false;
     }
