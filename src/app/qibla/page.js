@@ -159,7 +159,15 @@ export default function Qibla() {
                         setIsApproximateQibla(false);
                     }
                 },
-
+                (error) => {
+                    setLocationError(
+                        error.code === error.TIMEOUT
+                            ? "Location request timed out. Please try again."
+                            : error.code === error.POSITION_UNAVAILABLE
+                                ? "Location information is unavailable. Please try again."
+                                : "Failed to get your location. Please enable location services."
+                    );
+                },
                 geolocationOptions
             );
         };
@@ -173,6 +181,7 @@ export default function Qibla() {
 
         const handleOrientation = (e) => {
             if (!mounted) return;
+            console.log('TMPDBG orient', e.type, e.alpha, e.absolute);
             const heading = getHeadingFromEvent(e, prefersIOSHeading);
 
             if (heading != null) {
@@ -216,6 +225,7 @@ export default function Qibla() {
             }
         };
 
+        console.log('TMPDBG init', typeof DeviceOrientationEvent, 'ondeviceorientationabsolute' in window, window.isSecureContext);
         initCompass();
 
         return () => {

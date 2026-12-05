@@ -1,31 +1,11 @@
 import prisma from '../../../../lib/prisma';
 import { notFound } from 'next/navigation';
 
-// Static export (Tauri) requires dynamicParams = false
-export const dynamicParams = false;
 
+export const dynamicParams = true;
+// Admin is web-only; real ids render on demand (dynamicParams). Prebuilding every DB row made Vercel builds crawl.
 export async function generateStaticParams() {
-    const placeholder = [{ id: "__placeholder" }];
-    try {
-        const users = await prisma.user.findMany({ select: { id: true } });
-        if (users && users.length > 0) {
-            return users.map((u) => ({ id: String(u.id) }));
-        }
-    } catch (err) {
-        console.error("Prisma query error in generateStaticParams:", err);
-    }
-    try {
-        const base = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://raahehidayat.vercel.app").replace(/\/$/, "");
-        const res = await fetch(`${base}/api/auth/users`, { cache: "no-store" });
-        if (res.ok) {
-            const json = await res.json();
-            const users = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
-            if (users.length > 0) return users.map((u) => ({ id: String(u.id) }));
-        }
-    } catch {
-        // fallback
-    }
-    return placeholder;
+    return [{ id: "__placeholder" }];
 }
 
 export default async function Page({ params }) {
