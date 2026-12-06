@@ -129,7 +129,7 @@ export default function UserModal({
                         }}
                     />
 
-                    <div className={`relative w-full max-w-md bg-primary/10 rounded-2xl shadow-2xl border-2 ${isDark ? 'border-primary/30' : 'border-primary/20'} overflow-hidden`}>
+                    <div className={`relative w-full max-w-md bg-primary/10 light:bg-base-100 rounded-2xl shadow-2xl border-2 ${isDark ? 'border-primary/30' : 'border-primary/20'} overflow-hidden`}>
                         {/* Header with gradient */}
                         <div className="bg-gradient-to-r from-primary to-secondary p-2">
                             <div className="flex items-center justify-between">
@@ -178,28 +178,28 @@ export default function UserModal({
                             {/* Gender Selection */}
                             <div className="form-control w-full">
                                 <label className="label py-1">
-                                    <span className="label-text text-sm font-bold text-white drop-shadow-lg">
-                                        Gender <span className="text-white/60 text-sm font-normal">(Optional)</span>
+                                    <span className="label-text text-sm font-bold text-white drop-shadow-lg light:text-base-content light:drop-shadow-none">
+                                        Gender <span className="text-white/60 text-sm font-normal light:text-base-content/60">(Optional)</span>
                                     </span>
                                 </label>
                                 <div className="relative">
                                     <select
                                         value={gender}
                                         onChange={(e) => setGender(e.target.value)}
-                                        className={`select select-bordered w-full input-sm rounded-md appearance-none pr-8 ${isDark ? 'bg-transparent text-white border-stone-700' : 'bg-base-200 text-base-content'}`}
+                                        className={`select select-bordered w-full input-sm rounded-md appearance-none pr-8 ${isDark ? 'bg-transparent text-white border-stone-700 light:text-base-content light:border-base-300' : 'bg-base-200 text-base-content'}`}
                                     >
                                         <option value="">Any</option>
                                         <option value="Male">Male</option>
                                         <option value="Female">Female</option>
                                     </select>
-                                    <span className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${isDark ? 'text-white/70' : 'text-base-content/60'}`}>▾</span>
+                                    <span className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${isDark ? 'text-white/70 light:text-base-content/70' : 'text-base-content/60'}`}>▾</span>
                                 </div>
                             </div>
 
                             {/* Full Name */}
                             <div className="form-control w-full">
                                 <label className="label py-1">
-                                    <span className="label-text text-sm font-bold text-white drop-shadow-lg">
+                                    <span className="label-text text-sm font-bold text-white drop-shadow-lg light:text-base-content light:drop-shadow-none">
                                         Full Name <span className="text-error">*</span>
                                     </span>
                                 </label>
@@ -223,7 +223,7 @@ export default function UserModal({
                             {/* Email */}
                             <div className="form-control w-full">
                                 <label className="label py-1">
-                                    <span className="label-text text-sm font-bold text-white drop-shadow-lg">
+                                    <span className="label-text text-sm font-bold text-white drop-shadow-lg light:text-base-content light:drop-shadow-none">
                                         Email <span className="text-error">*</span>
                                     </span>
                                 </label>
@@ -240,7 +240,7 @@ export default function UserModal({
                             {/* Password */}
                             <div className="form-control w-full">
                                 <label className="label py-1">
-                                    <span className="label-text text-sm font-bold text-white drop-shadow-lg">
+                                    <span className="label-text text-sm font-bold text-white drop-shadow-lg light:text-base-content light:drop-shadow-none">
                                         Password <span className="text-error">*</span>
                                     </span>
                                 </label>
@@ -257,7 +257,7 @@ export default function UserModal({
                             {/* Address */}
                             <div className="form-control w-full">
                                 <label className="label py-1">
-                                    <span className="label-text text-sm font-bold text-white drop-shadow-lg">
+                                    <span className="label-text text-sm font-bold text-white drop-shadow-lg light:text-base-content light:drop-shadow-none">
                                         Address
                                     </span>
                                 </label>
@@ -280,7 +280,7 @@ export default function UserModal({
                             {/* Area Masjid */}
                             <div className="form-control w-full">
                                 <label className="label py-1">
-                                    <span className="label-text text-sm font-bold text-white drop-shadow-lg">
+                                    <span className="label-text text-sm font-bold text-white drop-shadow-lg light:text-base-content light:drop-shadow-none">
                                         Area Masjid
                                     </span>
                                 </label>
@@ -303,8 +303,8 @@ export default function UserModal({
                             {/* Mobile Number (Optional) */}
                             <div className="form-control w-full">
                                 <label className="label py-1">
-                                    <span className="label-text text-sm font-bold text-white drop-shadow-lg">
-                                        Mobile Number <span className="text-white/80 text-xs font-normal">(Optional)</span>
+                                    <span className="label-text text-sm font-bold text-white drop-shadow-lg light:text-base-content light:drop-shadow-none">
+                                        Mobile Number <span className="text-white/80 text-xs font-normal light:text-base-content/80">(Optional)</span>
                                     </span>
                                 </label>
                                 <div className="relative">
@@ -354,7 +354,7 @@ export default function UserModal({
                             <div className="flex gap-2 pt-2">
                                 <button
                                     type="button"
-                                    className="btn btn-error btn-sm flex-1"
+                                    className="btn btn-secondary btn-sm flex-1"
                                     onClick={() => {
                                         resetForm();
                                         onClose();

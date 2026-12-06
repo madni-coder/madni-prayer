@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import PageHeader from "../../../components/PageHeader.client";
 import { useRouter } from "next/navigation";
 import {
-    FaArrowLeft,
     FaBriefcase,
     FaBuilding,
     FaMapMarkerAlt,
@@ -14,7 +14,6 @@ import {
     FaTasks,
     FaPhone,
     FaCheckCircle,
-    FaPlusCircle,
 } from "react-icons/fa";
 import RhLoader from "../../../components/RhLoader.client";
 import apiClient from "../../../lib/apiClient";
@@ -143,30 +142,9 @@ export default function PostJobPage() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#0a0f1e] via-[#0d1528] to-[#0a0f1e] text-stone-200 p-3 sm:p-6 pb-24">
+        <div className="min-h-screen bg-gradient-to-br from-[#0a0f1e] via-[#0d1528] to-[#0a0f1e] text-stone-200 p-3 sm:p-6 pb-24 light:text-base-content/85 light:bg-none light:bg-base-200">
             <div className="max-w-4xl mx-auto">
-                {/* Header */}
-                <div className="flex items-center justify-between mb-6">
-                    <button
-                        onClick={handleBack}
-                        className="group flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-lg sm:rounded-xl transition-all duration-300 border border-white/10 hover:border-emerald-500/50"
-                    >
-                        <FaArrowLeft className="text-xs sm:text-sm group-hover:-translate-x-1 transition-transform duration-300" />
-                        <span className="text-xs sm:text-base font-medium">Back</span>
-                    </button>
-                </div>
-
-                <div className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center bg-gradient-to-br from-emerald-500 to-yellow-600 p-4 rounded-2xl shadow-lg mb-4">
-                        <FaPlusCircle className="text-3xl text-white" />
-                    </div>
-                    <h1 className="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-extrabold mb-2 rh-heading">
-                        Post a Job
-                    </h1>
-                    <p className="text-stone-400 text-sm sm:text-base">
-                        Fill in the details below to publish a new job opening
-                    </p>
-                </div>
+                <PageHeader title="Post a Job" subtitle="Fill in the details below to publish a new job opening" onBack={handleBack} className="mb-6" />
 
                 {/* Success Message */}
                 {showSuccess && (
@@ -174,7 +152,7 @@ export default function PostJobPage() {
                         <FaCheckCircle className="text-emerald-400 text-2xl flex-shrink-0" />
                         <div>
                             <p className="font-semibold text-emerald-400">Job Post Submitted!</p>
-                            <p className="text-sm text-stone-300">Redirecting you back to job listings...</p>
+                            <p className="text-sm text-stone-300 light:text-base-content/75">Redirecting you back to job listings...</p>
                         </div>
                     </div>
                 )}
@@ -189,7 +167,7 @@ export default function PostJobPage() {
                 {/* Form */}
                 <form
                     onSubmit={handleSubmit}
-                    className="bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-sm rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-white/10 shadow-2xl"
+                    className="bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-sm rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-white/10 shadow-2xl light:border-base-300 light:bg-none light:bg-base-100 light:shadow-[0_6px_18px_rgba(15,23,42,0.07)]"
                 >
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                         {/* Job Title */}
@@ -203,8 +181,8 @@ export default function PostJobPage() {
                                 name="title"
                                 value={formData.title}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-white/5 border ${errors.title ? "border-red-500" : "border-white/10"
-                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500`}
+                                className={`w-full px-4 py-3 bg-white/5 border ${errors.title ? "border-red-500" : "border-white/10 light:border-base-300"
+                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500 light:bg-base-200 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder="e.g., Senior Frontend Developer"
                             />
                             {errors.title && <p className="text-red-400 text-xs mt-1">{errors.title}</p>}
@@ -221,8 +199,8 @@ export default function PostJobPage() {
                                 name="company"
                                 value={formData.company}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-white/5 border ${errors.company ? "border-red-500" : "border-white/10"
-                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500`}
+                                className={`w-full px-4 py-3 bg-white/5 border ${errors.company ? "border-red-500" : "border-white/10 light:border-base-300"
+                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500 light:bg-base-200 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder="e.g., Infosys Ltd"
                             />
                             {errors.company && <p className="text-red-400 text-xs mt-1">{errors.company}</p>}
@@ -239,8 +217,8 @@ export default function PostJobPage() {
                                 name="location"
                                 value={formData.location}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-white/5 border ${errors.location ? "border-red-500" : "border-white/10"
-                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500`}
+                                className={`w-full px-4 py-3 bg-white/5 border ${errors.location ? "border-red-500" : "border-white/10 light:border-base-300"
+                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500 light:bg-base-200 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder="e.g., Bengaluru, Karnataka"
                             />
                             {errors.location && <p className="text-red-400 text-xs mt-1">{errors.location}</p>}
@@ -256,12 +234,12 @@ export default function PostJobPage() {
                                 name="type"
                                 value={formData.type}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-white/5 border ${errors.type ? "border-red-500" : "border-white/10"
-                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white`}
+                                className={`w-full px-4 py-3 bg-white/5 border ${errors.type ? "border-red-500" : "border-white/10 light:border-base-300"
+                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white light:bg-base-200 light:text-base-content`}
                             >
-                                <option value="" className="bg-[#0d1528]">Select job type</option>
+                                <option value="" className="bg-[#0d1528] light:bg-base-100">Select job type</option>
                                 {jobTypes.map((t) => (
-                                    <option key={t} value={t} className="bg-[#0d1528]">
+                                    <option key={t} value={t} className="bg-[#0d1528] light:bg-base-100">
                                         {t}
                                     </option>
                                 ))}
@@ -280,8 +258,8 @@ export default function PostJobPage() {
                                 name="salary"
                                 value={formData.salary}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-white/5 border ${errors.salary ? "border-red-500" : "border-white/10"
-                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500`}
+                                className={`w-full px-4 py-3 bg-white/5 border ${errors.salary ? "border-red-500" : "border-white/10 light:border-base-300"
+                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500 light:bg-base-200 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder="e.g., ₹6,00,000 - ₹9,00,000 per annum"
                             />
                             {errors.salary && <p className="text-red-400 text-xs mt-1">{errors.salary}</p>}
@@ -298,8 +276,8 @@ export default function PostJobPage() {
                                 value={formData.description}
                                 onChange={handleChange}
                                 rows="4"
-                                className={`w-full px-4 py-3 bg-white/5 border ${errors.description ? "border-red-500" : "border-white/10"
-                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500 resize-none`}
+                                className={`w-full px-4 py-3 bg-white/5 border ${errors.description ? "border-red-500" : "border-white/10 light:border-base-300"
+                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500 resize-none light:bg-base-200 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder="Describe the role, team, and what makes this opportunity great..."
                             />
                             {errors.description && <p className="text-red-400 text-xs mt-1">{errors.description}</p>}
@@ -316,8 +294,8 @@ export default function PostJobPage() {
                                 value={formData.requirements}
                                 onChange={handleChange}
                                 rows="4"
-                                className={`w-full px-4 py-3 bg-white/5 border ${errors.requirements ? "border-red-500" : "border-white/10"
-                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500 resize-none`}
+                                className={`w-full px-4 py-3 bg-white/5 border ${errors.requirements ? "border-red-500" : "border-white/10 light:border-base-300"
+                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500 resize-none light:bg-base-200 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder={"Enter one requirement per line, e.g.\n3+ years of React experience\nStrong understanding of REST APIs"}
                             />
                             <p className="text-stone-500 text-xs mt-1">Tip: enter one requirement per line</p>
@@ -335,8 +313,8 @@ export default function PostJobPage() {
                                 value={formData.responsibilities}
                                 onChange={handleChange}
                                 rows="4"
-                                className={`w-full px-4 py-3 bg-white/5 border ${errors.responsibilities ? "border-red-500" : "border-white/10"
-                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500 resize-none`}
+                                className={`w-full px-4 py-3 bg-white/5 border ${errors.responsibilities ? "border-red-500" : "border-white/10 light:border-base-300"
+                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500 resize-none light:bg-base-200 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder={"Enter one responsibility per line, e.g.\nBuild and maintain UI components\nCollaborate with backend team"}
                             />
                             <p className="text-stone-500 text-xs mt-1">Tip: enter one responsibility per line</p>
@@ -359,8 +337,8 @@ export default function PostJobPage() {
                                 inputMode="numeric"
                                 pattern="[0-9]*"
                                 maxLength="10"
-                                className={`w-full px-4 py-3 bg-white/5 border ${errors.mobile ? "border-red-500" : "border-white/10"
-                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500`}
+                                className={`w-full px-4 py-3 bg-white/5 border ${errors.mobile ? "border-red-500" : "border-white/10 light:border-base-300"
+                                    } rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 text-white placeholder-stone-500 light:bg-base-200 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder="9876543210"
                             />
                             {errors.mobile && <p className="text-red-400 text-xs mt-1">{errors.mobile}</p>}
@@ -372,7 +350,7 @@ export default function PostJobPage() {
                         <button
                             type="button"
                             onClick={handleBack}
-                            className="flex-1 py-3 sm:py-3.5 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-emerald-500/50 rounded-xl font-semibold transition-all duration-300 text-white"
+                            className="flex-1 py-3 sm:py-3.5 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-emerald-500/50 rounded-xl font-semibold transition-all duration-300 text-white light:bg-base-200 light:hover:bg-base-300 light:border-base-300 light:text-base-content"
                         >
                             Cancel
                         </button>

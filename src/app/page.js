@@ -253,14 +253,14 @@ export default function Home() {
 
     return (
         <main
-            className="flex min-h-screen flex-col items-center justify-start pt-3 sm:pt-8 bg-[oklch(20.84%_0.008_17.911)] text-rh-cream p-4 sm:p-6 pb-24 sm:pb-32 relative overflow-hidden"
+            className="flex min-h-screen flex-col items-center justify-start pt-3 sm:pt-8 bg-[oklch(20.84%_0.008_17.911)] text-rh-cream light:bg-[#f3f4f1] light:text-slate-800 p-4 sm:p-6 pb-24 sm:pb-32 relative overflow-hidden"
             style={{
                 paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 2rem)",
             }}
         >
             {/* Background Abstract Glows */}
-            <div className="absolute top-0 left-0 w-[40vw] h-[40vw] max-w-[500px] max-h-[500px] bg-primary/15 rounded-full blur-[100px] pointer-events-none" />
-            <div className="absolute bottom-0 right-0 w-[40vw] h-[40vw] max-w-[500px] max-h-[500px] bg-rh-gold-dark/15 rounded-full blur-[100px] pointer-events-none" />
+            <div className="absolute top-0 left-0 w-[40vw] h-[40vw] max-w-[500px] max-h-[500px] bg-primary/15 light:bg-primary/10 rounded-full blur-[100px] pointer-events-none" />
+            <div className="absolute bottom-0 right-0 w-[40vw] h-[40vw] max-w-[500px] max-h-[500px] bg-rh-gold-dark/15 light:bg-rh-gold/15 rounded-full blur-[100px] pointer-events-none" />
 
             <header className="text-center relative z-15 w-full max-w-4xl mx-auto">
                 <DownloadAppBanner />
@@ -300,7 +300,11 @@ export default function Home() {
                         "active:shadow-[0_6px_16px_rgba(0,0,0,0.8),inset_4px_4px_10px_rgba(0,0,0,0.5)] " +
                         "transform transition-all duration-300 ease-[cubic-bezier(0.25,0.8,0.25,1)] " +
                         "hover:-translate-y-2 hover:scale-[1.03] active:translate-y-1 active:scale-95 " +
-                        "h-[140px] sm:h-[180px] w-full overflow-hidden";
+                        "h-[140px] sm:h-[180px] w-full overflow-hidden " +
+                        // light mode: plain white card, soft shadow
+                        "light:bg-none light:bg-white light:backdrop-blur-none light:border-slate-200/80 " +
+                        "light:shadow-[0_8px_24px_rgba(15,23,42,0.07)] light:hover:shadow-[0_14px_32px_rgba(15,23,42,0.11)] " +
+                        "light:active:shadow-[0_3px_10px_rgba(15,23,42,0.08)]";
 
                     const noticeHighlight = isNotice && unseenCount > 0
                         ? " ring-2 ring-rh-gold/70 shadow-[0_0_20px_rgba(212,175,55,0.35)]"
@@ -320,20 +324,20 @@ export default function Home() {
                             {/* Notification Badge */}
                             {isNotice && unseenCount > 0 && (
                                 <div className="absolute top-2 right-2 sm:top-3 sm:right-3 z-30">
-                                    <span className="flex items-center justify-center bg-gradient-to-br from-red-500 to-red-700 text-white font-bold text-xs sm:text-sm py-1 px-2.5 rounded-full border-2 border-rh-surface shadow-[0_4px_8px_rgba(239,68,68,0.6)] animate-pulse">
+                                    <span className="flex items-center justify-center bg-gradient-to-br from-red-500 to-red-700 text-white font-bold text-xs sm:text-sm py-1 px-2.5 rounded-full border-2 border-rh-surface light:border-white shadow-[0_4px_8px_rgba(239,68,68,0.6)] animate-pulse">
                                         {unseenCount > 3 ? "3+" : unseenCount}
                                     </span>
                                 </div>
                             )}
 
                             {/* Elevated Icon Container (transparent glass) */}
-                            <div className="relative z-20 flex-shrink-0 p-4 sm:p-5 w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-white/10 backdrop-blur-[14px] border border-white/[0.08] shadow-[inset_2px_2px_10px_rgba(0,0,0,0.5),inset_-1px_-1px_6px_rgba(255,255,255,0.08),0_12px_28px_rgba(0,0,0,0.65)] transition-all duration-300 group-hover:-translate-y-1 flex items-center justify-center overflow-hidden">
+                            <div className="relative z-20 flex-shrink-0 p-4 sm:p-5 w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-white/10 backdrop-blur-[14px] border border-white/[0.08] shadow-[inset_2px_2px_10px_rgba(0,0,0,0.5),inset_-1px_-1px_6px_rgba(255,255,255,0.08),0_12px_28px_rgba(0,0,0,0.65)] light:bg-[#eef1f4] light:border-white light:shadow-[inset_0_2px_6px_rgba(15,23,42,0.06),0_6px_14px_rgba(15,23,42,0.10)] transition-all duration-300 group-hover:-translate-y-1 flex items-center justify-center overflow-hidden">
                                 {/* clear glass gradient with subtle reflections */}
-                                <div className="absolute inset-0 rounded-xl pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.01) 50%, rgba(0,0,0,0.15) 100%)' }} />
+                                <div className="absolute inset-0 rounded-xl pointer-events-none light:hidden" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.01) 50%, rgba(0,0,0,0.15) 100%)' }} />
                                 {/* glass corner reflection */}
-                                <div className="absolute -top-6 -left-6 w-28 h-28 rounded-full opacity-12 pointer-events-none" style={{ background: 'radial-gradient(circle at 20% 20%, rgba(255,255,255,0.2), rgba(255,255,255,0.05) 30%, transparent 55%)' }} />
+                                <div className="absolute -top-6 -left-6 w-28 h-28 rounded-full opacity-12 pointer-events-none light:hidden" style={{ background: 'radial-gradient(circle at 20% 20%, rgba(255,255,255,0.2), rgba(255,255,255,0.05) 30%, transparent 55%)' }} />
                                 {/* glass highlight bar */}
-                                <div className="absolute top-1.5 left-3 right-3 h-0.5 rounded-full opacity-20 bg-white/80 blur-[2px] pointer-events-none" />
+                                <div className="absolute top-1.5 left-3 right-3 h-0.5 rounded-full opacity-20 bg-white/80 blur-[2px] pointer-events-none light:hidden" />
 
                                 <div className="relative z-10 transform transition-transform duration-300 group-hover:scale-110">
                                     {section.icon}
@@ -342,7 +346,7 @@ export default function Home() {
                                 {section.accent && (
                                     <div className="absolute inset-0 flex items-end justify-center pointer-events-none">
                                         <div
-                                            className="rounded-full h-[3px] w-16 sm:w-12 mb-2"
+                                            className={`rounded-full h-[3px] w-16 sm:w-12 mb-2 ${section.accent === "#ffffff" ? "light:!bg-slate-400" : ""}`}
                                             style={{
                                                 background: section.accent,
                                                 boxShadow: `0 6px 12px ${section.accent}22`,
@@ -355,7 +359,7 @@ export default function Home() {
                             </div>
 
                             {/* Text */}
-                            <h2 className="relative z-20 text-xs sm:text-base font-bold text-center text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] transition-colors mt-1 px-1">
+                            <h2 className="relative z-20 text-xs sm:text-base font-bold text-center text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] light:text-slate-800 light:drop-shadow-none transition-colors mt-1 px-1">
                                 {section.name}
                             </h2>
                         </CardLink>

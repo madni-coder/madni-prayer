@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import PageHeader from "../../../../components/PageHeader.client";
 import { useRouter } from "next/navigation";
 import apiClient from "@/lib/apiClient";
-import { FaEnvelope, FaLock, FaSignInAlt, FaArrowLeft } from "react-icons/fa";
+import { FaEnvelope, FaLock } from "react-icons/fa";
 
 export default function SignIn() {
     const router = useRouter();
@@ -39,27 +40,9 @@ export default function SignIn() {
     };
 
     return (
-        <div className="min-h-screen bg-[#09152a] text-stone-200 p-4 sm:p-6 pb-24">
+        <div className="min-h-screen bg-[#09152a] text-stone-200 p-4 sm:p-6 pb-24 light:bg-base-200 light:text-base-content/85">
             <div className="max-w-md mx-auto">
-                {/* Back Button */}
-                <div className="mb-6">
-                    <button
-                        onClick={() => router.push("/jobPortal/jobLists")}
-                        className="flex items-center gap-2 px-4 py-2 bg-[#243447] hover:bg-[#2d3f54] rounded-lg transition-colors"
-                    >
-                        <FaArrowLeft />
-                        <span>Back to Job Portal</span>
-                    </button>
-                </div>
-
-                {/* Header */}
-                <div className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-emerald-500 to-yellow-600 rounded-full mb-4">
-                        <FaSignInAlt className="text-white text-2xl" />
-                    </div>
-                    <h1 className="text-3xl font-bold mb-2 rh-heading">Welcome </h1>
-                    <p className="text-stone-400">Sign in to access your profile</p>
-                </div>
+                <PageHeader title="Welcome" subtitle="Sign in to access your profile" onBack={() => router.push("/jobPortal/jobLists")} className="mb-6" />
 
                 {/* Sign In Form */}
                 <div className="p-2 md:p-4">
@@ -81,7 +64,7 @@ export default function SignIn() {
                                 required
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500"
+                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
                                 placeholder="Enter your email"
                             />
                         </div>
@@ -97,7 +80,7 @@ export default function SignIn() {
                                 required
                                 value={formData.password}
                                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500"
+                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
                                 placeholder="Enter your password"
                             />
                         </div>
@@ -114,7 +97,7 @@ export default function SignIn() {
 
                     {/* Sign Up Link */}
                     <div className="mt-6 text-center">
-                        <p className="text-stone-400 text-xl">
+                        <p className="text-stone-400 text-xl light:text-base-content/65">
                             Don't have an account?{" "}
                             <button
                                 onClick={() => router.push("/jobPortal/auth/signup")}

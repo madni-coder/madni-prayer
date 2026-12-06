@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import apiClient from "../../../lib/apiClient";
 import ErrorPopup from "../../../components/ErrorPopup";
+import PageHeader from "../../../components/PageHeader.client";
 import { FaCheckCircle } from "react-icons/fa";
 import { Pencil, X } from "lucide-react";
 
@@ -34,7 +35,7 @@ function Carousel({ images = [] }) {
 
     return (
         <div className="relative mx-auto" style={{ maxWidth: '400px', aspectRatio: '9/16' }}>
-            <div className="relative w-full h-full bg-gradient-to-br from-slate-900 to-slate-800 overflow-hidden shadow-2xl group">
+            <div className="relative w-full h-full bg-gradient-to-br from-slate-900 to-slate-800 overflow-hidden shadow-2xl group light:bg-none light:bg-base-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                     src={validImages[index]}
@@ -51,7 +52,7 @@ function Carousel({ images = [] }) {
                             aria-label="Previous image"
                             className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 bg-black/60 hover:bg-black/80 text-white rounded-full z-10 backdrop-blur-sm transition-all"
                         >
-                            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-5 h-5 text-white light:text-base-content" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
                             </svg>
                         </button>
@@ -62,7 +63,7 @@ function Carousel({ images = [] }) {
                             aria-label="Next image"
                             className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 bg-black/60 hover:bg-black/80 text-white rounded-full z-10 backdrop-blur-sm transition-all"
                         >
-                            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-5 h-5 text-white light:text-base-content" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
                             </svg>
                         </button>
@@ -341,9 +342,9 @@ export default function EventUpdates() {
     const renderField = (label, value) => {
         if (!value) return null;
         return (
-            <div className="py-3 px-4 bg-slate-800/30 rounded-lg">
+            <div className="py-3 px-4 bg-slate-800/30 rounded-lg light:bg-base-200">
                 <div className="text-xs text-emerald-400 uppercase tracking-wider mb-1 break-words">{label}</div>
-                <div className="text-white font-medium break-words whitespace-pre-wrap">{String(value)}</div>
+                <div className="text-white font-medium break-words whitespace-pre-wrap light:text-base-content">{String(value)}</div>
             </div>
         );
     };
@@ -352,42 +353,36 @@ export default function EventUpdates() {
         <main className="min-h-screen bg-base-100 p-4 sm:p-6">
             <div className="max-w-4xl mx-auto">
                 {/* Header */}
-                <div className="flex items-center justify-between mb-6">
-                    <div>
-                        <h1 className="rh-heading text-2xl sm:text-3xl font-bold text-white">Masjid Details</h1>
-                    </div>
-                    <div className="flex gap-2">
-                        <button
-                            onClick={() => router.push('/')}
-                            className="px-3 py-2 sm:px-4 rounded-lg bg-slate-700/50 hover:bg-slate-700 text-white text-sm font-medium transition-all"
-                        >
-                            Back
-                        </button>
-                        <button
-                            onClick={() => {
-                                try {
-                                    if (typeof window !== "undefined") {
-                                        window.localStorage.removeItem("masjidCommittee_auth");
-                                        window.localStorage.removeItem("masjidCommittee_masjidId");
-                                    }
-                                } catch (e) { }
-                                router.replace("/committee");
-                            }}
-                            className="px-3 py-2 sm:px-4 rounded-lg bg-red-600/80 hover:bg-red-600 text-white text-sm font-medium transition-all"
-                        >
-                            Logout
-                        </button>
-                    </div>
-                </div>
+                <PageHeader
+                    title="Masjid Details"
+                    onBack={() => router.push("/")}
+                    className="mb-6"
+                    right={
+                            <button
+                                onClick={() => {
+                                    try {
+                                        if (typeof window !== "undefined") {
+                                            window.localStorage.removeItem("masjidCommittee_auth");
+                                            window.localStorage.removeItem("masjidCommittee_masjidId");
+                                        }
+                                    } catch (e) { }
+                                    router.replace("/committee");
+                                }}
+                                className="px-3 py-2 sm:px-4 rounded-lg bg-secondary hover:bg-secondary/90 text-secondary-content text-sm font-medium transition-all"
+                            >
+                                Logout
+                            </button>
+                    }
+                />
 
                 {/* Loading State */}
                 {loading && (
-                    <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-8 border border-stone-700/50">
+                    <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-8 border border-stone-700/50 light:bg-base-200 light:border-base-300">
                         <div className="animate-pulse space-y-4">
-                            <div className="h-8 bg-slate-700 rounded w-1/2" />
-                            <div className="h-4 bg-slate-700 rounded w-full" />
-                            <div className="h-4 bg-slate-700 rounded w-3/4" />
-                            <div className="h-4 bg-slate-700 rounded w-5/6" />
+                            <div className="h-8 bg-slate-700 rounded w-1/2 light:bg-base-200" />
+                            <div className="h-4 bg-slate-700 rounded w-full light:bg-base-200" />
+                            <div className="h-4 bg-slate-700 rounded w-3/4 light:bg-base-200" />
+                            <div className="h-4 bg-slate-700 rounded w-5/6 light:bg-base-200" />
                         </div>
                     </div>
                 )}
@@ -439,15 +434,15 @@ export default function EventUpdates() {
                                                 </svg>
                                             </div>
                                             {/* Notification dot */}
-                                            <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 rounded-full border-2 border-stone-900 animate-pulse" />
+                                            <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 rounded-full border-2 border-stone-900 animate-pulse light:border-base-300" />
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <h3 className="text-white font-bold text-lg leading-tight">Announcements For Committee</h3>
+                                            <h3 className="text-white font-bold text-lg leading-tight light:text-base-content">Announcements For Committee</h3>
                                             <p className="text-emerald font-bold text-xs mt-0.5">From Raahe Hidayat Team</p>
                                         </div>
                                         {/* Arrow with glow */}
-                                        <div className="shrink-0 w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center group-hover:bg-white/20 group-hover:border-white/30 transition-all duration-300">
-                                            <svg className="w-4 h-4 text-white group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <div className="shrink-0 w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center group-hover:bg-white/20 group-hover:border-white/30 transition-all duration-300 light:bg-base-200 light:border-base-300 light:group-hover:bg-base-300 light:group-hover:border-base-300">
+                                            <svg className="w-4 h-4 text-white group-hover:translate-x-0.5 transition-transform light:text-base-content" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
                                             </svg>
                                         </div>
@@ -455,17 +450,17 @@ export default function EventUpdates() {
 
                                     {/* Bottom row: info chips */}
                                     <div className="flex items-center gap-2.5">
-                                        <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-xl px-3.5 py-2 border border-white/10">
+                                        <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-xl px-3.5 py-2 border border-white/10 light:bg-base-200 light:border-base-300">
                                             <svg className="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                             </svg>
-                                            <span className="text-white/90 text-xs font-medium">View Programs</span>
+                                            <span className="text-white/90 text-xs font-medium light:text-base-content/90">View Programs</span>
                                         </div>
-                                        <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-xl px-3.5 py-2 border border-white/10">
+                                        <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-xl px-3.5 py-2 border border-white/10 light:bg-base-200 light:border-base-300">
                                             <svg className="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                             </svg>
-                                            <span className="text-white/90 text-xs font-medium">Vote &amp; Comment</span>
+                                            <span className="text-white/90 text-xs font-medium light:text-base-content/90">Vote &amp; Comment</span>
                                         </div>
                                         {loadingCommitteeImages && (
                                             <div className="w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin shrink-0 ml-auto" />
@@ -489,11 +484,11 @@ export default function EventUpdates() {
                                         {masjid.masjidName || masjid.name || "—"}
                                     </h2>
                                     <div className="flex items-center gap-2 mt-1.5">
-                                        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/20 border border-white/5 w-fit shadow-inner">
+                                        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/20 border border-white/5 w-fit shadow-inner light:bg-base-200 light:border-base-300">
                                             <span className="text-emerald-100/90 text-xs font-medium tracking-wide">ID: {currentMasjidId}</span>
                                             <button
                                                 onClick={handleCopyMasjidId}
-                                                className="p-0.5 hover:bg-white/20 rounded transition-colors"
+                                                className="p-0.5 hover:bg-white/20 rounded transition-colors light:hover:bg-base-300"
                                                 title="Copy Login ID"
                                             >
                                                 {copied ? (
@@ -501,7 +496,7 @@ export default function EventUpdates() {
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                                                     </svg>
                                                 ) : (
-                                                    <svg className="w-3.5 h-3.5 text-emerald-100/70 hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <svg className="w-3.5 h-3.5 text-emerald-100/70 hover:text-white light:hover:text-base-content" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                                                     </svg>
                                                 )}
@@ -512,7 +507,7 @@ export default function EventUpdates() {
                                 <div className="flex-shrink-0">
                                     <button
                                         onClick={() => setShowDetails((s) => !s)}
-                                        className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white text-xs sm:text-sm font-semibold hover:bg-white/20 hover:scale-105 active:scale-95 transition-all shadow-sm flex items-center gap-1.5"
+                                        className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white text-xs sm:text-sm font-semibold hover:bg-white/20 hover:scale-105 active:scale-95 transition-all shadow-sm flex items-center gap-1.5 light:bg-base-200 light:border-base-300 light:text-base-content light:hover:bg-base-300"
                                     >
                                         <span>{showDetails ? 'Hide' : 'Details'}</span>
                                         <svg 
@@ -562,24 +557,24 @@ export default function EventUpdates() {
                         )}
 
                         {/* Jamat Time Section */}
-                        <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-4 sm:p-6 shadow-lg border border-stone-700/50 mt-4 overflow-hidden">
-                            <h2 className="text-xl sm:text-2xl font-bold mb-4 text-center text-white">
+                        <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-4 sm:p-6 shadow-lg border border-stone-700/50 mt-4 overflow-hidden light:bg-base-200 light:border-base-300">
+                            <h2 className="text-xl sm:text-2xl font-bold mb-4 text-center text-white light:text-base-content">
                                 Jamat Time Table
                             </h2>
                             <div className="overflow-x-auto w-full">
-                                <table className="table w-full text-sm sm:text-base text-stone-200">
+                                <table className="table w-full text-sm sm:text-base text-stone-200 light:text-base-content/85">
                                     <thead>
-                                        <tr className="border-b border-stone-700/50">
-                                            <th className="text-stone-300 font-semibold px-2 sm:px-4 py-3 text-left w-[25%] sm:w-1/3">Prayer</th>
-                                            <th className="text-stone-300 font-semibold px-2 sm:px-4 py- text-center w-[50%] sm:w-1/3">Time</th>
-                                            <th className="text-stone-300 font-semibold px-2 sm:px-4 py-3 text-right w-[25%] sm:w-1/3">Action</th>
+                                        <tr className="border-b border-stone-700/50 light:border-base-300">
+                                            <th className="text-stone-300 font-semibold px-2 sm:px-4 py-3 text-left w-[25%] sm:w-1/3 light:text-base-content/75">Prayer</th>
+                                            <th className="text-stone-300 font-semibold px-2 sm:px-4 py- text-center w-[50%] sm:w-1/3 light:text-base-content/75">Time</th>
+                                            <th className="text-stone-300 font-semibold px-2 sm:px-4 py-3 text-right w-[25%] sm:w-1/3 light:text-base-content/75">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {prayers.map((prayer, idx) => (
                                             <tr
                                                 key={prayer.name}
-                                                className="border-b border-stone-700/50"
+                                                className="border-b border-stone-700/50 light:border-base-300"
                                             >
                                                 <td
                                                     className={[
@@ -611,7 +606,7 @@ export default function EventUpdates() {
                                                                 inputMode="numeric"
                                                                 pattern="[0-9:]*"
                                                                 placeholder="H:MM"
-                                                                className="input input-bordered input-xl bg-slate-700 text-white border-stone-600 w-16 sm:w-20 text-center px-1 h-8 sm:h-9"
+                                                                className="input input-bordered input-xl bg-slate-700 text-white border-stone-600 w-16 sm:w-20 text-center px-1 h-8 sm:h-9 light:bg-base-200 light:text-base-content light:border-base-300"
                                                                 value={editValue}
                                                                 onChange={handleTimeInputChange}
                                                                 autoFocus
@@ -625,7 +620,7 @@ export default function EventUpdates() {
                                                             </button>
                                                             <button
                                                                 type="button"
-                                                                className="bg-red-600 hover:bg-red-700 text-white p-2.5 sm:p-2 rounded-lg shadow-lg flex-shrink-0"
+                                                                className="bg-secondary hover:bg-secondary/90 text-secondary-content p-2.5 sm:p-2 rounded-lg shadow-lg flex-shrink-0"
                                                                 onClick={handleCancelEdit}
                                                             >
                                                                 <X className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -670,11 +665,11 @@ export default function EventUpdates() {
 
                 {/* Empty State */}
                 {!loading && !masjid && !error && (
-                    <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-12 text-center border border-stone-700/50">
+                    <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-12 text-center border border-stone-700/50 light:bg-base-200 light:border-base-300">
                         <svg className="w-16 h-16 mx-auto text-stone-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                         </svg>
-                        <p className="text-stone-400">Provide a valid Masjid ID to view details.</p>
+                        <p className="text-stone-400 light:text-base-content/65">Provide a valid Masjid ID to view details.</p>
                     </div>
                 )}
             </div>

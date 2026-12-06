@@ -52,17 +52,17 @@ export default function DownloadAppBanner() {
     if (!visible) return null;
 
     return (
-        <div className="relative z-20 mb-5 w-full max-w-md rounded-2xl border border-rh-gold/25 bg-gradient-to-b from-[#101d2c]/90 via-[#0c1720]/90 to-[#0a1218]/90 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.04)] px-4 py-3.5">
+        <div className="relative z-20 mb-5 w-full max-w-md rounded-2xl border border-rh-gold/25 bg-gradient-to-b from-[#101d2c]/90 via-[#0c1720]/90 to-[#0a1218]/90 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.04)] px-4 py-3.5 light:bg-none light:bg-base-100 light:shadow-[0_8px_24px_rgba(15,23,42,0.08)]">
             <button
                 onClick={handleClose}
                 aria-label="Dismiss"
-                className="absolute right-3 top-3 flex items-center justify-center h-6 w-6 rounded-full text-stone-400 hover:text-stone-100 hover:bg-white/10 transition-colors"
+                className="absolute right-3 top-3 flex items-center justify-center h-6 w-6 rounded-full text-stone-400 hover:text-stone-100 hover:bg-white/10 transition-colors light:text-base-content/65 light:hover:text-base-content/90 light:hover:bg-base-300"
             >
                 <X size={14} />
             </button>
 
             <div className="flex items-center gap-3 pr-6">
-                <div className="shrink-0 h-11 w-11 rounded-[14px] overflow-hidden bg-white/5 ring-1 ring-white/10 shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
+                <div className="shrink-0 h-11 w-11 rounded-[14px] overflow-hidden bg-white/5 ring-1 ring-white/10 shadow-[0_2px_8px_rgba(0,0,0,0.4)] light:bg-base-200 light:ring-base-300">
                     <Image
                         src="/mosqueLogo.png"
                         alt="Raahe Hidayat"
@@ -73,10 +73,10 @@ export default function DownloadAppBanner() {
                 </div>
 
                 <div className="min-w-0 text-left">
-                    <p className="text-[13.5px] font-bold text-white leading-tight truncate">
+                    <p className="text-[13.5px] font-bold text-white leading-tight truncate light:text-base-content">
                         Raahe Hidayat App
                     </p>
-                    <p className="text-[11.5px] font-bold text-white leading-tight truncate">
+                    <p className="text-[11.5px] font-bold text-white leading-tight truncate light:text-base-content">
                         Faster access, offline &amp; notifications
                     </p>
                 </div>
@@ -87,7 +87,7 @@ export default function DownloadAppBanner() {
                     href={ANDROID_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1.5 rounded-xl bg-black border border-white/10 px-2.5 py-2 hover:border-white/20 hover:bg-black/80 transition-colors"
+                    className="flex items-center justify-center gap-1.5 rounded-xl bg-black border border-white/10 px-2.5 py-2 hover:border-white/20 hover:bg-black/80 transition-colors light:border-base-300 light:hover:border-base-300"
                 >
                     <FaGooglePlay size={15} className="text-white shrink-0" />
                     <span className="flex flex-col items-start gap-0.5 leading-tight">
@@ -100,7 +100,7 @@ export default function DownloadAppBanner() {
                     href={IOS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1.5 rounded-xl bg-black border border-white/10 px-2.5 py-2 hover:border-white/20 hover:bg-black/80 transition-colors"
+                    className="flex items-center justify-center gap-1.5 rounded-xl bg-black border border-white/10 px-2.5 py-2 hover:border-white/20 hover:bg-black/80 transition-colors light:border-base-300 light:hover:border-base-300"
                 >
                     <FaApple size={16} className="text-white shrink-0" />
                     <span className="flex flex-col items-start gap-0.5 leading-tight">

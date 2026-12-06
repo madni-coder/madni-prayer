@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import { FaStore, FaMapMarkerAlt, FaPhone, FaUser, FaArrowLeft, FaInfoCircle, FaCopy, FaCheck } from "react-icons/fa";
+import { BackButton } from "../../../components/PageHeader.client";
+import { useSearchParams } from "next/navigation";
+import { FaStore, FaMapMarkerAlt, FaPhone, FaUser, FaInfoCircle, FaCopy, FaCheck } from "react-icons/fa";
 import AnimatedLooader from "../../../components/animatedLooader";
 import apiClient from "../../../lib/apiClient";
 
@@ -28,7 +29,6 @@ function getCachedStore(id) {
 
 export default function ViewStoreClient() {
     const params = useSearchParams();
-    const router = useRouter();
     const id = params?.get("id");
 
     const [store, setStore] = useState(null);
@@ -185,12 +185,7 @@ export default function ViewStoreClient() {
                     </div>
                 )}
 
-                <button
-                    onClick={() => router.back()}
-                    className="btn btn-circle btn-sm sm:btn-md absolute top-4 left-4 shadow-lg backdrop-blur-sm bg-base-100/80 hover:bg-base-100 border-base-300"
-                >
-                    <FaArrowLeft className="text-base-content" />
-                </button>
+                <BackButton className="absolute top-4 left-4 z-10" />
 
                 <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
                     <div className="max-w-5xl mx-auto">

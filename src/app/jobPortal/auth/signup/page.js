@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import PageHeader from "../../../../components/PageHeader.client";
 import { useRouter } from "next/navigation";
 import apiClient from "@/lib/apiClient";
-import { FaUser, FaEnvelope, FaLock, FaPhone, FaBriefcase, FaRupeeSign, FaClock, FaTools, FaMapMarkerAlt, FaCity, FaArrowLeft, FaCalendarAlt, FaVenusMars } from "react-icons/fa";
+import { FaUser, FaEnvelope, FaLock, FaPhone, FaBriefcase, FaRupeeSign, FaClock, FaTools, FaMapMarkerAlt, FaCity, FaCalendarAlt, FaVenusMars } from "react-icons/fa";
 
 // Calculate age from dd/mm/yyyy string
 function calculateAge(dob) {
@@ -102,28 +103,9 @@ export default function SignUp() {
     };
 
     return (
-        <div className="min-h-screen bg-[#09152a] text-stone-200 p-4 sm:p-6 pb-24">
+        <div className="min-h-screen bg-[#09152a] text-stone-200 p-4 sm:p-6 pb-24 light:bg-base-200 light:text-base-content/85">
             <div className="max-w-4xl mx-auto">
-                {/* Back Button */}
-                <div className="mb-6">
-                    <button
-                        onClick={handleBack}
-                        className="flex items-center gap-2 px-4 py-2 bg-[#243447] hover:bg-[#2d3f54] rounded-lg transition-colors"
-                    >
-                        <FaArrowLeft />
-                        <span>Back to Job Portal</span>
-                    </button>
-                </div>
-
-                {/* Header */}
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-2 rh-heading">
-                        Create Your Account
-                    </h1>
-                    <p className="text-stone-400 text-sm sm:text-base">
-                        Join our job portal and find your dream job
-                    </p>
-                </div>
+                <PageHeader title="Create Your Account" subtitle="Join our job portal and find your dream job" onBack={handleBack} className="mb-6" />
 
                 {/* Sign Up Form */}
                 <form onSubmit={handleSubmit} className="p-2 sm:p-4">
@@ -145,7 +127,7 @@ export default function SignUp() {
                                 required
                                 value={formData.fullName}
                                 onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500"
+                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
                                 placeholder="Enter your full name"
                             />
                         </div>
@@ -161,7 +143,7 @@ export default function SignUp() {
                                 required
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500"
+                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
                                 placeholder="your.email@example.com"
                             />
                         </div>
@@ -177,7 +159,7 @@ export default function SignUp() {
                                 required
                                 value={formData.password}
                                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500"
+                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
                                 placeholder="Create a strong password"
                             />
                         </div>
@@ -192,7 +174,7 @@ export default function SignUp() {
                                 type="tel"
                                 value={formData.mobile}
                                 onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500"
+                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
                                 placeholder="9876543210"
                             />
                         </div>
@@ -210,7 +192,7 @@ export default function SignUp() {
                                     maxLength="10"
                                     value={formData.dateOfBirth}
                                     onChange={(e) => setFormData({ ...formData, dateOfBirth: formatDob(e.target.value) })}
-                                    className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 pr-28"
+                                    className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 pr-28 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
                                     placeholder="dd/mm/yyyy"
                                 />
                                 {calculateAge(formData.dateOfBirth) !== null && (
@@ -234,7 +216,7 @@ export default function SignUp() {
                                 required
                                 value={formData.gender}
                                 onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white"
+                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white light:bg-base-100 light:border-secondary/30 light:text-base-content"
                             >
                                 <option value="">Select gender</option>
                                 <option value="Male">Male</option>
@@ -253,7 +235,7 @@ export default function SignUp() {
                                 required
                                 value={formData.jobCategory}
                                 onChange={(e) => setFormData({ ...formData, jobCategory: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white"
+                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white light:bg-base-100 light:border-secondary/30 light:text-base-content"
                             >
                                 <option value="">Select category</option>
                                 {jobCategories.map((cat) => (
@@ -273,7 +255,7 @@ export default function SignUp() {
                                     type="text"
                                     value={formData.otherCategory}
                                     onChange={(e) => setFormData({ ...formData, otherCategory: e.target.value })}
-                                    className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500"
+                                    className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
                                     placeholder="Enter your job category"
                                 />
                             </div>
@@ -290,7 +272,7 @@ export default function SignUp() {
                                 required
                                 value={formData.expectedSalary}
                                 onChange={(e) => setFormData({ ...formData, expectedSalary: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500"
+                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
                                 placeholder="e.g., 50000"
                             />
                         </div>
@@ -306,7 +288,7 @@ export default function SignUp() {
                                 required
                                 value={formData.experience}
                                 onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500"
+                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
                                 placeholder="e.g., 2 years"
                             />
                         </div>
@@ -322,7 +304,7 @@ export default function SignUp() {
                                 value={formData.skills}
                                 onChange={(e) => setFormData({ ...formData, skills: e.target.value })}
                                 rows={3}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 resize-none"
+                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 resize-none light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
                                 placeholder="List your skills (e.g., JavaScript, React, Node.js)"
                             />
                         </div>
@@ -338,7 +320,7 @@ export default function SignUp() {
                                 value={formData.address}
                                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                                 rows={2}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 resize-none"
+                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 resize-none light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
                                 placeholder="Enter your complete address"
                             />
                         </div>
@@ -354,7 +336,7 @@ export default function SignUp() {
                                 required
                                 value={formData.city}
                                 onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500"
+                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
                                 placeholder="Your city"
                             />
                         </div>
@@ -365,7 +347,7 @@ export default function SignUp() {
                         <button
                             type="button"
                             onClick={handleBack}
-                            className="flex-1 py-3 bg-[#1e2f3f] hover:bg-[#2d3f54] rounded-lg font-semibold transition-colors"
+                            className="flex-1 py-3 bg-[#1e2f3f] hover:bg-[#2d3f54] rounded-lg font-semibold transition-colors light:bg-base-100"
                         >
                             Cancel
                         </button>
@@ -380,7 +362,7 @@ export default function SignUp() {
 
                     {/* Sign In Link */}
                     <div className="mt-6 text-center">
-                        <p className="text-stone-400 text-sm">
+                        <p className="text-stone-400 text-sm light:text-base-content/65">
                             Already have an account?{" "}
                             <button
                                 type="button"

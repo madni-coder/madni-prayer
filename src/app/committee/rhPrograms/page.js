@@ -6,8 +6,8 @@ let _cacheTime = 0;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 import { useEffect, useState, useRef } from "react";
-import { useRouter } from "next/navigation";
 import apiClient from "@/lib/apiClient";
+import PageHeader from "@/components/PageHeader.client";
 
 // ─── Button colour helpers ────────────────────────────────────────────────────
 const btnClass = (color, active) => {
@@ -119,7 +119,7 @@ function CardCarousel({ images }) {
                             {idx + 1} / {valid.length}
                         </div>
 
-                        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5 bg-black/30 backdrop-blur-sm px-2.5 py-1.5 rounded-full">
+                        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5 bg-black/30 backdrop-blur-sm px-2.5 py-1.5 rounded-full light:bg-base-200">
                             {valid.map((_, i) => (
                                 <button key={i} onClick={() => setIdx(i)} aria-label={`Image ${i + 1}`}
                                     className={`h-1.5 rounded-full transition-all duration-300 ${i === idx ? "bg-emerald-400 w-5" : "bg-white/50 w-1.5"}`} />
@@ -189,14 +189,14 @@ function EventCard({ event }) {
 
 
             {/* ── 3. Description ── */}
-            <div className="px-5 py-4 bg-slate-800/60">
-                <p className="text-stone-300 text-sm leading-relaxed whitespace-pre-wrap">{event.description}</p>
+            <div className="px-5 py-4 bg-slate-800/60 light:bg-base-200">
+                <p className="text-stone-300 text-sm leading-relaxed whitespace-pre-wrap light:text-base-content/75">{event.description}</p>
             </div>
 
             {/* ── 4. PDF Attachments ── */}
             {pdfAttachments.length > 0 && (
-                <div className="px-5 py-3 bg-slate-800/40 border-t border-stone-700/30 space-y-2">
-                    <p className="text-xs text-stone-400 font-semibold uppercase tracking-wider">Attachments</p>
+                <div className="px-5 py-3 bg-slate-800/40 border-t border-stone-700/30 space-y-2 light:bg-base-200 light:border-base-300">
+                    <p className="text-xs text-stone-400 font-semibold uppercase tracking-wider light:text-base-content/65">Attachments</p>
                     {pdfAttachments.map((pdf, i) => (
                         <a key={i} href={pdf.url} target="_blank" rel="noopener noreferrer"
                             className="flex items-center gap-2 bg-red-900/30 border border-red-500/30 rounded-lg px-3 py-2 hover:bg-red-900/50 transition-colors active:scale-[0.98]">
@@ -212,9 +212,9 @@ function EventCard({ event }) {
 
             {/* ── 5. Vote Buttons ── */}
             {buttons.length > 0 && (
-                <div className="border-t border-stone-700/30">
+                <div className="border-t border-stone-700/30 light:border-base-300">
                     {!submitted ? (
-                        <div className="px-5 py-4 flex gap-3 bg-slate-800/80">
+                        <div className="px-5 py-4 flex gap-3 bg-slate-800/80 light:bg-base-200">
                             {buttons.map((btn, i) => (
                                 <button key={i} onClick={() => setVote(btn.label)}
                                     className={btnClass(btn.color, vote === btn.label)}>
@@ -238,9 +238,9 @@ function EventCard({ event }) {
             {/* ── 6 & 7. Comment + Submit — only when vote buttons exist ── */}
             {buttons.length > 0 && (
                 <>
-                    <div className="h-px bg-slate-700/40 mx-5" />
-                    <div className="px-5 py-4 bg-slate-800/60">
-                        <label className="block text-xs font-semibold text-stone-300 uppercase tracking-wider mb-2">
+                    <div className="h-px bg-slate-700/40 mx-5 light:bg-base-200" />
+                    <div className="px-5 py-4 bg-slate-800/60 light:bg-base-200">
+                        <label className="block text-xs font-semibold text-stone-300 uppercase tracking-wider mb-2 light:text-base-content/75">
                             Your Comment
                         </label>
                         <textarea
@@ -249,7 +249,7 @@ function EventCard({ event }) {
                             value={comment}
                             onChange={(e) => e.target.value.length <= MAX_COMMENT && setComment(e.target.value)}
                             disabled={submitted}
-                            className="w-full bg-slate-700/60 border border-stone-600/50 rounded-xl px-4 py-3 text-sm text-white placeholder-stone-500 resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full bg-slate-700/60 border border-stone-600/50 rounded-xl px-4 py-3 text-sm text-white placeholder-stone-500 resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed light:bg-base-200 light:border-base-300 light:text-base-content light:placeholder:text-base-content/45"
                         />
                         <div className="flex justify-end mt-1">
                             <span className={`text-xs ${comment.length >= MAX_COMMENT ? "text-red-400" : "text-stone-500"}`}>
@@ -259,7 +259,7 @@ function EventCard({ event }) {
                     </div>
 
                     {!submitted && (
-                        <div className="px-5 pb-5 bg-slate-800/80">
+                        <div className="px-5 pb-5 bg-slate-800/80 light:bg-base-200">
                             <button
                                 onClick={handleSubmit}
                                 disabled={!vote || submitting}
@@ -292,7 +292,6 @@ function EventCard({ event }) {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function RhPrograms() {
-    const router = useRouter();
     const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -333,18 +332,8 @@ export default function RhPrograms() {
         <main className="min-h-screen bg-base-100 flex flex-col">
 
             {/* ── Sticky Header ── */}
-            <div className="bg-gradient-to-r from-emerald-600 to-emerald-600 px-5 py-4 flex items-center gap-3 sticky top-0 z-20 shadow-lg">
-                <button onClick={() => router.back()} aria-label="Go back"
-                    className="bg-white/20 hover:bg-white/30 rounded-full p-2 transition-colors shrink-0">
-                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
-                    </svg>
-                </button>
-
-                <div>
-                    <h1 className="text-white font-bold text-lg leading-tight">Event Announcement</h1>
-                    <p className="text-white/90 text-sm">From Raahe Hidayat Team</p>
-                </div>
+            <div className="bg-base-100 px-4 py-3 sticky top-0 z-20 border-b border-base-300 shadow-sm">
+                <PageHeader title="Event Announcement" subtitle="From Raahe Hidayat Team" className="mb-0" />
             </div>
 
             {/* ── Content ── */}
@@ -354,7 +343,7 @@ export default function RhPrograms() {
                 {loading && (
                     <div className="flex flex-col items-center justify-center mt-20 gap-4">
                         <div className="w-12 h-12 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin" />
-                        <p className="text-stone-400 text-sm">Loading announcements…</p>
+                        <p className="text-stone-400 text-sm light:text-base-content/65">Loading announcements…</p>
                     </div>
                 )}
 
@@ -371,13 +360,13 @@ export default function RhPrograms() {
                 {/* Empty */}
                 {!loading && !error && events.length === 0 && (
                     <div className="flex flex-col items-center justify-center mt-20 gap-4 text-center">
-                        <div className="w-20 h-20 rounded-full bg-slate-800/60 flex items-center justify-center">
+                        <div className="w-20 h-20 rounded-full bg-slate-800/60 flex items-center justify-center light:bg-base-200">
                             <svg className="w-10 h-10 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"
                                     d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                         </div>
-                        <p className="text-stone-400 text-sm">No announcements available yet.</p>
+                        <p className="text-stone-400 text-sm light:text-base-content/65">No announcements available yet.</p>
                     </div>
                 )}
 

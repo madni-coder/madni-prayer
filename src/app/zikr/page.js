@@ -1,7 +1,8 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
+import PageHeader from "../../components/PageHeader.client";
 import { toast } from "react-toastify";
-import { FaAngleLeft, FaPlus } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import AnimatedLooader from "../../components/animatedLooader";
 import apiClient from "../../lib/apiClient";
@@ -17,7 +18,6 @@ const ZIKR_OPTIONS = [
 
 export default function Page() {
     const router = useRouter();
-    const [theme, setTheme] = useState("system");
     const [selected, setSelected] = useState("");
     const [count, setCount] = useState("");
 
@@ -74,19 +74,6 @@ export default function Page() {
         document.addEventListener("mousedown", handleClickOutside);
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, [dropdownRef]);
-
-    useEffect(() => {
-        const saved = typeof window !== "undefined" && localStorage.getItem("theme");
-        if (saved) setTheme(saved);
-        applyTheme(saved || "system");
-
-        if (typeof window !== "undefined" && window.matchMedia) {
-            const mq = window.matchMedia("(prefers-color-scheme: dark)");
-            const onChange = () => applyTheme(localStorage.getItem("theme") || "system");
-            if (mq.addEventListener) mq.addEventListener("change", onChange);
-            return () => mq.removeEventListener && mq.removeEventListener("change", onChange);
-        }
-    }, []);
 
     // Sync history to localStorage whenever it changes
     useEffect(() => {
@@ -163,27 +150,6 @@ export default function Page() {
             console.error(e);
         }
     }, []);
-
-    function applyTheme(t) {
-        const root = document.documentElement;
-        if (!root) return;
-        if (t === "system") {
-            root.removeAttribute("data-theme");
-            localStorage.removeItem("theme");
-        } else {
-            root.setAttribute("data-theme", t === "dark" ? "night" : "light");
-            localStorage.setItem("theme", t);
-        }
-        setTheme(t);
-    }
-
-    function effectiveTheme() {
-        if (theme && theme !== "system") return theme;
-        if (typeof window !== "undefined" && window.matchMedia) {
-            return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        }
-        return "light";
-    }
 
     function handleSubmit(e) {
         e?.preventDefault();
@@ -306,24 +272,11 @@ export default function Page() {
             <div className="max-w-3xl mx-auto px-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-9">
                     <div>
-                        <button
-                            className="btn btn-ghost gap-2 text-primary"
-                            onClick={() => router.push("/")}
-                            aria-label="Back to Home"
-                            style={{ alignSelf: "flex-start" }}
-                        >
-                            <FaAngleLeft /> Back
-                        </button>
-                        <h1 className="text-2xl sm:text-3xl  font-semibold rh-heading">
-                            Aaj Aapne Kya Padha
-                        </h1>
+                        <PageHeader title="Zikkr" onBack={() => router.push("/")} className="mb-0" />
                         <img
                             src="/zikrImg.jpg"
                             alt="Zikr"
-                            className={`mt-4 w-full max-w-full h-auto rounded-lg object-cover sm:h-40 transition-shadow duration-300 ${effectiveTheme() === "dark"
-                                ? "border-4 border-emerald-400/60 shadow-lg"
-                                : "border-2 border-emerald-400/30 shadow-sm"
-                                }`}
+                            className="mt-4 w-full max-w-full h-auto rounded-lg object-cover sm:h-40 transition-shadow duration-300 border-4 border-emerald-400/60 shadow-lg light:border-2 light:border-emerald-400/30 light:shadow-sm"
                         />
                     </div>
                 </div>
@@ -337,7 +290,7 @@ export default function Page() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="col-span-1 sm:col-span-2">
                             <label className="label">
-                                <span className="label-text  mb-2 font-bold text-white">Zikr</span>
+                                <span className="label-text  mb-2 font-bold text-white light:text-base-content">Aaj Aapne Kya Kya Padha</span>
                             </label>
                             <div className="relative" ref={dropdownRef}>
                                 <button
@@ -427,7 +380,7 @@ export default function Page() {
 
                         <div>
                             <label className="label">
-                                <span className="label-text mb-2 font-bold text-white">How many times</span>
+                                <span className="label-text mb-2 font-bold text-white light:text-base-content">How many times</span>
                             </label>
                             <input
                                 inputMode="numeric"
@@ -529,7 +482,7 @@ export default function Page() {
                                                         <div className="break-words">{item.zikr}</div>
                                                     </td>
                                                     <td className="align-middle px-2 sm:px-4 py-3 text-center">
-                                                        <span className="inline-block bg-primary/20 text-white font-bold px-2 sm:px-3 py-1 rounded-full text-sm sm:text-base">
+                                                        <span className="inline-block bg-primary/20 text-white font-bold px-2 sm:px-3 py-1 rounded-full text-sm sm:text-base light:text-base-content">
                                                             {item.count
                                                                 .toString()
                                                                 .padStart(2, "0")}
@@ -588,7 +541,7 @@ export default function Page() {
                             </p>
                             <div className="modal-action justify-center">
                                 <button
-                                    className="btn btn-error"
+                                    className="btn btn-secondary"
                                     onClick={() => handleClearHistory()}
                                     disabled={isClearing}
                                 >

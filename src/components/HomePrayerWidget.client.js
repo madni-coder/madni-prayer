@@ -68,11 +68,11 @@ const hm = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-di
 function Side({ icon: Icon, color, main, sub, noTruncate }) {
     return (
         <div className="flex flex-col items-center text-center min-w-0 gap-1">
-            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/[0.05] border border-amber-200/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_10px_rgba(0,0,0,0.5)]">
+            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/[0.05] border border-amber-200/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_10px_rgba(0,0,0,0.5)] light:bg-white light:border-slate-200 light:shadow-[0_4px_12px_rgba(15,23,42,0.10)]">
                 <Icon className={`w-4 h-4 ${color}`} />
             </span>
-            <span className={`max-w-full text-[12px] font-bold text-white ${noTruncate ? "whitespace-nowrap" : "truncate"}`}>{main}</span>
-            {sub && <span className="max-w-full text-[10px] leading-tight font-bold text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.35)]">{sub}</span>}
+            <span className={`max-w-full text-[12px] font-bold text-white light:text-slate-800 ${noTruncate ? "whitespace-nowrap" : "truncate"}`}>{main}</span>
+            {sub && <span className="max-w-full text-[10px] leading-tight font-bold text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.35)] light:text-slate-600 light:drop-shadow-none">{sub}</span>}
         </div>
     );
 }
@@ -184,7 +184,7 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
             onTap={onTap}
             className="group relative z-15 w-full flex flex-col items-center active:scale-[0.97] transition-transform"
         >
-            <div className="absolute top-4 w-40 h-40 bg-primary/15 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute top-4 w-40 h-40 bg-primary/15 light:bg-primary/10 rounded-full blur-3xl pointer-events-none" />
 
             <div className="relative w-full grid grid-cols-[1fr_auto_1fr] items-center gap-1">
             <div
@@ -197,20 +197,25 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
 
             {/* Clock dial */}
             <div className="relative w-[min(60vw,240px)] aspect-square">
-                <svg viewBox="0 0 200 200" className="absolute inset-0 w-full h-full drop-shadow-[0_14px_24px_rgba(0,0,0,0.7)]" aria-hidden="true">
+                <svg viewBox="0 0 200 200" className="absolute inset-0 w-full h-full drop-shadow-[0_14px_24px_rgba(0,0,0,0.7)] light:drop-shadow-[0_16px_30px_rgba(14,116,144,0.25)]" aria-hidden="true">
                     <defs>
                         <radialGradient id="hpw-bezel" cx="50%" cy="35%" r="65%">
-                            <stop offset="0" stopColor="#1f2a24" />
-                            <stop offset="1" stopColor="#060a08" />
+                            <stop offset="0" stopColor="#1f2a24" className="light:[stop-color:#ffffff]" />
+                            <stop offset="1" stopColor="#060a08" className="light:[stop-color:#ecebe4]" />
                         </radialGradient>
                         <radialGradient id="hpw-face" cx="50%" cy="30%" r="75%">
-                            <stop offset="0" stopColor="#1c2b22" />
-                            <stop offset="0.6" stopColor="#0f1813" />
-                            <stop offset="1" stopColor="#0a0f0c" />
+                            <stop offset="0" stopColor="#1c2b22" className="light:[stop-color:#22b8cf]" />
+                            <stop offset="0.6" stopColor="#0f1813" className="light:[stop-color:#0e7490]" />
+                            <stop offset="1" stopColor="#0a0f0c" className="light:[stop-color:#164e63]" />
                         </radialGradient>
                         <linearGradient id="hpw-arc" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0" stopColor={c1} />
-                            <stop offset="1" stopColor={c2} />
+                            <stop offset="0" stopColor={c1} className={urgent ? undefined : "light:[stop-color:#22d3ee]"} />
+                            <stop offset="1" stopColor={c2} className={urgent ? undefined : "light:[stop-color:#0e7490]"} />
+                        </linearGradient>
+                        <linearGradient id="hpw-gold" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stopColor="#f3d98a" />
+                            <stop offset="0.5" stopColor="#d4af37" />
+                            <stop offset="1" stopColor="#8f6a1c" />
                         </linearGradient>
                         <linearGradient id="hpw-rim" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0" stopColor="#fff" stopOpacity="0.25" />
@@ -222,37 +227,40 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
                     {/* bezel */}
                     <circle cx="100" cy="100" r="98" fill="url(#hpw-bezel)" stroke="url(#hpw-rim)" strokeWidth="1" />
                     {/* track + arc */}
-                    <circle cx="100" cy="100" r={R} fill="none" stroke="rgba(0,0,0,0.55)" strokeWidth="7" />
-                    <circle
+                    <circle cx="100" cy="100" r={R} fill="none" stroke="rgba(0,0,0,0.55)" strokeWidth="7" className="light:stroke-[#e7e5dc]" />
+                    {/* Arc mounts only once the real value is known, so it does not animate from 0 on every visit. */}
+                    {slot && <circle
                         cx="100" cy="100" r={R} fill="none" stroke="url(#hpw-arc)" strokeWidth="6" strokeLinecap="round"
                         strokeDasharray={C} strokeDashoffset={C * (1 - rem)} transform="rotate(-90 100 100)"
+                        className={urgent ? undefined : "light:[filter:drop-shadow(0_0_4px_#22d3eeaa)]!"}
                         style={{ filter: `drop-shadow(0 0 4px ${c2}aa)`, transition: "stroke-dashoffset 1s linear" }}
-                    />
-                    {slot && <circle cx={knob[0]} cy={knob[1]} r="5" fill="#fff7e0" stroke={c2} strokeWidth="2.5" style={{ filter: `drop-shadow(0 0 5px ${c2})` }} />}
+                    />}
+                    {slot && <circle cx={knob[0]} cy={knob[1]} r="5" fill="#fff7e0" stroke={c2} strokeWidth="2.5" className={urgent ? undefined : "light:[stroke:#0e7490] light:[filter:drop-shadow(0_0_5px_#22d3ee)]!"} style={{ filter: `drop-shadow(0 0 5px ${c2})` }} />}
 
                     {/* inner glass face */}
-                    <circle cx="100" cy="100" r="72" fill="url(#hpw-face)" stroke="url(#hpw-rim)" strokeWidth="1" />
-                    <ellipse cx="100" cy="50" rx="44" ry="12" fill="#fff" opacity="0.04" />
+                    <circle cx="100" cy="100" r="72" fill="url(#hpw-face)" stroke="url(#hpw-rim)" strokeWidth="1" className="light:[stroke:url(#hpw-gold)] light:[stroke-width:2.5]" />
+                    <circle cx="100" cy="100" r="68" fill="none" stroke="#f3d98a" strokeOpacity="0.35" strokeWidth="0.6" className="hidden light:block" />
+                    <ellipse cx="100" cy="50" rx="44" ry="12" fill="#fff" opacity="0.04" className="light:opacity-[0.09]" />
                 </svg>
 
                 {/* centre text */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
+                    <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white light:text-rh-gold-light">
                         {slot ? `${slot.name} ends in` : "Prayer Times"}
                         <span className="relative flex w-1.5 h-1.5">
-                            <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-60" />
-                            <span className="relative w-1.5 h-1.5 rounded-full bg-primary" />
+                            <span className="absolute inset-0 rounded-full bg-primary light:bg-rh-gold-light animate-ping opacity-60" />
+                            <span className="relative w-1.5 h-1.5 rounded-full bg-primary light:bg-rh-gold-light" />
                         </span>
                     </p>
                     <div className="flex items-start mt-1">
                         {units.map(([v, label], i) => (
                             <div key={label} className="flex items-start">
-                                {i > 0 && <span className={`text-lg leading-[1.75rem] px-px ${urgent ? "text-red-400" : "text-white"}`}>:</span>}
+                                {i > 0 && <span className={`text-lg leading-[1.75rem] px-px ${urgent ? "text-red-400" : "text-white light:text-rh-gold-light"}`}>:</span>}
                                 <div className="flex flex-col items-center">
-                                    <span className={`text-[29px] leading-[2.1rem] font-bold tabular-nums drop-shadow-[0_0_10px_rgba(255,255,255,0.2)] ${urgent ? "text-red-300" : "text-white"}`}>
+                                    <span className={`text-[29px] leading-[2.1rem] font-bold tabular-nums drop-shadow-[0_0_10px_rgba(255,255,255,0.2)] light:drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)] ${urgent ? "text-red-300" : "text-white"}`}>
                                         {typeof v === "number" ? pad(v) : v}
                                     </span>
-                                    <span className="text-[7px] font-bold uppercase tracking-wider text-white">{label}</span>
+                                    <span className="text-[7px] font-bold uppercase tracking-wider text-white light:text-white/75">{label}</span>
                                 </div>
                             </div>
                         ))}

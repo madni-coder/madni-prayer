@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
+import PageHeader from "../../components/PageHeader.client";
 import { useRouter } from "next/navigation";
-import { FaStore, FaSearch, FaAngleLeft } from "react-icons/fa";
+import { FaStore, FaSearch } from "react-icons/fa";
 
 // simple in-memory cache to avoid duplicate network calls (dev strict mode / remounts)
 let storesCache = null;
@@ -110,19 +111,7 @@ export default function LocalStoresPage() {
         <main className="min-h-screen py-4 px-4 bg-base-100 text-base-content">
             <div className="max-w-6xl mx-auto">
 
-                <div className="mb-2 flex items-center gap-4">
-                    <button
-                        className="flex items-center gap-2 text-lg text-primary hover:text-emerald-600 font-semibold"
-                        onClick={() => router.push("/")}
-                        aria-label="Back to Home"
-                    >
-                        <FaAngleLeft /> Back
-                    </button>
-
-                </div>
-                <div>
-                    <h1 className="rh-heading text-2xl font-bold text-primary mb-1">Raahe Tijarat</h1>
-                </div>
+                <PageHeader title="Raahe Tijarat" onBack={() => router.push("/")} />
                 {loading ? (
                     <div className="min-h-screen flex items-center justify-center bg-base-200">
                         <div className="w-16 h-16 rounded-full border-4 border-primary border-t-transparent animate-spin" aria-hidden="true" />
@@ -141,7 +130,7 @@ export default function LocalStoresPage() {
                         {stores.length > 0 && (
                             <div className="mb-6">
                                 <div className="max-w-2xl">
-                                    <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-base-200/60 border border-stone-600/30 focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500">
+                                    <div className="flex items-center gap-2 px-3 py-2 rounded-md bg-base-200/60 border border-stone-600/30 focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500 light:border-base-300">
                                         <FaSearch className="text-muted" />
                                         <input
                                             type="search"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import PageHeader from "../../../components/PageHeader.client";
 import { useRouter } from "next/navigation";
 import { FaBriefcase, FaMapMarkerAlt, FaClock, FaRupeeSign, FaArrowLeft, FaBullhorn, FaSearch, FaCopy, FaPhone, FaUser, FaPlusCircle } from "react-icons/fa";
 import RhLoader from "../../../components/RhLoader.client";
@@ -164,28 +165,13 @@ export default function ViewJobsPage() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#0a0f1e] via-[#0d1528] to-[#0a0f1e] text-stone-200 pb-20">
+        <div className="min-h-screen bg-gradient-to-br from-[#0a0f1e] via-[#0d1528] to-[#0a0f1e] text-stone-200 pb-20 light:text-base-content/85 light:bg-none light:bg-base-200">
             {/* Header Section */}
-            <div className="bg-gradient-to-r from-[#1a1f35] to-[#141929] border-b border-emerald-500/20 shadow-xl">
+            <div className="bg-gradient-to-r from-[#1a1f35] to-[#141929] border-b border-emerald-500/20 shadow-xl light:bg-none light:bg-base-100">
                 <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
                     {/* Mobile Layout */}
                     <div className="flex flex-col gap-3">
-                        {/* Row 1: Back Button and Title */}
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 sm:gap-4">
-                                <button
-                                    onClick={handleBack}
-                                    className="group flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-lg sm:rounded-xl transition-all duration-300 border border-white/10 hover:border-emerald-500/50"
-                                >
-                                    <FaArrowLeft className="text-xs sm:text-sm group-hover:-translate-x-1 transition-transform duration-300" />
-                                    <span className="text-xs sm:text-base font-medium hidden xs:inline">Back</span>
-                                </button>
-
-                                <h1 className="text-lg xs:text-xl sm:text-3xl lg:text-4xl font-extrabold rh-heading">
-                                    Job Portal
-                                </h1>
-                            </div>
-                        </div>
+                        <PageHeader title="Job Portal" onBack={handleBack} className="mb-0" />
 
                         {/* Row 2: Action Buttons */}
                         <div className="flex items-center justify-center sm:justify-end gap-2 sm:gap-3">
@@ -235,7 +221,7 @@ export default function ViewJobsPage() {
                                         setSearchTerm(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full pl-14 pr-4 py-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300"
+                                    className="w-full pl-14 pr-4 py-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 light:bg-base-200 light:border-base-300 light:text-base-content light:placeholder:text-base-content/45"
                                 />
                             </div>
                         </div>
@@ -249,7 +235,7 @@ export default function ViewJobsPage() {
                                             <FaBriefcase className="text-emerald-500 text-xl animate-pulse" />
                                         </div>
                                     </div>
-                                    <p className="text-stone-400 font-medium">Loading amazing opportunities...</p>
+                                    <p className="text-stone-400 font-medium light:text-base-content/65">Loading amazing opportunities...</p>
                                 </div>
                             </div>
                         ) : filteredJobs.length === 0 ? (
@@ -258,7 +244,7 @@ export default function ViewJobsPage() {
                                     <div className="mb-4">
                                         <FaBriefcase className="text-6xl text-stone-600 mx-auto mb-4" />
                                     </div>
-                                    <p className="text-stone-400 text-lg font-medium mb-2">
+                                    <p className="text-stone-400 text-lg font-medium mb-2 light:text-base-content/65">
                                         {searchTerm ? "No jobs found matching your search" : "No jobs available at the moment"}
                                     </p>
                                     {searchTerm && (
@@ -275,7 +261,7 @@ export default function ViewJobsPage() {
                             <div className="space-y-8">
                                 {/* Results Count */}
                                 <div className="flex items-center justify-between px-2">
-                                    <p className="text-stone-400 text-sm">
+                                    <p className="text-stone-400 text-sm light:text-base-content/65">
                                         <span className="text-emerald-400 font-semibold">Total {filteredJobs.length} Jobs</span>
                                     </p>
                                 </div>
@@ -285,7 +271,7 @@ export default function ViewJobsPage() {
                                     {currentJobs.map((job, index) => (
                                         <div
                                             key={job.id}
-                                            className="group relative bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-emerald-500/50 transition-all duration-500 hover:shadow-[0_0_30px_rgba(168,85,247,0.3)] hover:-translate-y-1"
+                                            className="group relative bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-emerald-500/50 transition-all duration-500 hover:shadow-[0_0_30px_rgba(168,85,247,0.3)] hover:-translate-y-1 light:border-base-300 light:bg-none light:bg-base-100 light:shadow-[0_6px_18px_rgba(15,23,42,0.07)]"
                                             style={{
                                                 animationDelay: `${index * 100}ms`
                                             }}
@@ -296,7 +282,7 @@ export default function ViewJobsPage() {
                                             <div className="relative z-10">
                                                 <div className="flex items-start justify-between mb-4">
                                                     <div className="flex-1 pr-3">
-                                                        <h2 className="text-xl font-bold text-white mb-2 line-clamp-2 group-hover:text-emerald-400 transition-colors duration-300">
+                                                        <h2 className="text-xl font-bold text-white mb-2 line-clamp-2 group-hover:text-emerald-400 transition-colors duration-300 light:text-base-content">
                                                             {job.title}
                                                         </h2>
                                                         <p className="text-emerald-400 font-semibold text-sm">
@@ -309,19 +295,19 @@ export default function ViewJobsPage() {
                                                 </div>
 
                                                 <div className="space-y-2.5 mb-5">
-                                                    <div className="flex items-center gap-2.5 text-sm text-stone-300">
+                                                    <div className="flex items-center gap-2.5 text-sm text-stone-300 light:text-base-content/75">
                                                         <div className="flex items-center justify-center w-8 h-8 bg-emerald-500/10 rounded-lg">
                                                             <FaMapMarkerAlt className="text-emerald-400 text-xs" />
                                                         </div>
                                                         <span className="line-clamp-1">{job.location}</span>
                                                     </div>
-                                                    <div className="flex items-center gap-2.5 text-sm text-stone-300">
+                                                    <div className="flex items-center gap-2.5 text-sm text-stone-300 light:text-base-content/75">
                                                         <div className="flex items-center justify-center w-8 h-8 bg-emerald-500/10 rounded-lg">
                                                             <FaClock className="text-emerald-400 text-xs" />
                                                         </div>
                                                         <span>{job.type}</span>
                                                     </div>
-                                                    <div className="flex items-center gap-2.5 text-sm text-stone-300">
+                                                    <div className="flex items-center gap-2.5 text-sm text-stone-300 light:text-base-content/75">
                                                         <div className="flex items-center justify-center w-8 h-8 bg-emerald-500/10 rounded-lg">
                                                             <FaRupeeSign className="text-emerald-400 text-xs" />
                                                         </div>
@@ -348,8 +334,8 @@ export default function ViewJobsPage() {
                                             onClick={() => handlePageChange(currentPage - 1)}
                                             disabled={currentPage === 1}
                                             className={`px-5 py-3 rounded-xl font-semibold transition-all duration-300 ${currentPage === 1
-                                                ? 'bg-white/5 text-stone-500 cursor-not-allowed border border-white/5'
-                                                : 'bg-white/5 backdrop-blur-sm text-white hover:bg-gradient-to-r hover:from-emerald-500 hover:to-yellow-600 border border-white/10 hover:border-transparent hover:shadow-lg hover:shadow-emerald-500/30'
+                                                ? 'bg-white/5 text-stone-500 cursor-not-allowed border border-white/5 light:bg-base-200 light:border-base-300'
+                                                : 'bg-white/5 backdrop-blur-sm text-white hover:bg-gradient-to-r hover:from-emerald-500 hover:to-yellow-600 border border-white/10 hover:border-transparent hover:shadow-lg hover:shadow-emerald-500/30 light:bg-base-200 light:border-base-300'
                                                 }`}
                                         >
                                             Previous
@@ -377,8 +363,8 @@ export default function ViewJobsPage() {
                                             onClick={() => handlePageChange(currentPage + 1)}
                                             disabled={currentPage === totalPages}
                                             className={`px-5 py-3 rounded-xl font-semibold transition-all duration-300 ${currentPage === totalPages
-                                                ? 'bg-white/5 text-stone-500 cursor-not-allowed border border-white/5'
-                                                : 'bg-white/5 backdrop-blur-sm text-white hover:bg-gradient-to-r hover:from-emerald-500 hover:to-yellow-600 border border-white/10 hover:border-transparent hover:shadow-lg hover:shadow-emerald-500/30'
+                                                ? 'bg-white/5 text-stone-500 cursor-not-allowed border border-white/5 light:bg-base-200 light:border-base-300'
+                                                : 'bg-white/5 backdrop-blur-sm text-white hover:bg-gradient-to-r hover:from-emerald-500 hover:to-yellow-600 border border-white/10 hover:border-transparent hover:shadow-lg hover:shadow-emerald-500/30 light:bg-base-200 light:border-base-300'
                                                 }`}
                                         >
                                             Next
@@ -391,15 +377,15 @@ export default function ViewJobsPage() {
                 ) : (
                     <div className="max-w-4xl mx-auto">
                         {/* Job Details Card */}
-                        <div className="bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-sm rounded-3xl border border-white/10 shadow-2xl">
+                        <div className="bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-sm rounded-3xl border border-white/10 shadow-2xl light:border-base-300 light:bg-none light:bg-base-100 light:shadow-[0_6px_18px_rgba(15,23,42,0.07)]">
                             {/* Header Section with Job Info */}
-                            <div className="bg-gradient-to-r from-emerald-600/10 via-yellow-600/10 to-emerald-600/10 p-8 sm:p-10 border-b border-white/10">
+                            <div className="bg-gradient-to-r from-emerald-600/10 via-yellow-600/10 to-emerald-600/10 p-8 sm:p-10 border-b border-white/10 light:border-base-300">
                                 <div className="flex items-center gap-5">
                                     <div className="bg-gradient-to-br from-emerald-500 to-yellow-600 p-5 rounded-2xl shadow-lg">
                                         <FaBriefcase className="text-4xl text-white" />
                                     </div>
                                     <div className="flex-1">
-                                        <h2 className="text-3xl sm:text-4xl font-bold text-white mb-1 leading-tight">
+                                        <h2 className="text-3xl sm:text-4xl font-bold text-white mb-1 leading-tight light:text-base-content">
                                             {selectedJob.title}
                                         </h2>
                                         <p className="text-emerald-400 font-semibold text-xl">
@@ -413,48 +399,48 @@ export default function ViewJobsPage() {
                             <div className="p-8 sm:p-10">
                                 <div className="space-y-6">
                                     {/* Location */}
-                                    <div className="flex items-center gap-4 py-4 border-b border-white/5">
+                                    <div className="flex items-center gap-4 py-4 border-b border-white/5 light:border-base-300">
                                         <FaMapMarkerAlt className="text-emerald-400 text-2xl flex-shrink-0" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-stone-400 mb-1">Location</p>
-                                            <p className="text-lg font-semibold text-white">{selectedJob.location}</p>
+                                            <p className="text-sm text-stone-400 mb-1 light:text-base-content/65">Location</p>
+                                            <p className="text-lg font-semibold text-white light:text-base-content">{selectedJob.location}</p>
                                         </div>
                                     </div>
 
                                     {/* Job Type */}
-                                    <div className="flex items-center gap-4 py-4 border-b border-white/5">
+                                    <div className="flex items-center gap-4 py-4 border-b border-white/5 light:border-base-300">
                                         <FaClock className="text-emerald-400 text-2xl flex-shrink-0" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-stone-400 mb-1">Job Type</p>
-                                            <p className="text-lg font-semibold text-white">{selectedJob.type}</p>
+                                            <p className="text-sm text-stone-400 mb-1 light:text-base-content/65">Job Type</p>
+                                            <p className="text-lg font-semibold text-white light:text-base-content">{selectedJob.type}</p>
                                         </div>
                                     </div>
 
                                     {/* Salary */}
-                                    <div className="flex items-center gap-4 py-4 border-b border-white/5">
+                                    <div className="flex items-center gap-4 py-4 border-b border-white/5 light:border-base-300">
                                         <FaRupeeSign className="text-emerald-400 text-2xl flex-shrink-0" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-stone-400 mb-1">Salary</p>
+                                            <p className="text-sm text-stone-400 mb-1 light:text-base-content/65">Salary</p>
                                             <p className="text-lg font-semibold text-emerald-300">{selectedJob.salary}</p>
                                         </div>
                                     </div>
 
                                     {/* Job Description */}
-                                    <div className="flex items-start gap-4 py-4 border-b border-white/5">
+                                    <div className="flex items-start gap-4 py-4 border-b border-white/5 light:border-base-300">
                                         <FaBriefcase className="text-emerald-400 text-2xl flex-shrink-0 mt-1" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-stone-400 mb-2">Job Description</p>
-                                            <p className="text-base text-stone-200 leading-relaxed">{selectedJob.description}</p>
+                                            <p className="text-sm text-stone-400 mb-2 light:text-base-content/65">Job Description</p>
+                                            <p className="text-base text-stone-200 leading-relaxed light:text-base-content/85">{selectedJob.description}</p>
                                         </div>
                                     </div>
 
                                     {/* Requirements */}
                                     {selectedJob.requirements && selectedJob.requirements.length > 0 && (
-                                        <div className="py-4 border-b border-white/5">
-                                            <p className="text-sm text-stone-400 mb-3">Requirements</p>
+                                        <div className="py-4 border-b border-white/5 light:border-base-300">
+                                            <p className="text-sm text-stone-400 mb-3 light:text-base-content/65">Requirements</p>
                                             <ul className="space-y-2.5 ml-2">
                                                 {selectedJob.requirements.map((req, index) => (
-                                                    <li key={index} className="flex items-start gap-3 text-stone-200">
+                                                    <li key={index} className="flex items-start gap-3 text-stone-200 light:text-base-content/85">
                                                         <span className="text-emerald-400 mt-1">✓</span>
                                                         <span className="leading-relaxed">{req}</span>
                                                     </li>
@@ -466,10 +452,10 @@ export default function ViewJobsPage() {
                                     {/* Responsibilities */}
                                     {selectedJob.responsibilities && selectedJob.responsibilities.length > 0 && (
                                         <div className="py-4">
-                                            <p className="text-sm text-stone-400 mb-3">Responsibilities</p>
+                                            <p className="text-sm text-stone-400 mb-3 light:text-base-content/65">Responsibilities</p>
                                             <ul className="space-y-2.5 ml-2">
                                                 {selectedJob.responsibilities.map((resp, index) => (
-                                                    <li key={index} className="flex items-start gap-3 text-stone-200">
+                                                    <li key={index} className="flex items-start gap-3 text-stone-200 light:text-base-content/85">
                                                         <span className="text-emerald-400 mt-1">→</span>
                                                         <span className="leading-relaxed">{resp}</span>
                                                     </li>
@@ -480,16 +466,16 @@ export default function ViewJobsPage() {
 
                                     {/* Contact Mobile */}
                                     {selectedJob.mobile && (
-                                        <div className="flex items-center gap-4 py-4 border-b border-white/5">
+                                        <div className="flex items-center gap-4 py-4 border-b border-white/5 light:border-base-300">
                                             <FaPhone className="text-emerald-400 text-2xl flex-shrink-0" />
                                             <div className="flex-1">
-                                                <p className="text-sm text-stone-400 mb-1">Call Us</p>
+                                                <p className="text-sm text-stone-400 mb-1 light:text-base-content/65">Call Us</p>
                                                 <div className="flex items-center gap-3">
-                                                    <p className="text-lg font-semibold text-white">{selectedJob.mobile}</p>
+                                                    <p className="text-lg font-semibold text-white light:text-base-content">{selectedJob.mobile}</p>
                                                     <button
                                                         type="button"
                                                         onClick={() => handleCopy(selectedJob.mobile)}
-                                                        className="p-2 rounded-md bg-white/5 hover:bg-white/10 text-stone-200 flex items-center gap-2"
+                                                        className="p-2 rounded-md bg-white/5 hover:bg-white/10 text-stone-200 flex items-center gap-2 light:bg-base-200 light:hover:bg-base-300 light:text-base-content/85"
                                                     >
                                                         <FaCopy />
                                                         <span className="text-sm">{copied ? 'Copied' : 'Copy'}</span>
@@ -501,10 +487,10 @@ export default function ViewJobsPage() {
                                 </div>
 
                                 {/* Action Buttons */}
-                                <div className="flex flex-col sm:flex-row gap-4 mt-10 pt-8 border-t border-white/10">
+                                <div className="flex flex-col sm:flex-row gap-4 mt-10 pt-8 border-t border-white/10 light:border-base-300">
                                     <button
                                         onClick={() => setSelectedJob(null)}
-                                        className="flex items-center justify-center gap-2 flex-1 py-4 bg-white/5 backdrop-blur-sm hover:bg-white/10 border border-white/10 hover:border-emerald-500/50 rounded-xl font-semibold transition-all duration-300 text-white"
+                                        className="flex items-center justify-center gap-2 flex-1 py-4 bg-white/5 backdrop-blur-sm hover:bg-white/10 border border-white/10 hover:border-emerald-500/50 rounded-xl font-semibold transition-all duration-300 text-white light:bg-base-200 light:hover:bg-base-300 light:border-base-300 light:text-base-content"
                                     >
                                         <FaArrowLeft className="text-sm" />
                                         Back to Jobs

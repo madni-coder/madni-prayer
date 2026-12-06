@@ -1,6 +1,7 @@
 "use client";
 import React, { useRef, useState, useEffect } from "react";
-import { FaUser, FaAngleLeft, FaEnvelope, FaLock, FaMapMarkerAlt, FaMosque, FaPhone, FaVenusMars, FaSignInAlt, FaSignOutAlt, FaTrashAlt, FaAngleDown, FaPencilAlt, FaCheck, FaTimes } from "react-icons/fa";
+import PageHeader from "../../components/PageHeader.client";
+import { FaUser, FaEnvelope, FaLock, FaMapMarkerAlt, FaMosque, FaPhone, FaVenusMars, FaSignInAlt, FaSignOutAlt, FaTrashAlt, FaAngleDown, FaPencilAlt, FaCheck, FaTimes } from "react-icons/fa";
 import apiClient from "../../lib/apiClient";
 import AnimatedLooader from "../../components/animatedLooader";
 import ErrorPopup from "../../components/ErrorPopup";
@@ -389,25 +390,12 @@ export default function MyProfilePage() {
             <div className="w-full max-w-full relative z-10">
 
                 {/* Title Section */}
-                <div className="mb-8 flex items-center gap-4">
-                    <button
-                        className="flex items-center gap-2 text-lg text-primary hover:text-emerald-600 font-semibold"
-                        onClick={() => router.push("/")}
-                        aria-label="Back to Home"
-                    >
-                        <FaAngleLeft /> Back
-                    </button>
-
-                    <h1 className="text-3xl md:text-4xl font-bold rh-heading ml-2 text-left">
-                        My Profile
-                    </h1>
-
-                </div>
+                <PageHeader title="My Profile" onBack={() => router.push("/")} className="mb-8" />
                 {showLoginModal && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center">
                         <div className="absolute inset-0 bg-black/50" onClick={() => setShowLoginModal(false)} />
                         <div
-                            className={`relative w-full max-w-md mx-4 rounded-xl p-6 shadow-lg z-10 ${isDark ? 'bg-neutral-900/95 text-white' : 'bg-black/90 text-white'}`}
+                            className={`relative w-full max-w-md mx-4 rounded-xl p-6 shadow-lg z-10 ${isDark ? 'bg-neutral-900/95 text-white light:bg-base-100 light:text-base-content' : 'bg-black/90 text-white'}`}
                             onClick={(e) => e.stopPropagation()}
                         >
                             <h3 className="text-lg font-semibold mb-4">Login to your account</h3>
@@ -418,19 +406,19 @@ export default function MyProfilePage() {
                             )}
                             <form onSubmit={handleLoginSubmit} className="space-y-4">
                                 <div>
-                                    <label className="label pb-1"><span className="label-text text-white">Email</span></label>
-                                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input input-bordered w-full bg-black/30 text-white placeholder-white/60" placeholder="you@example.com" required />
+                                    <label className="label pb-1"><span className="label-text text-white light:text-base-content">Email</span></label>
+                                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input input-bordered w-full bg-black/30 text-white placeholder-white/60 light:bg-base-200 light:text-base-content light:placeholder:text-base-content/45" placeholder="you@example.com" required />
                                 </div>
                                 <div>
-                                    <label className="label pb-1"><span className="label-text text-white">Password </span></label>
-                                    <input type="text" value={password} onChange={(e) => setPassword(e.target.value)} className="input input-bordered w-full bg-black/30 text-white placeholder-white/60" placeholder="Password" required />
+                                    <label className="label pb-1"><span className="label-text text-white light:text-base-content">Password </span></label>
+                                    <input type="text" value={password} onChange={(e) => setPassword(e.target.value)} className="input input-bordered w-full bg-black/30 text-white placeholder-white/60 light:bg-base-200 light:text-base-content light:placeholder:text-base-content/45" placeholder="Password" required />
                                 </div>
                                 {loginError && (
                                     (String(loginError).toLowerCase().includes('password') ||
                                         String(loginError).toLowerCase().includes('invalid') ||
                                         String(loginError).toLowerCase().includes('credential') ||
                                         String(loginError).toLowerCase().includes('incorrect')) && (
-                                        <div className={`text-sm mt-2 ${isDark ? 'text-stone-300' : 'text-white-800'}`}>
+                                        <div className={`text-sm mt-2 ${isDark ? 'text-stone-300 light:text-base-content/75' : 'text-white-800'}`}>
                                             If you forgot your password then{' '}
                                             <a
                                                 href="/contactUs"
@@ -489,7 +477,7 @@ export default function MyProfilePage() {
                                 {/* Full Name */}
                                 <div className="flex items-center gap-3 p-3">
                                     <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-                                        <FaUser className="text-base text-white" />
+                                        <FaUser className="text-base text-white light:text-base-content" />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="text-xs text-base-content/60 dark:text-base-content/70">My Profile</div>
@@ -522,7 +510,7 @@ export default function MyProfilePage() {
                                 {/* Email */}
                                 <div className="flex items-center gap-3 p-3">
                                     <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-                                        <FaEnvelope className="text-base text-white" />
+                                        <FaEnvelope className="text-base text-white light:text-base-content" />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="text-xs text-base-content/60 dark:text-base-content/70">Email</div>
@@ -533,7 +521,7 @@ export default function MyProfilePage() {
                                 {/* Address */}
                                 <div className="flex items-center gap-3 p-3">
                                     <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-                                        <FaMapMarkerAlt className="text-base text-white" />
+                                        <FaMapMarkerAlt className="text-base text-white light:text-base-content" />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="text-xs text-base-content/60 dark:text-base-content/70">Saved Addresses</div>
@@ -561,7 +549,7 @@ export default function MyProfilePage() {
                                 {/* Area Masjid */}
                                 <div className="flex items-center gap-3 p-3">
                                     <div className="w-10 h-10 rounded-full bg-secondary/20 flex items-center justify-center flex-shrink-0">
-                                        <FaMosque className="text-base text-white" />
+                                        <FaMosque className="text-base text-white light:text-base-content" />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="text-xs text-base-content/60 dark:text-base-content/70">Area Masjid</div>
@@ -589,7 +577,7 @@ export default function MyProfilePage() {
                                 {/* Mobile */}
                                 <div className="flex items-center gap-3 p-3">
                                     <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center flex-shrink-0">
-                                        <FaPhone className="text-base text-white" />
+                                        <FaPhone className="text-base text-white light:text-base-content" />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="text-xs text-base-content/60 dark:text-base-content/70">Mobile Number</div>
@@ -637,16 +625,16 @@ export default function MyProfilePage() {
                                     <div className="fixed inset-0 z-50 flex items-center justify-center">
                                         <div className="absolute inset-0 bg-black/50" onClick={() => setShowDeleteModal(false)} />
                                         <div
-                                            className={`relative w-full max-w-md mx-4 rounded-xl p-6 shadow-lg z-10 ${isDark ? 'bg-neutral-900/95 text-white' : 'rh-card text-base-content'}`}
+                                            className={`relative w-full max-w-md mx-4 rounded-xl p-6 shadow-lg z-10 ${isDark ? 'bg-neutral-900/95 text-white light:bg-base-100 light:text-base-content' : 'rh-card text-base-content'}`}
                                             onClick={(e) => e.stopPropagation()}
                                         >
                                             <h3 className="text-lg text-black font-bold mb-3">Confirm Delete ?</h3>
-                                            <p className={`mb-4 text-stone-300`}>Deleting the account will lose all your data, are you sure you want to delete?</p>
+                                            <p className={`mb-4 text-stone-300 light:text-base-content/75`}>Deleting the account will lose all your data, are you sure you want to delete?</p>
                                             <div className="flex items-center justify-end gap-3">
                                                 <button autoFocus type="button" className="btn btn-primary" onClick={() => setShowDeleteModal(false)}>No</button>
                                                 <button
                                                     type="button"
-                                                    className="btn btn-error"
+                                                    className="btn btn-secondary"
                                                     onClick={async () => {
                                                         try {
                                                             // call delete API
@@ -721,9 +709,9 @@ export default function MyProfilePage() {
                                 {/* Gender Selection */}
                                 <div className="form-control w-full">
                                     <label className="label pb-2">
-                                        <span className="label-text font-semibold text-base flex items-center gap-2 text-white">
+                                        <span className="label-text font-semibold text-base flex items-center gap-2 text-white light:text-base-content">
                                             Gender
-                                            <span className="text-white/60 text-sm font-normal">(Optional)</span>
+                                            <span className="text-white/60 text-sm font-normal light:text-base-content/60">(Optional)</span>
                                         </span>
                                     </label>
                                     <div className="relative">
@@ -743,7 +731,7 @@ export default function MyProfilePage() {
                                 {/* Full Name */}
                                 <div className="form-control w-full">
                                     <label className="label pb-2">
-                                        <span className="label-text font-semibold text-base flex items-center gap-1 text-white">
+                                        <span className="label-text font-semibold text-base flex items-center gap-1 text-white light:text-base-content">
                                             Full Name <span className="text-error">*</span>
                                         </span>
                                     </label>
@@ -764,7 +752,7 @@ export default function MyProfilePage() {
                                 {/* Email */}
                                 <div className="form-control w-full">
                                     <label className="label pb-2">
-                                        <span className="label-text font-semibold text-base flex items-center gap-1 text-white">
+                                        <span className="label-text font-semibold text-base flex items-center gap-1 text-white light:text-base-content">
                                             Email <span className="text-error">*</span>
                                         </span>
                                     </label>
@@ -784,7 +772,7 @@ export default function MyProfilePage() {
                                 {/* Password */}
                                 <div className="form-control w-full">
                                     <label className="label pb-2">
-                                        <span className="label-text font-semibold text-base flex items-center gap-1 text-white">
+                                        <span className="label-text font-semibold text-base flex items-center gap-1 text-white light:text-base-content">
                                             Password<span className="text-error">*</span>
                                         </span>
                                     </label>
@@ -804,7 +792,7 @@ export default function MyProfilePage() {
                                 {/* Confirm Password */}
                                 <div className="form-control w-full">
                                     <label className="label pb-2">
-                                        <span className="label-text font-semibold text-base flex items-center gap-1 text-white">
+                                        <span className="label-text font-semibold text-base flex items-center gap-1 text-white light:text-base-content">
                                             Confirm Password <span className="text-error">*</span>
                                         </span>
                                     </label>
@@ -824,7 +812,7 @@ export default function MyProfilePage() {
                                 {/* Address */}
                                 <div className="form-control w-full">
                                     <label className="label pb-2">
-                                        <span className="label-text font-semibold text-base flex items-center gap-1 text-white">
+                                        <span className="label-text font-semibold text-base flex items-center gap-1 text-white light:text-base-content">
                                             Address
                                         </span>
                                     </label>
@@ -844,7 +832,7 @@ export default function MyProfilePage() {
                                 {/* Area Masjid */}
                                 <div className="form-control w-full">
                                     <label className="label pb-2">
-                                        <span className="label-text font-semibold text-base flex items-center gap-1 text-white">
+                                        <span className="label-text font-semibold text-base flex items-center gap-1 text-white light:text-base-content">
                                             Area Masjid
                                         </span>
                                     </label>
@@ -864,9 +852,9 @@ export default function MyProfilePage() {
                                 {/* Mobile Number */}
                                 <div className="form-control w-full">
                                     <label className="label pb-2">
-                                        <span className="label-text font-semibold text-base flex items-center gap-2 text-white">
+                                        <span className="label-text font-semibold text-base flex items-center gap-2 text-white light:text-base-content">
                                             Mobile Number
-                                            <span className="text-white/60 text-sm font-normal">(Optional)</span>
+                                            <span className="text-white/60 text-sm font-normal light:text-base-content/60">(Optional)</span>
                                         </span>
                                     </label>
                                     <div className="relative">
@@ -905,7 +893,7 @@ export default function MyProfilePage() {
                                             className="checkbox checkbox-primary mt-1"
                                             id="agreeTerms"
                                         />
-                                        <span className="label-text text-sm text-white">
+                                        <span className="label-text text-sm text-white light:text-base-content">
                                             I agree with{' '}
                                             <a href="/privacy" className="underline font-semibold text-primary">
                                                 Terms &amp; Conditions
@@ -935,13 +923,13 @@ export default function MyProfilePage() {
                         ) : (
                             <div className="w-full flex justify-center">
                                 <div className="w-full max-w-sm text-center">
-                                    <div className="mb-4 text-white font-extrabold text-lg">First Time User? Register</div>
+                                    <div className="mb-4 text-white font-extrabold text-lg light:text-base-content">First Time User? Register</div>
                                     <button type="button" onClick={() => setShowRegisterForm(true)} className="btn btn-primary w-full h-14 rounded-full text-lg font-semibold">
                                         Register
                                     </button>
                                     <div className="mb-4 text-warning font-extrabold text-lg mt-2.5">Already Have Account ? Login</div>
 
-                                    <button type="button" onClick={() => setShowLoginModal(true)} className="w-full mt-4 flex items-center justify-center gap-3 rounded-full h-14 border-2 border-emerald-500 text-white font-semibold bg-transparent hover:bg-emerald-600/10">
+                                    <button type="button" onClick={() => setShowLoginModal(true)} className="w-full mt-4 flex items-center justify-center gap-3 rounded-full h-14 border-2 border-emerald-500 text-white font-semibold bg-transparent hover:bg-emerald-600/10 light:text-base-content">
 
                                         <FaSignInAlt className="text-lg" />
                                         <span>Login</span>

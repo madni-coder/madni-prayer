@@ -1,8 +1,9 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
+import PageHeader from "../../components/PageHeader.client";
 import axios from "axios";
 import { Calendar, X, Hourglass } from "lucide-react";
-import { FaPeriscope, FaAngleLeft, FaMapMarkerAlt, FaClock } from "react-icons/fa";
+import { FaPeriscope, FaMapMarkerAlt, FaClock } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import apiClient from "../../lib/apiClient";
 import { getLocation } from "../../lib/geo";
@@ -752,7 +753,7 @@ export default function PrayerTimesPage() {
             .replace(/^0/, "");
 
     return (
-        <div className="w-full min-h-screen bg-base-200">
+        <div className="w-full min-h-screen bg-base-200 light:bg-[#f3f4f1]">
 
 
 
@@ -831,18 +832,7 @@ export default function PrayerTimesPage() {
                         </div>
                     )}
 
-                    <button
-                        className="flex items-center gap-1.5 text-primary hover:text-green-500 font-medium transition-colors mb-2 md:mb-3"
-                        onClick={() => router.push("/")}
-                        aria-label="Back to Home"
-                    >
-                        <FaAngleLeft className="w-4 h-4" />
-                        <span className="text-sm md:text-base">Back</span>
-                    </button>
-
-                    <h1 className="text-xl md:text-3xl lg:text-4xl font-bold text-primary mb-4 md:mb-6 text-center">
-                        Prayer Times
-                    </h1>
+                    <PageHeader title="Prayer Times" onBack={() => router.push("/")} />
                 </div>
             </div>
 
@@ -873,17 +863,17 @@ export default function PrayerTimesPage() {
 
                                     return (
                                         <div className="relative w-[min(86vw,340px)] aspect-square mb-2">
-                                            <div className="absolute inset-[10%] bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
-                                            <svg viewBox="0 0 200 200" className="absolute inset-0 w-full h-full drop-shadow-[0_16px_28px_rgba(0,0,0,0.7)]" aria-hidden="true">
+                                            <div className="absolute inset-[10%] bg-emerald-500/20 light:bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+                                            <svg viewBox="0 0 200 200" className="absolute inset-0 w-full h-full drop-shadow-[0_16px_28px_rgba(0,0,0,0.7)] light:drop-shadow-[0_16px_30px_rgba(6,95,70,0.22)]" aria-hidden="true">
                                                 <defs>
                                                     <radialGradient id="pt-bezel" cx="50%" cy="35%" r="65%">
-                                                        <stop offset="0" stopColor="#163024" />
-                                                        <stop offset="1" stopColor="#050a07" />
+                                                        <stop offset="0" stopColor="#163024" className="light:[stop-color:#ffffff]" />
+                                                        <stop offset="1" stopColor="#050a07" className="light:[stop-color:#ecebe4]" />
                                                     </radialGradient>
                                                     <radialGradient id="pt-face" cx="50%" cy="30%" r="75%">
-                                                        <stop offset="0" stopColor="#1a3a2a" />
-                                                        <stop offset="0.65" stopColor="#0e1f17" />
-                                                        <stop offset="1" stopColor="#08110c" />
+                                                        <stop offset="0" stopColor="#1a3a2a" className="light:[stop-color:#13855c]" />
+                                                        <stop offset="0.65" stopColor="#0e1f17" className="light:[stop-color:#0a5c40]" />
+                                                        <stop offset="1" stopColor="#08110c" className="light:[stop-color:#053826]" />
                                                     </radialGradient>
                                                     <linearGradient id="pt-arc" x1="0" y1="0" x2="1" y2="0">
                                                         <stop offset="0" stopColor={c1} />
@@ -894,22 +884,29 @@ export default function PrayerTimesPage() {
                                                         <stop offset="0.5" stopColor="#fff" stopOpacity="0.03" />
                                                         <stop offset="1" stopColor="#fbbf24" stopOpacity="0.25" />
                                                     </linearGradient>
+                                                    <linearGradient id="pt-gold" x1="0" y1="0" x2="1" y2="1">
+                                                        <stop offset="0" stopColor="#f3d98a" />
+                                                        <stop offset="0.5" stopColor="#d4af37" />
+                                                        <stop offset="1" stopColor="#8f6a1c" />
+                                                    </linearGradient>
                                                     <clipPath id="pt-faceclip"><circle cx="100" cy="100" r="80" /></clipPath>
                                                 </defs>
 
                                                 <circle cx="100" cy="100" r="99" fill="url(#pt-bezel)" stroke="url(#pt-rim)" strokeWidth="0.8" />
-                                                <circle cx="100" cy="100" r={R} fill="none" stroke="rgba(0,0,0,0.55)" strokeWidth="6" />
+                                                <circle cx="100" cy="100" r={R} fill="none" stroke="rgba(0,0,0,0.55)" strokeWidth="6" className="light:stroke-[#e7e5dc]" />
+                                                {duration && t != null && (
                                                 <circle
                                                     cx="100" cy="100" r={R} fill="none" stroke="url(#pt-arc)" strokeWidth="5" strokeLinecap="round"
                                                     strokeDasharray={C} strokeDashoffset={C * (1 - rem)} transform="rotate(-90 100 100)"
                                                     style={{ filter: `drop-shadow(0 0 4px ${c2}aa)`, transition: "stroke-dashoffset 1s linear" }}
                                                 />
+                                                )}
                                                 {t != null && (
                                                     <circle cx={100 + R * Math.cos(ka)} cy={100 + R * Math.sin(ka)} r="5" fill="#fff7e0" stroke={c2} strokeWidth="2" style={{ filter: `drop-shadow(0 0 5px ${c2})` }} />
                                                 )}
 
                                                 {/* inner face */}
-                                                <circle cx="100" cy="100" r="80" fill="url(#pt-face)" stroke="url(#pt-rim)" strokeWidth="0.8" />
+                                                <circle cx="100" cy="100" r="80" fill="url(#pt-face)" stroke="url(#pt-rim)" strokeWidth="0.8" className="light:[stroke:url(#pt-gold)] light:[stroke-width:2.5]" />
                                                 <g clipPath="url(#pt-faceclip)">
                                                     {/* mihrab arch behind the title */}
                                                     <path d="M62 66 V52 Q62 40 76 36 Q86 33 92 26 Q100 18 108 26 Q114 33 124 36 Q138 40 138 52 V66" fill="none" stroke="#1eb854" strokeOpacity="0.12" strokeWidth="1" />
@@ -923,7 +920,7 @@ export default function PrayerTimesPage() {
                                                 {/* gold divider with small arch ornament */}
                                                 <path d="M40 134 H92 Q96 134 97 130 Q100 124 103 130 Q104 134 108 134 H160" fill="none" stroke="#fbbf24" strokeOpacity="0.7" strokeWidth="0.8" />
                                                 {/* bottom ornament on the ring */}
-                                                <path d="M92 196 Q94 190 100 186 Q106 190 108 196" fill="#0e1f17" stroke="#fbbf24" strokeOpacity="0.8" strokeWidth="0.9" />
+                                                <path d="M92 196 Q94 190 100 186 Q106 190 108 196" fill="#0e1f17" stroke="#fbbf24" strokeOpacity="0.8" strokeWidth="0.9" className="light:fill-[#0a5c40]" />
                                             </svg>
 
                                             {/* hourglass + title */}
@@ -931,7 +928,7 @@ export default function PrayerTimesPage() {
                                                 <Hourglass className={`w-5 h-5 ${urgent ? "text-red-400" : "text-amber-400"} drop-shadow-[0_0_6px_rgba(251,191,36,0.6)]`} />
                                                 <p className="text-sm font-bold tracking-[0.12em] uppercase">
                                                     <span className="text-white">{name || "Loading"}</span>{" "}
-                                                    <span className="text-slate-400">ends in</span>
+                                                    <span className="text-slate-400 light:text-rh-gold-light">ends in</span>
                                                 </p>
                                             </div>
 
@@ -944,7 +941,7 @@ export default function PrayerTimesPage() {
                                                             <span className={`text-[28px] leading-8 font-extrabold tabular-nums ${urgent ? "text-red-300" : "text-white"} drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]`}>
                                                                 {v != null ? String(v).padStart(2, "0") : "--"}
                                                             </span>
-                                                            <span className="text-[8px] font-semibold tracking-widest uppercase text-slate-300">{label}</span>
+                                                            <span className="text-[8px] font-semibold tracking-widest uppercase text-slate-300 light:text-white/75">{label}</span>
                                                         </div>
                                                     </div>
                                                 ))}
@@ -964,11 +961,11 @@ export default function PrayerTimesPage() {
                                                             {locationName.split(",")[0]}
                                                         </span>
                                                     ) : (
-                                                        <span className="text-xs text-slate-400">Tap to select location</span>
+                                                        <span className="text-xs text-slate-400 light:text-white/75">Tap to select location</span>
                                                     )}
                                                 </button>
                                                 <span className="flex items-center gap-1.5 text-xs text-slate-200">
-                                                    <Calendar className="w-3.5 h-3.5 text-emerald-400" />
+                                                    <Calendar className="w-3.5 h-3.5 text-emerald-400 light:text-rh-gold-light" />
                                                     {now ? now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) : "—"}
                                                 </span>
                                             </div>
@@ -981,7 +978,7 @@ export default function PrayerTimesPage() {
 
                     {/* Prayer Times List */}
                     <div className="lg:col-span-2">
-                        <div className="bg-base-100 rounded-xl shadow-lg p-3 md:p-6 border border-base-300">
+                        <div className="bg-base-100 rounded-xl shadow-lg p-3 md:p-6 border border-base-300 light:shadow-[0_8px_24px_rgba(15,23,42,0.07)]">
 
                             <div className="space-y-2 md:space-y-3">
                                 {prayerTimes.map((prayer, index) => (
@@ -989,7 +986,7 @@ export default function PrayerTimesPage() {
                                         key={prayer.name}
                                         className={`group relative flex items-center justify-between p-2.5 md:p-4 rounded-lg transition-all border-2 ${currentIdx === index
                                             ? "bg-primary/10 border-primary shadow-md scale-[1.02]"
-                                            : "bg-base-200 border-transparent hover:border-base-300"
+                                            : "bg-base-200 border-transparent hover:border-base-300 light:bg-[#f6f7f4]"
                                             }`}
                                     >
                                         {/* Color indicator */}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { FaAngleLeft } from "react-icons/fa";
+import PageHeader from "../../components/PageHeader.client";
 import { useRouter } from "next/navigation";
 import { useNoticeContext } from "../../context/NoticeContext";
 
@@ -30,19 +30,7 @@ export default function NoticeFeed() {
     return (
         <div className="min-h-screen relative flex flex-col items-center bg-base-200 pt-6 pb-24">
             <div className="w-full max-w-xs mx-auto">
-                <div className="mb-8 flex items-center gap-4">
-                    <button
-                        className="flex items-center gap-2 text-lg text-primary hover:text-emerald-600 font-semibold"
-                        onClick={() => router.push("/")}
-                        aria-label="Back to Home"
-                    >
-                        <FaAngleLeft /> Back
-                    </button>
-
-                    <h1 className="text-3xl md:text-4xl font-bold rh-heading ml-2 text-left">
-                        Aelaan
-                    </h1>
-                </div>
+                <PageHeader title="Aelaan" onBack={() => router.push("/")} className="mb-8" />
             </div>
             <div className="w-full max-w-xs mx-auto space-y-6 pb-4">
                 {error && (

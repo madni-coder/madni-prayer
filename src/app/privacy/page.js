@@ -1,4 +1,5 @@
 'use client'
+import PageHeader from "../../components/PageHeader.client";
 
 export default function PrivacyPolicy() {
     const sections = [
@@ -61,12 +62,7 @@ export default function PrivacyPolicy() {
     return (
         <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
             <div className="container mx-auto px-4 py-12 max-w-4xl">
-                <div className="text-center mb-12">
-                    <h1 className="text-4xl md:text-5xl font-bold rh-heading mb-4">
-                        Privacy Policy
-                    </h1>
-
-                </div>
+                <PageHeader title="Privacy Policy" className="mb-12" />
 
                 <div className="space-y-6">
                     {sections.map((section, index) => (

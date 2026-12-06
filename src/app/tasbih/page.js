@@ -1,14 +1,25 @@
 "use client";
 import React, { useState, useCallback, useEffect, useRef } from "react";
+import PageHeader from "../../components/PageHeader.client";
 import { haptic } from "../../lib/haptics";
 import { toast } from "react-toastify";
-import { RotateCw, Trash2 } from "lucide-react";
+import { RotateCw, Trash2, Palette, ChevronRight } from "lucide-react";
 import { PiFingerprint } from "react-icons/pi";
-import { TbMosque } from "react-icons/tb";
-import { FaAngleLeft, FaArrowLeft, FaArrowRight } from "react-icons/fa";
+import { TbMosque, TbTarget } from "react-icons/tb";
+import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import apiClient from "../../lib/apiClient";
 import AnimatedLooader from "../../components/animatedLooader";
+import { TallyCounter, WaterCounter, BeadsCounter, GemstoneCounter } from "./counters";
+
+// Counter skins the user can switch between (more types get added here one by one).
+const COUNTER_TYPES = [
+    { id: "classic", label: "Classic" },
+    { id: "1", label: "Type 1" },
+    { id: "2", label: "Type 2" },
+    { id: "3", label: "Type 3" },
+    { id: "4", label: "Type 4" },
+];
 
 export default function Tasbih() {
     // Initialize count from localStorage
@@ -20,7 +31,7 @@ export default function Tasbih() {
     const [isClearingHistory, setIsClearingHistory] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [theme, setTheme] = useState("system");
-    const [target, setTarget] = useState(0);
+    const [target, setTarget] = useState(100);
     const [targetInput, setTargetInput] = useState("");
     const [showTargetTooltip, setShowTargetTooltip] = useState(false);
     const [showTargetReached, setShowTargetReached] = useState(false);
@@ -33,6 +44,7 @@ export default function Tasbih() {
     const [showCards, setShowCards] = useState(false);
     // Press animation state for the main tap button
     const [pressing, setPressing] = useState(false);
+    const [counterType, setCounterType] = useState("classic");
 
     const startPress = useCallback(() => {
         // Immediate visual press
@@ -159,8 +171,11 @@ export default function Tasbih() {
         try {
             setCount(Number(localStorage.getItem("tasbihCount")) || 0);
             setHistory(JSON.parse(localStorage.getItem("duroodHistory") || "[]"));
-            setTarget(Number(localStorage.getItem("tasbihTarget")) || 0);
-            setAllowFreeCounting(localStorage.getItem("tasbihAllowFree") === "1");
+            const free = localStorage.getItem("tasbihAllowFree") === "1";
+            setTarget(free ? 0 : Number(localStorage.getItem("tasbihTarget")) || 100);
+            setAllowFreeCounting(free);
+            const t = localStorage.getItem("tasbihType");
+            if (COUNTER_TYPES.some((x) => x.id === t)) setCounterType(t);
         } catch (e) { }
     }, []);
 
@@ -270,7 +285,7 @@ export default function Tasbih() {
         };
         setHistory((prev) => [newEntry, ...prev]);
         setCount(0);
-        setTarget(0);
+        setTarget(100);
         if (typeof window !== 'undefined') localStorage.removeItem('tasbihTarget');
         setShowTargetReached(false);
         setAllowContinueAfterTarget(false);
@@ -372,7 +387,7 @@ export default function Tasbih() {
                 if (data && data.ok) {
                     setHistory((prev) => [newEntry, ...prev]);
                     setCount(0);
-                    setTarget(0);
+                    setTarget(100);
                     if (typeof window !== 'undefined') localStorage.removeItem('tasbihTarget');
                     setShowTargetReached(false);
                     setAllowContinueAfterTarget(false);
@@ -451,14 +466,7 @@ export default function Tasbih() {
                 .tap-glow-strong { filter: drop-shadow(0 0 8px rgba(255,255,255,0.14)); }
             `}</style>
             {/* Header */}
-            <button
-                className="flex items-center gap-2 mb-2 text-lg text-primary hover:text-emerald-600 font-semibold"
-                onClick={() => router.push("/")}
-                aria-label="Back to Home"
-                style={{ alignSelf: "flex-start" }}
-            >
-                <FaAngleLeft /> Back
-            </button>
+            <PageHeader title="Tasbih Counter" onBack={() => router.push("/")} className="self-stretch w-full max-w-3xl mx-auto mb-2" />
             <div className="w-full max-w-3xl flex items-center gap-2">
 
 
@@ -473,14 +481,13 @@ export default function Tasbih() {
             >
                 {/* Header row with label and reset button */}
                 <div
-                    className="w-full flex items-center justify-between mb-2"
+                    className="w-full flex items-center justify-end mb-2"
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={(e) => e.stopPropagation()}
                 >
-                    <h1 className="rh-heading text-2xl">Tasbih Counter</h1>
                     <button
                         aria-label="Reset"
-                        className="btn btn-circle border border-white/10 bg-gradient-to-b from-white/10 to-white/[0.02] shadow-[0_6px_14px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] text-base-content"
+                        className="btn btn-circle border border-white/10 bg-gradient-to-b from-white/10 to-white/[0.02] shadow-[0_6px_14px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] text-base-content light:border-base-300 light:bg-none light:bg-base-100 light:shadow-[0_6px_18px_rgba(15,23,42,0.07)]"
                         onClick={(e) => {
                             e.stopPropagation();
                             setShowResetConfirm(true);
@@ -492,7 +499,7 @@ export default function Tasbih() {
                 <div className="h-px w-full bg-gradient-to-r from-transparent via-primary/40 to-transparent my-2" />
 
                 {/* Target setter - Beautiful Dropdown */}
-                <div className="w-full p-4 rounded-2xl border border-primary/25 bg-gradient-to-b from-primary/10 to-black/20 shadow-[0_12px_26px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]">
+                <div className="w-full p-4 rounded-2xl border border-primary/25 bg-gradient-to-b from-primary/10 to-black/20 shadow-[0_12px_26px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)] light:to-base-100 light:shadow-[0_8px_24px_rgba(15,23,42,0.07)]">
                     <div className="flex flex-col md:flex-row items-center justify-between gap-3">
                         <div className="flex items-center gap-3 w-full md:w-auto">
                             <label className="text-sm font-semibold text-primary">Set Target:</label>
@@ -503,7 +510,7 @@ export default function Tasbih() {
                                 onChange={(e) => {
                                     const value = e.target.value;
                                     // If there's an active target that isn't completed, block changing it
-                                    if (target > 0 && count < target) {
+                                    if (target > 0 && count > 0 && count < target) {
                                         setPendingTarget(value);
                                         setShowActiveTargetWarning(true);
                                         return;
@@ -533,6 +540,7 @@ export default function Tasbih() {
                                 <option value="" disabled hidden>Please Select</option>
                                 <option value="manual">⚙️ Manual</option>
                                 <option value="no-target" className="text-error">No Target</option>
+                                <option value="33">33</option>
                                 <option value="100">100</option>
                                 <option value="200">200</option>
                                 <option value="400">400</option>
@@ -559,7 +567,7 @@ export default function Tasbih() {
                                 {allowFreeCounting ? (
                                     <span className="bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20">No Target</span>
                                 ) : target > 0 ? (
-                                    <span className="bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20">🎯 Target: <strong className="text-primary">{target}</strong></span>
+                                    <span className="bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20"><TbTarget className="inline -mt-0.5 mr-1 text-secondary" />Target: <strong className="text-primary">{target}</strong></span>
                                 ) : (
                                     <span className="text-primary/60">No target set</span>
                                 )}
@@ -701,6 +709,32 @@ export default function Tasbih() {
                     </div>
                 </div>
 
+                {/* Counter type: one button, each tap switches to the next design */}
+                <button
+                    type="button"
+                    onClick={() => {
+                        const i = COUNTER_TYPES.findIndex((x) => x.id === counterType);
+                        const next = COUNTER_TYPES[(i + 1) % COUNTER_TYPES.length].id;
+                        setCounterType(next);
+                        try { localStorage.setItem("tasbihType", next); } catch (e) { }
+                    }}
+                    aria-label="Change counter design"
+                    className="mt-4 flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-semibold"
+                >
+                    <Palette className="h-4 w-4 text-warning" />
+                    {COUNTER_TYPES.find((x) => x.id === counterType)?.label}
+                    <ChevronRight className="h-4 w-4 opacity-70" />
+                </button>
+
+                {counterType === "1" ? (
+                    <TallyCounter count={count} target={target} onTap={increment} onReset={() => setShowResetConfirm(true)} />
+                ) : counterType === "2" ? (
+                    <WaterCounter count={count} target={target} frac={frac} onTap={increment} onReset={() => setShowResetConfirm(true)} />
+                ) : counterType === "3" ? (
+                    <BeadsCounter count={count} target={target} onTap={increment} onReset={() => setShowResetConfirm(true)} />
+                ) : counterType === "4" ? (
+                    <GemstoneCounter count={count} target={target} onTap={increment} onReset={() => setShowResetConfirm(true)} />
+                ) : (<>
                 {/* Tasbih dial: progress ticks + gold stars, mosque medallion on top, count in the centre */}
                 <div className="tb-dial mt-6 mb-2 flex items-center justify-center">
                     <svg viewBox="-110 -110 220 220" width="100%" height="100%" overflow="visible" className="absolute inset-0 pointer-events-none" aria-hidden="true">
@@ -792,6 +826,7 @@ export default function Tasbih() {
                         <span className="h-px w-8 bg-gradient-to-l from-transparent to-yellow-500/70" />
                     </div>
                 </div>
+                </>)}
             </div>
 
             {/* Limit reached modal */}
@@ -811,7 +846,7 @@ export default function Tasbih() {
                                     className="btn btn-primary"
                                     onClick={() => {
                                         setCount(0);
-                                        setTarget(0);
+                                        setTarget(100);
                                         if (typeof window !== 'undefined') localStorage.removeItem('tasbihTarget');
                                         setShowManualInput(false);
                                         setShowLimitReached(false);
@@ -850,7 +885,7 @@ export default function Tasbih() {
                                     className="btn btn-primary"
                                     onClick={() => {
                                         setCount(0);
-                                        setTarget(0);
+                                        setTarget(100);
                                         if (typeof window !== 'undefined') localStorage.removeItem('tasbihTarget');
                                         setShowManualInput(false);
                                         setShowResetConfirm(false);
@@ -898,7 +933,7 @@ export default function Tasbih() {
                                     {submitting ? <AnimatedLooader className="inline-block" /> : 'Submit'}
                                 </button>
                                 <button
-                                    className="btn btn-error w-36"
+                                    className="btn btn-secondary w-36"
                                     onClick={() => skipSubmit(target > 0 ? target : count)}
                                 >
                                     Skip
@@ -926,7 +961,7 @@ export default function Tasbih() {
                             </p>
                             <div className="modal-action justify-center flex gap-3">
                                 <button
-                                    className="btn btn-error w-36"
+                                    className="btn btn-secondary w-36"
                                     onClick={() => {
                                         // Reset current progress and apply pending target
                                         setCount(0);
@@ -1163,7 +1198,7 @@ export default function Tasbih() {
                             </p>
                             <div className="modal-action justify-center">
                                 <button
-                                    className="btn btn-error"
+                                    className="btn btn-secondary"
                                     onClick={async () => {
                                         if (isClearingHistory) return;
                                         setIsClearingHistory(true);
@@ -1229,7 +1264,7 @@ export default function Tasbih() {
                             </p>
                             <div className="modal-action justify-center">
                                 <button
-                                    className="btn btn-error"
+                                    className="btn btn-secondary"
                                     onClick={() => {
                                         setHistory(
                                             history.filter(

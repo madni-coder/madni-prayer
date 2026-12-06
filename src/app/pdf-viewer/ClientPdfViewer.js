@@ -252,7 +252,7 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
                         {title}
                     </span>
                     <button
-                        className="btn btn-sm btn-error"
+                        className="btn btn-sm btn-secondary"
                         style={{ flexShrink: 0 }}
                         onClick={() => router.back()}
                         aria-label="Go back"

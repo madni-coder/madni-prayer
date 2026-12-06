@@ -1,9 +1,9 @@
 "use client";
 import React, { useState } from "react";
 import apiClient from "../../lib/apiClient";
+import PageHeader from "../../components/PageHeader.client";
 import AnimatedLooader from "../../components/animatedLooader";
 import {
-    FaAngleLeft,
     FaArrowDown,
     FaRegCheckCircle,
     FaStar,
@@ -154,19 +154,7 @@ const RewardsPage = () => {
     return (
         <div className="min-h-screen flex flex-col items-center justify-center bg-base-200">
             <div className="w-full max-w-md px-4">
-                <div className="mb-2 flex items-center gap-4">
-                    <button
-                        className="flex items-center gap-2 text-lg text-primary hover:text-emerald-600 font-semibold"
-                        onClick={() => router.push("/")}
-                        aria-label="Back to Home"
-                    >
-                        <FaAngleLeft /> Back
-                    </button>
-
-                    <h1 className="text-3xl md:text-4xl font-bold rh-heading flex-1 text-center">
-                        Rewards
-                    </h1>
-                </div>
+                <PageHeader title="Rewards" onBack={() => router.push("/")} className="mt-3 mb-2" />
             </div>
             {/* Winner Announcement Card */}
             <div
@@ -292,6 +280,7 @@ const RewardsPage = () => {
                     </div>
                 </div>
                 <div
+                    className="light:!text-secondary"
                     style={{
                         color: "#FFD700",
                         fontWeight: 700,
@@ -303,7 +292,7 @@ const RewardsPage = () => {
                     {goldWinner ? goldWinner.fullName : "No winner"}
                 </div>
 
-                <div className="text-sm font-semibold mb-2" style={{ color: "#34d399" }}>
+                <div className="text-sm font-semibold mb-2 light:!text-primary" style={{ color: "#34d399" }}>
                     To Get Rank 1 on Durood Sharif Reciting
                 </div>
                 {/* Theme-based address for gold winner */}
@@ -386,7 +375,7 @@ const RewardsPage = () => {
                                 else if (pos === 3) rankDisplay = medalSVG[2];
                                 else
                                     rankDisplay = (
-                                        <span className="font-bold text-[16px]" style={{ color: "var(--theme-rank-color, #FFD700)" }}>
+                                        <span className="font-bold text-[16px] light:!text-secondary" style={{ color: "var(--theme-rank-color, #FFD700)" }}>
                                             {pos}
                                         </span>
                                     );
@@ -397,7 +386,7 @@ const RewardsPage = () => {
                                         <td className="px-0 py-1 align-top break-words whitespace-normal font-medium text-[15px]" style={{ width: '42%' }}>
                                             {user.empty ? "-" : user.fullName}
                                         </td>
-                                        <td className="py-1 align-top text-stone-400 break-words whitespace-normal">
+                                        <td className="py-1 align-top text-stone-400 break-words whitespace-normal light:text-base-content/65">
                                             {user.empty ? "-" : user.address || "-"}
                                         </td>
                                         <td className="px-0 py-1 text-right font-semibold whitespace-nowrap" style={{ width: 70 }}>
@@ -420,7 +409,7 @@ const RewardsPage = () => {
                     }}
                 >
                     <ul
-                        className="list-disc list-inside mx-auto text-left"
+                        className="list-disc list-inside mx-auto text-left light:!text-secondary"
                         style={{
                             color: "#FFD700",
                             fontWeight: 600,
@@ -439,7 +428,7 @@ const RewardsPage = () => {
             {/* Collapsible Roadmap UI below winners list */}
             <div className="w-full max-w-md mx-auto my-2">
                 <button
-                    className="btn btn-outline btn-info w-full mb-1 font-semibold"
+                    className="btn btn-outline btn-primary w-full mb-1 font-semibold"
                     onClick={() => setShowRoadmap((v) => !v)}
                     aria-label="See  how to register"
                 >
@@ -550,12 +539,12 @@ const RewardsPage = () => {
                         onClick={(e) => e.stopPropagation()}
                     >
                         <button
-                            className="absolute top-2 right-2 text-stone-400 hover:text-stone-200 text-xl"
+                            className="absolute top-2 right-2 text-stone-400 hover:text-stone-200 text-xl light:text-base-content/65 light:hover:text-base-content/85"
                             onClick={() => setShowModal(false)}
                         >
                             &times;
                         </button>
-                        <h3 className="text-lg font-bold mb-4 text-center text-stone-200">
+                        <h3 className="text-lg font-bold mb-4 text-center text-stone-200 light:text-base-content/85">
                             Register for Weekly Durood
                         </h3>
                     </div>

@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import PageHeader from "../../components/PageHeader.client";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
-    FaAngleLeft,
     FaGooglePlay,
     FaApple,
     FaClock,
@@ -35,15 +35,7 @@ export default function DownloadPage() {
             <div className="pointer-events-none absolute bottom-0 left-1/4 h-64 w-64 rounded-full bg-primary/15 blur-3xl" />
 
             <div className="relative container mx-auto px-4 py-10 max-w-4xl">
-                <div className="mb-4 flex items-center">
-                    <button
-                        className="flex items-center gap-2 text-lg text-primary hover:text-primary/80 font-semibold"
-                        onClick={() => router.push("/")}
-                        aria-label="Back to Home"
-                    >
-                        <FaAngleLeft /> Back
-                    </button>
-                </div>
+                <PageHeader title="Download Our App" onBack={() => router.push("/")} className="mb-8" />
 
                 {/* Hero */}
                 <div className="flex flex-col items-center text-center mb-12">
@@ -63,10 +55,6 @@ export default function DownloadPage() {
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 text-primary text-xs font-semibold px-3 py-1 mb-5 ring-1 ring-primary/20">
                         <FaStar className="text-[10px]" /> Official App
                     </span>
-
-                    <h1 className="rh-heading text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight text-primary mb-5">
-                        Download Our App
-                    </h1>
 
                     <p className="text-muted-foreground text-base sm:text-lg leading-relaxed max-w-xl">
                         Get the <span className="text-foreground font-semibold">Raahe Hidayat</span> app for faster
@@ -105,7 +93,7 @@ export default function DownloadPage() {
                                 <h2 className="text-lg md:text-xl font-bold text-primary">Android Users</h2>
                                 <p className="text-sm text-muted-foreground mt-1">Download from Google Play</p>
                             </div>
-                            <div className="relative mt-1 w-full overflow-hidden flex items-center justify-center gap-2 rounded-xl bg-black px-4 py-3.5 border border-white/10 group-hover:border-primary/40 transition-colors">
+                            <div className="relative mt-1 w-full overflow-hidden flex items-center justify-center gap-2 rounded-xl bg-black px-4 py-3.5 border border-white/10 group-hover:border-primary/40 transition-colors light:border-base-300">
                                 <span className="absolute inset-y-0 left-0 w-1/3 bg-white/10 animate-dl-shine" />
                                 <FaGooglePlay className="text-white shrink-0" size={18} />
                                 <span className="flex flex-col items-start leading-tight">
@@ -133,7 +121,7 @@ export default function DownloadPage() {
                                 <h2 className="text-lg md:text-xl font-bold text-primary">iPhone Users</h2>
                                 <p className="text-sm text-muted-foreground mt-1">Download from the App Store</p>
                             </div>
-                            <div className="relative mt-1 w-full overflow-hidden flex items-center justify-center gap-2 rounded-xl bg-black px-4 py-3.5 border border-white/10 group-hover:border-primary/40 transition-colors">
+                            <div className="relative mt-1 w-full overflow-hidden flex items-center justify-center gap-2 rounded-xl bg-black px-4 py-3.5 border border-white/10 group-hover:border-primary/40 transition-colors light:border-base-300">
                                 <span className="absolute inset-y-0 left-0 w-1/3 bg-white/10 animate-dl-shine" />
                                 <FaApple className="text-white shrink-0" size={20} />
                                 <span className="flex flex-col items-start leading-tight">

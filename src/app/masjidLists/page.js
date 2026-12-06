@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
+import PageHeader from "../../components/PageHeader.client";
 import { useRouter } from "next/navigation";
 import { useAllMasjidContext } from "../../context/AllMasjidContext";
 import AnimatedLooader from "../../components/animatedLooader";
-import { FaChevronRight, FaChevronLeft, FaAngleLeft } from "react-icons/fa";
+import { FaChevronRight, FaChevronLeft } from "react-icons/fa";
 
 export default function MasjidListsPage() {
     const { masjids, loading, error, fetchAll } = useAllMasjidContext();
@@ -93,17 +94,7 @@ export default function MasjidListsPage() {
                 
                 {/* Header Area */}
                 <div className="w-full flex flex-col -mt-10 mb-2 gap-2">
-                    <button
-                        className="flex w-fit items-center gap-1 text-lg text-primary hover:text-emerald-600 font-semibold z-20"
-                        onClick={() => router.push("/")}
-                        aria-label="Back to Home"
-                    >
-                        <FaAngleLeft /> Back
-                    </button>
-                    
-                    <h1 className="rh-heading text-center text-3xl font-bold tracking-wider text-primary uppercase m-0 drop-shadow-sm">
-                        ALL MASJIDS
-                    </h1>
+                    <PageHeader title="All Masjids" onBack={() => router.push("/")} className="mb-0 relative z-20" />
                 </div>
 
                 {/* Search Bar */}
@@ -126,7 +117,7 @@ export default function MasjidListsPage() {
                             checked={isRaipur}
                             onChange={(e) => setIsRaipur(e.target.checked)}
                         />
-                        <div className="w-12 h-6 bg-black peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-white/20 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                        <div className="w-12 h-6 bg-black peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-white/20 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary light:peer-focus:ring-base-300"></div>
                     </label>
                     <span className="text-sm font-medium text-base-content/80">Only Raipur</span>
                 </div>
@@ -182,7 +173,7 @@ export default function MasjidListsPage() {
                             <button 
                                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                                 disabled={currentPage === 1}
-                                className="p-1 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/5 rounded transition-colors text-[#78716c]"
+                                className="p-1 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/5 rounded transition-colors text-[#78716c] light:hover:bg-base-300"
                             >
                                 <FaChevronLeft className="text-xs" />
                             </button>
@@ -205,7 +196,7 @@ export default function MasjidListsPage() {
                                                 className={`w-7 h-7 rounded-full flex flex-col items-center justify-center text-xs font-bold transition-all ${
                                                     currentPage === page 
                                                     ? "bg-[#10b981] text-black shadow-[0_2px_10px_rgba(16,185,129,0.3)]" 
-                                                    : "text-[#78716c] hover:bg-white/5"
+                                                    : "text-[#78716c] hover:bg-white/5 light:hover:bg-base-300"
                                                 }`}
                                             >
                                                 {page}
@@ -217,7 +208,7 @@ export default function MasjidListsPage() {
                             <button 
                                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                                 disabled={currentPage === totalPages}
-                                className="p-1 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/5 rounded transition-colors text-[#78716c]"
+                                className="p-1 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/5 rounded transition-colors text-[#78716c] light:hover:bg-base-300"
                             >
                                 <FaChevronRight className="text-xs" />
                             </button>

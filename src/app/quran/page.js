@@ -1,8 +1,8 @@
 "use client";
 import React, { useState, useEffect } from "react";
+import PageHeader from "../../components/PageHeader.client";
 import axios from "axios";
 import { useRouter } from "next/navigation";
-import { FaAngleLeft } from "react-icons/fa";
 import apiClient from "../../lib/apiClient";
 import ClientPdfViewer from "../pdf-viewer/ClientPdfViewer";
 import surahs from "./surahs.json";
@@ -323,19 +323,8 @@ export default function Page() {
     );
 
     return (
-        <section className="flex flex-col items-center justify-center min-h-[70vh] px-4 pb-20 animate-fade-in bg-base-100">
-            <div style={{ alignSelf: "flex-start" }}>
-                <button
-                    className="flex items-center gap-2 mb-4 mt-2 text-lg text-primary hover:text-emerald-600 font-semibold"
-                    onClick={() => router.push("/")}
-                    aria-label="Back to Home"
-                >
-                    <FaAngleLeft /> Back
-                </button>
-            </div>
-            <h2 className="text-2xl md:text-3xl font-bold text-primary mb-4">
-                Quran Sharif
-            </h2>
+        <section className="flex flex-col items-center justify-center min-h-[70vh] px-4 pb-20 animate-fade-in bg-base-100 light:bg-[#f3f4f1]">
+            <PageHeader title="Quran Sharif" onBack={() => router.push("/")} className="self-stretch max-w-4xl w-full mx-auto mt-2" />
             <div className="p-4 max-w-4xl w-full text-base-content pl-4 mx-auto">
 
                 {/* Toggle buttons for Surah/Para/Kanzul Imaan */}
@@ -370,7 +359,7 @@ export default function Page() {
                         placeholder="Maine Aaj Kaha tak padh liya ..."
                         value={noteText}
                         onChange={(e) => setNoteText(e.target.value)}
-                        className="w-full textarea textarea-bordered"
+                        className="w-full textarea textarea-bordered light:bg-white"
                         rows={3}
                         style={{ resize: "vertical" }}
                     />
@@ -378,7 +367,7 @@ export default function Page() {
                         <button className="btn btn-primary" onClick={saveThemeNote}>
                             Save
                         </button>
-                        <button className="btn btn-error" onClick={clearThemeNote}>
+                        <button className="btn btn-secondary" onClick={clearThemeNote}>
                             Clear
                         </button>
                     </div>
@@ -389,9 +378,9 @@ export default function Page() {
                             <div className="text-sm text-base-content/60 mb-3">No notes yet.</div>
                         ) : (
                             noteHistory.map((h, idx) => (
-                                <div key={h.savedAt || idx} className="p-3 bg-base-100 border border-info rounded-md mb-3">
+                                <div key={h.savedAt || idx} className="p-3 bg-base-100 border border-info rounded-md mb-3 light:bg-white">
                                     <div className="text-xs text-base-content/60">{new Date(h.savedAt).toLocaleString()}</div>
-                                    <div className="text-sm mt-1 text-white font-bold">{h.text}</div>
+                                    <div className="text-sm mt-1 text-white light:text-base-content font-bold">{h.text}</div>
                                 </div>
                             ))
                         )}
@@ -408,7 +397,7 @@ export default function Page() {
                         filteredSurahs.map((s) => (
                             <div
                                 key={s.number}
-                                className="neumorph-card flex flex-col items-center transition hover:scale-105 active:scale-95 hover:shadow-lg active:shadow-md cursor-pointer bg-base-100 border border-primary"
+                                className="neumorph-card flex flex-col items-center transition hover:scale-105 active:scale-95 hover:shadow-lg active:shadow-md cursor-pointer bg-base-100 border border-primary light:bg-white light:border-primary/40 light:shadow-[0_6px_18px_rgba(15,23,42,0.07)]"
                                 style={{
                                     minHeight: 140,
                                     height: 140,
@@ -429,7 +418,7 @@ export default function Page() {
                                 <span className="text-2xl mb-1 mt-2 text-center" style={{ fontWeight: 600 }}>
                                     {s.arabic}
                                 </span>
-                                <span className="text-lg text-white font-bold text-center w-full truncate mt-2">{s.name}</span>
+                                <span className="text-lg text-white light:text-base-content font-bold text-center w-full truncate mt-2">{s.name}</span>
                                 <div className="w-full flex justify-end items-end mt-auto">
                                     <span className="text-xs text-primary" style={{ fontFamily: "serif" }}>
                                         ◢
@@ -442,7 +431,7 @@ export default function Page() {
                             return (
                                 <div
                                     key={p.number}
-                                    className="neumorph-card flex flex-col items-center justify-between transition hover:scale-105 active:scale-95 hover:shadow-lg active:shadow-md cursor-pointer bg-base-100 border border-primary"
+                                    className="neumorph-card flex flex-col items-center justify-between transition hover:scale-105 active:scale-95 hover:shadow-lg active:shadow-md cursor-pointer bg-base-100 border border-primary light:bg-white light:border-primary/40 light:shadow-[0_6px_18px_rgba(15,23,42,0.07)]"
                                     style={{
                                         minHeight: 140,
                                         height: 140,
@@ -462,7 +451,7 @@ export default function Page() {
                                         </span>
                                     </div>
 
-                                    <span className="text-2xl mb-1 mt-2 text-center text-white" style={{ fontWeight: 600 }}>
+                                    <span className="text-2xl mb-1 mt-2 text-center text-white light:text-base-content" style={{ fontWeight: 600 }}>
                                         {p.arabic}
                                     </span>
 
@@ -477,7 +466,7 @@ export default function Page() {
                     ) : (
                         <div className="col-span-2 sm:col-span-4 flex justify-center">
                             <button
-                                className={`btn btn-error ${kanzulLoading ? 'opacity-70 pointer-events-none' : ''}`}
+                                className={`btn btn-primary ${kanzulLoading ? 'opacity-70 pointer-events-none' : ''}`}
                                 onClick={openKanzul}
                                 disabled={kanzulLoading}
                             >
@@ -519,7 +508,7 @@ export default function Page() {
                                     <div className="text-sm px-1 min-w-[44px] text-center">{Math.round(zoom * 100)}%</div>
                                     <button className="btn btn-sm" onClick={increaseZoom} aria-label="Zoom in">+</button>
                                     <button
-                                        className="btn btn-sm btn-error rounded-full"
+                                        className="btn btn-sm btn-secondary rounded-full"
                                         onClick={closeReader}
                                     >
                                         Close

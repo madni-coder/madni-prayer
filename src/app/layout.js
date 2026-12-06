@@ -31,6 +31,10 @@ export default function RootLayout({ children }) {
     // suppressHydrationWarning: extensions (e.g. LastPass) add attributes to <html> before React loads
     return (
         <html lang="en" data-theme="forest" suppressHydrationWarning>
+            <head>
+                {/* Apply the light theme (all pages except admin/login, same rule as TopNav) before first paint (TopNav keeps it in sync after). */}
+                <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("rh_home_theme")==="light"&&!/^\\/(admin|login)(\\/|$)/.test(location.pathname))document.documentElement.dataset.theme="rh-light"}catch(e){}` }} />
+            </head>
             <body
                 className={`${geistSans.variable} ${geistMono.variable} antialiased`}
             >

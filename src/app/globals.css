@@ -41,6 +41,43 @@
     --noise: 0;
 }
 
+/* Light theme. TopNav's Sun/Moon toggle sets <html data-theme="rh-light"> on
+   every page except /admin and /login (choice in localStorage `rh_home_theme`;
+   the inline script in layout.js applies it before first paint). `light:` =
+   Tailwind variant for hardcoded dark colours. Colour rules for new UI in
+   both modes: see "DARK + LIGHT MODE" in the theme section below. */
+@plugin "daisyui/theme" {
+    name: "rh-light";
+    color-scheme: light;
+    --color-base-100: #ffffff;
+    --color-base-200: #f3f4f1;
+    --color-base-300: #e4e6e1;
+    --color-base-content: #1f2937;
+    --color-primary: oklch(62% 0.185 148.958);
+    --color-primary-content: #ffffff;
+    --color-secondary: #b8901f;
+    --color-secondary-content: #ffffff;
+    --color-accent: #d4af37;
+    --color-accent-content: #1a1405;
+    --color-neutral: #374151;
+    --color-neutral-content: #f9fafb;
+    --color-info: #0d9488;
+    --color-info-content: #ffffff;
+    --color-success: #16a34a;
+    --color-success-content: #ffffff;
+    --color-warning: oklch(76% 0.17 75);
+    --color-warning-content: #000000;
+    --color-error: #dc2626;
+    --color-error-content: #ffffff;
+    --radius-selector: 1rem;
+    --radius-field: 1rem;
+    --radius-box: 1.5rem;
+    --border: 1px;
+    --depth: 1;
+    --noise: 0;
+}
+@custom-variant light (&:where([data-theme=rh-light], [data-theme=rh-light] *));
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -50,6 +87,7 @@
     /* map a simple variable used by components to DaisyUI's theme primary */
     --primary-color: var(--color-primary);
 }
+html[data-theme=rh-light] { color-scheme: light; }
 
 /* Prevent horizontal overflow */
 html,
@@ -304,6 +342,41 @@ textarea:focus {
      divider with a small diamond.
    • Mobile first: must fit a 360px-wide screen; no hover-only affordances.
 
+   • DARK + LIGHT MODE — every new UI must look right in BOTH:
+     The app has two themes: `forest` (dark, default) and `rh-light` (light,
+     via TopNav's Sun/Moon toggle). DaisyUI tokens switch automatically, so
+     PREFER TOKENS and you get both modes for free:
+       Page background      bg-base-200 (light #f3f4f1)  / bg-base-100 (dark)
+       Cards / panels       bg-base-100 + border-base-300 (+ rounded-2xl)
+       Inner chips / inputs bg-base-200, hover → bg-base-300
+       Text                 text-base-content; muted → text-base-content/70,
+                            hint → /50. Never text-white for normal text.
+       Titles               text-primary (rh-heading)
+       Buttons              btn-primary (main action), btn-secondary (gold:
+                            cancel / clear / close / reset / delete),
+                            btn-outline btn-primary, btn-ghost.
+                            NOT btn-error / btn-info / red buttons.
+       Accent / gold text   text-secondary (light #b8901f, dark #d4af37)
+       Status               text-error only for real errors/urgent states,
+                            alert-warning / alert-success as needed.
+     If you MUST hardcode a dark colour (glass, gradients, hex), add its light
+     pair with the `light:` variant on the same element:
+       text-white / text-stone-300  → light:text-base-content(/75)
+       bg-white/5, bg-black/20      → light:bg-base-200
+       border-white/10              → light:border-base-300
+       dark gradient card (from-[#0..]) → light:bg-none light:bg-base-100
+                                      light:shadow-[0_8px_24px_rgba(15,23,42,0.07)]
+       big dark shadow rgba(0,0,0,.5) → light:shadow-[0_8px_24px_rgba(15,23,42,0.07)]
+       gold #FFD700 / #f3d98a text  → light:text-secondary
+         (inline style colour → className "light:!text-secondary")
+     Keep WHITE text only on coloured fills (bg-primary, badges, gradients,
+     photos) — those look the same in both modes.
+     "Device" visuals stay dark in both modes on purpose: prayer clocks
+     (light mode = emerald face + gold rim), tasbih counter, analog clock,
+     Qibla compass. Never change compass logic/sizes for theming.
+     Light-mode overrides for shared classes (rh-card, rh-pill, rh-label,
+     rh-number, .card/.modal-box, loader) live at the end of this file.
+
    Tokens below are Tailwind v4 theme colours → usable as classes, e.g.
    `text-rh-gold`, `bg-rh-surface`, `border-rh-gold/30`.
    ========================================================================== */
@@ -394,6 +467,72 @@ textarea:focus {
     border-radius: 9999px;
     background: linear-gradient(135deg, #f3dc93, #a9812c 50%, #e6c873);
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -3px 5px rgba(0, 0, 0, 0.4);
+}
+
+/* 3D back button (PageHeader): glossy emerald pill on a darker "edge" that
+   it presses down into, with a bright-yellow domed chevron badge.
+   In @layer components so utilities (absolute, m-*) on it still win. */
+@layer components {
+    .rh-back {
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        height: 2.6rem;
+        padding: 0 0.95rem 0 0.3rem;
+        border-radius: 9999px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        letter-spacing: 0.02em;
+        color: #fffbeb;
+        text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+        background: linear-gradient(180deg, #34d673 0%, #1eb854 45%, #11823a 100%);
+        border: 1px solid rgba(255, 215, 0, 0.45);
+        box-shadow:
+            0 4px 0 #0a5424,
+            0 9px 16px rgba(0, 0, 0, 0.35),
+            inset 0 1px 0 rgba(255, 255, 255, 0.5),
+            inset 0 -3px 5px rgba(0, 0, 0, 0.18);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .rh-back::before {
+        content: "";
+        position: absolute;
+        inset: 1px 6px 52% 6px;
+        border-radius: 9999px 9999px 45% 45%;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0));
+        pointer-events: none;
+    }
+    .rh-back-icon {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 9999px;
+        color: #0a4a20;
+        background: radial-gradient(circle at 35% 30%, #fff7b0, #ffd700 45%, #d4a106 100%);
+        box-shadow:
+            inset 0 1px 2px rgba(255, 255, 255, 0.7),
+            inset 0 -2px 3px rgba(0, 0, 0, 0.25),
+            0 2px 3px rgba(0, 0, 0, 0.35);
+        transition: transform 0.2s ease;
+    }
+    .rh-back-text { position: relative; }
+    .rh-back:active {
+        transform: translateY(3px);
+        box-shadow:
+            0 1px 0 #0a5424,
+            0 3px 6px rgba(0, 0, 0, 0.3),
+            inset 0 1px 0 rgba(255, 255, 255, 0.4),
+            inset 0 -1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .rh-back:active .rh-back-icon { transform: translateX(-3px); }
+    @media (hover: hover) {
+        .rh-back:hover .rh-back-icon { transform: translateX(-2px); }
+    }
 }
 
 /* App-wide skin: background + DaisyUI components dressed in the theme.
@@ -499,8 +638,8 @@ textarea:focus {
     content: "";
     position: absolute;
     inset: 0;
-    -webkit-mask: url("/logo-sm.png") center / contain no-repeat;
-    mask: url("/logo-sm.png") center / contain no-repeat;
+    -webkit-mask: url("/logo-sm.webp") center / contain no-repeat;
+    mask: url("/logo-sm.webp") center / contain no-repeat;
     background: linear-gradient(110deg, transparent 30%, rgba(255, 240, 190, 0.95) 48%, rgba(212, 175, 55, 0.8) 52%, transparent 70%) 0 0 / 250% 100% no-repeat;
     mix-blend-mode: screen;
     animation: rh-sweep 1.8s ease-in-out infinite;
@@ -543,6 +682,56 @@ textarea:focus {
     from { opacity: 0; }
     to { opacity: 1; }
 }
+/* Light-mode versions of the shared rh-* components. */
+[data-theme=rh-light] .rh-card {
+    background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        linear-gradient(90deg, rgba(30, 184, 84, 0.35), rgba(15, 23, 42, 0.06), rgba(184, 144, 31, 0.35)) border-box;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+}
+[data-theme=rh-light] .rh-label { color: #8f6a1c; }
+[data-theme=rh-light] :is(.card, .modal-box, .collapse) {
+    border-color: rgba(184, 144, 31, 0.22);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+}
+[data-theme=rh-light] .rh-number { color: #1f2937; text-shadow: none; }
+[data-theme=rh-light] .rh-pill { background: #ffffff; border-color: rgba(184, 144, 31, 0.35); }
+[data-theme=rh-light] .rh-loader-backdrop {
+    background: #ffffff;
+}
+/* Light: real logo colours (no sepia/dim), soft shadow, white shine instead of a gold wash. */
+[data-theme=rh-light] .rh-loader-logo { filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.12)); }
+[data-theme=rh-light] .rh-loader-logo img { content: url("/logo-light-sm.webp"); filter: none; }
+[data-theme=rh-light] .rh-loader-logo::after {
+    -webkit-mask-image: url("/logo-light-sm.webp");
+    mask-image: url("/logo-light-sm.webp");
+    background-image: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.85) 50%, transparent 65%);
+    mix-blend-mode: soft-light;
+}
+[data-theme=rh-light] .rh-loader-text { color: #8f6a1c; }
+[data-theme=rh-light] .rh-loader-bar { background: rgba(184, 144, 31, 0.18); }
+[data-theme=rh-light] .rh-loader-bar::after { background: linear-gradient(90deg, transparent, #1eb854, #d4af37, transparent); }
+
+/* Home light/dark toggle animation (TopNav). The circular reveal is driven
+   from JS; these switch off the browser's default cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+::view-transition-new(root) { z-index: 9999; }
+/* Fallback for WebViews without View Transitions: short colour fade. */
+.rh-theme-fade,
+.rh-theme-fade * {
+    transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease, fill 0.45s ease, stroke 0.45s ease !important;
+}
+/* Sun/Moon icon swaps in with a spin + pop. */
+.rh-theme-icon { animation: rh-theme-icon 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes rh-theme-icon {
+    from { transform: rotate(-120deg) scale(0.3); opacity: 0; }
+    to { transform: rotate(0) scale(1); opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .rh-loader-logo, .rh-loader-logo::after, .rh-loader-bar::after { animation-duration: 4s; }
 }

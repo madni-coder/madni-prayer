@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import PageHeader from "../../../components/PageHeader.client";
 import { useRouter } from "next/navigation";
 import {
-    FaArrowLeft,
     FaUser,
     FaEnvelope,
     FaBriefcase,
@@ -205,27 +205,9 @@ export default function JobSeekersPage() {
     const computedAge = calculateAge(formData.dateOfBirth);
 
     return (
-        <div className="min-h-screen bg-[#09152a] text-stone-200 p-4 sm:p-6 pb-24">
+        <div className="min-h-screen bg-[#09152a] text-stone-200 p-4 sm:p-6 pb-24 light:bg-base-200 light:text-base-content/85">
             <div className="max-w-4xl mx-auto">
-                {/* Header */}
-                <div className="flex items-center justify-between mb-6">
-                    <button
-                        onClick={handleBack}
-                        className="flex items-center gap-2 px-4 py-2 bg-[#243447] hover:bg-[#2d3f54] rounded-lg transition-colors"
-                    >
-                        <FaArrowLeft />
-                        <span>Back</span>
-                    </button>
-                </div>
-
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-2 rh-heading">
-                        Apply for Job
-                    </h1>
-                    <p className="text-stone-400 text-sm sm:text-base">
-                        Fill out the form below to submit your application
-                    </p>
-                </div>
+                <PageHeader title="Apply for Job" subtitle="Fill out the form below to submit your application" onBack={handleBack} className="mb-6" />
 
                 {/* Success Message */}
                 {showSuccess && (
@@ -233,7 +215,7 @@ export default function JobSeekersPage() {
                         <FaCheckCircle className="text-emerald-400 text-2xl" />
                         <div>
                             <p className="font-semibold text-emerald-400">Application Submitted Successfully!</p>
-                            <p className="text-sm text-stone-300">Redirecting you back to jobs...</p>
+                            <p className="text-sm text-stone-300 light:text-base-content/75">Redirecting you back to jobs...</p>
                         </div>
                     </div>
                 )}
@@ -255,8 +237,8 @@ export default function JobSeekersPage() {
                                 name="fullName"
                                 value={formData.fullName}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.fullName ? "border-red-500" : "border-[#4a4126]"
-                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.fullName ? "border-red-500" : "border-[#4a4126] light:border-secondary/30"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder="Enter your full name"
                             />
                             {errors.fullName && (
@@ -275,8 +257,8 @@ export default function JobSeekersPage() {
                                 name="email"
                                 value={formData.email}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.email ? "border-red-500" : "border-[#4a4126]"
-                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.email ? "border-red-500" : "border-[#4a4126] light:border-secondary/30"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder="your.email@example.com"
                             />
                             {errors.email && (
@@ -298,8 +280,8 @@ export default function JobSeekersPage() {
                                 inputMode="numeric"
                                 pattern="[0-9]*"
                                 maxLength="15"
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.mobile ? "border-red-500" : "border-[#4a4126]"
-                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.mobile ? "border-red-500" : "border-[#4a4126] light:border-secondary/30"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder="9876543210"
                             />
                             {errors.mobile && (
@@ -321,8 +303,8 @@ export default function JobSeekersPage() {
                                     onChange={handleChange}
                                     inputMode="numeric"
                                     maxLength="10"
-                                    className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.dateOfBirth ? "border-red-500" : "border-[#4a4126]"
-                                        } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 pr-28`}
+                                    className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.dateOfBirth ? "border-red-500" : "border-[#4a4126] light:border-secondary/30"
+                                        } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 pr-28 light:bg-base-100 light:text-base-content light:placeholder:text-base-content/45`}
                                     placeholder="dd/mm/yyyy"
                                 />
                                 {/* Live Age Badge */}
@@ -352,8 +334,8 @@ export default function JobSeekersPage() {
                                 name="gender"
                                 value={formData.gender}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.gender ? "border-red-500" : "border-[#4a4126]"
-                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.gender ? "border-red-500" : "border-[#4a4126] light:border-secondary/30"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white light:bg-base-100 light:text-base-content`}
                             >
                                 <option value="">Select gender</option>
                                 {genderOptions.map((g) => (
@@ -377,8 +359,8 @@ export default function JobSeekersPage() {
                                 name="jobCategory"
                                 value={formData.jobCategory}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.jobCategory ? "border-red-500" : "border-[#4a4126]"
-                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.jobCategory ? "border-red-500" : "border-[#4a4126] light:border-secondary/30"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white light:bg-base-100 light:text-base-content`}
                             >
                                 <option value="">Select category</option>
                                 {jobCategories.map((category) => (
@@ -404,8 +386,8 @@ export default function JobSeekersPage() {
                                     name="otherCategory"
                                     value={formData.otherCategory}
                                     onChange={handleChange}
-                                    className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.otherCategory ? "border-red-500" : "border-[#4a4126]"
-                                        } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500`}
+                                    className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.otherCategory ? "border-red-500" : "border-[#4a4126] light:border-secondary/30"
+                                        } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:text-base-content light:placeholder:text-base-content/45`}
                                     placeholder="Enter your job category"
                                 />
                                 {errors.otherCategory && (
@@ -427,8 +409,8 @@ export default function JobSeekersPage() {
                                 onChange={handleChange}
                                 inputMode="numeric"
                                 pattern="[0-9]*"
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.expectedSalary ? "border-red-500" : "border-[#4a4126]"
-                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.expectedSalary ? "border-red-500" : "border-[#4a4126] light:border-secondary/30"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder="e.g., 50000"
                             />
                             {errors.expectedSalary && (
@@ -449,8 +431,8 @@ export default function JobSeekersPage() {
                                 onChange={handleChange}
                                 min="0"
                                 step="0.5"
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.experience ? "border-red-500" : "border-[#4a4126]"
-                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.experience ? "border-red-500" : "border-[#4a4126] light:border-secondary/30"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder=""
                             />
                             {errors.experience && (
@@ -469,8 +451,8 @@ export default function JobSeekersPage() {
                                 value={formData.skills}
                                 onChange={handleChange}
                                 rows="3"
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.skills ? "border-red-500" : "border-[#4a4126]"
-                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 resize-none`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.skills ? "border-red-500" : "border-[#4a4126] light:border-secondary/30"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 resize-none light:bg-base-100 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder=""
                             />
                             {errors.skills && (
@@ -489,8 +471,8 @@ export default function JobSeekersPage() {
                                 value={formData.address}
                                 onChange={handleChange}
                                 rows="2"
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.address ? "border-red-500" : "border-[#4a4126]"
-                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 resize-none`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.address ? "border-red-500" : "border-[#4a4126] light:border-secondary/30"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 resize-none light:bg-base-100 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder="Enter your complete address"
                             />
                             {errors.address && (
@@ -509,8 +491,8 @@ export default function JobSeekersPage() {
                                 name="city"
                                 value={formData.city}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.city ? "border-red-500" : "border-[#4a4126]"
-                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500`}
+                                className={`w-full px-4 py-3 bg-[#1e2f3f] border ${errors.city ? "border-red-500" : "border-[#4a4126] light:border-secondary/30"
+                                    } rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:text-base-content light:placeholder:text-base-content/45`}
                                 placeholder=""
                             />
                             {errors.city && (
@@ -524,7 +506,7 @@ export default function JobSeekersPage() {
                         <button
                             type="button"
                             onClick={handleBack}
-                            className="flex-1 py-3 bg-[#1e2f3f] hover:bg-[#2d3f54] rounded-lg font-semibold transition-colors"
+                            className="flex-1 py-3 bg-[#1e2f3f] hover:bg-[#2d3f54] rounded-lg font-semibold transition-colors light:bg-base-100"
                         >
                             Cancel
                         </button>

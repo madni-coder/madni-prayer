@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, Suspense } from "react";
+import PageHeader from "../../../components/PageHeader.client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAllMasjidContext } from "../../../context/AllMasjidContext";
 import AnimatedLooader from "../../../components/animatedLooader";
@@ -71,40 +72,23 @@ function ViewThisMasjidContent() {
     const renderField = (label, value) => {
         if (!value) return null;
         return (
-            <div className="py-3 px-4 bg-slate-800/30 rounded-lg">
+            <div className="py-3 px-4 bg-slate-800/30 rounded-lg light:bg-base-200">
                 <div className="text-xs text-emerald-400 uppercase tracking-wider mb-1 break-words">{label}</div>
-                <div className="text-white font-medium break-words whitespace-pre-wrap">{String(value)}</div>
+                <div className="text-white font-medium break-words whitespace-pre-wrap light:text-base-content">{String(value)}</div>
             </div>
         );
     };
 
     return (
-        <main className="flex min-h-screen flex-col bg-[#0f172a] text-white relative overflow-hidden" style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 20px)" }}>
+        <main className="flex min-h-screen flex-col bg-[#0f172a] text-white relative overflow-hidden light:bg-base-200 light:text-base-content" style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 20px)" }}>
             
             {/* Soft decorative background glow top-right */}
-            <div className="absolute top-0 right-0 w-[60vw] h-[60vw] max-w-[600px] max-h-[600px] bg-[#1a3842] rounded-full blur-[120px] pointer-events-none opacity-40 translate-x-1/3 -translate-y-1/3" />
+            <div className="absolute top-0 right-0 w-[60vw] h-[60vw] max-w-[600px] max-h-[600px] bg-[#1a3842] rounded-full blur-[120px] pointer-events-none opacity-40 translate-x-1/3 -translate-y-1/3 light:bg-base-100" />
 
             {/* Main Content Container (Full Width) */}
             <div className="w-full px-4 sm:px-6 z-10 flex flex-col gap-6 pt-4">
                 
-                {/* Back Button */}
-                <div style={{ alignSelf: "flex-start" }}>
-                    <button
-                        className="flex items-center gap-2 mb-2 mt-[-5] text-lg text-primary hover:text-emerald-600 font-semibold"
-                        onClick={() => router.back()}
-                        aria-label="Go Back"
-                    >
-                        <FaChevronLeft className="text-sm" /> Back
-                    </button>
-                </div>
-
-                {/* Top Area (Header) */}
-                <div className="flex flex-col mt-[-30] text-center">
-                    <h1 className="rh-heading text-4xl font-extrabold text-primary mb-4 tracking-tight drop-shadow-sm break-words leading-tight">
-                        {masjid.masjidName}
-                    </h1>
-                   
-                </div>
+                <PageHeader title={masjid.masjidName} className="mb-0" />
             </div>
 
             {/* Divider */}

@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import { FaAngleLeft } from "react-icons/fa";
+import PageHeader from "../../components/PageHeader.client";
 import { useRouter } from "next/navigation";
 
 export default function Qibla() {
@@ -275,20 +275,7 @@ export default function Qibla() {
 
     return (
         <section className="flex flex-col items-center justify-center min-h-[70vh] px-4 animate-fade-in bg-base-100">
-            <button
-                className="flex items-center gap-1.5 mb-3 mt-2 px-4 py-1.5 rounded-full text-base text-primary font-semibold bg-primary/10 border border-primary/30 shadow-[0_0_14px_rgba(30,184,84,0.25)] active:scale-95 transition-transform"
-                onClick={() => router.push("/")}
-                aria-label="Back to Home"
-                style={{ alignSelf: "flex-start" }}
-            >
-                <FaAngleLeft /> Back
-            </button>
-            <h2
-                className="text-3xl md:text-4xl font-bold mb-1 text-primary"
-                style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
-            >
-                Qibla Direction
-            </h2>
+            <PageHeader title="Qibla Direction" onBack={() => router.push("/")} className="self-stretch mt-2 mb-2" />
             {/* ornament divider */}
             <svg viewBox="0 0 200 12" className="w-48 h-3 mb-6" aria-hidden="true">
                 <line x1="0" y1="6" x2="80" y2="6" stroke="#d4af37" strokeOpacity="0.6" strokeWidth="0.8" />
@@ -792,7 +779,7 @@ export default function Qibla() {
                     )}
 
                     {/* Calibration guide (UI only) */}
-                    <div className="mt-3 w-full max-w-[340px] flex items-center gap-3 rounded-2xl p-3 text-left bg-gradient-to-br from-[#12261c] to-[#0c1510] border border-amber-200/20 shadow-[0_10px_20px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)]">
+                    <div className="mt-3 w-full max-w-[340px] flex items-center gap-3 rounded-2xl p-3 text-left bg-gradient-to-br from-[#12261c] to-[#0c1510] border border-amber-200/20 shadow-[0_10px_20px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)] light:bg-none light:bg-base-100 light:border-secondary/30 light:shadow-[0_8px_24px_rgba(15,23,42,0.07)]">
                         <svg viewBox="0 0 110 200" className="w-[26%] shrink-0 h-auto" aria-hidden="true">
                             <defs>
                                 <path id="calib-8" d="M55 100 C18 125 18 178 55 178 C92 178 92 125 55 100 C18 75 18 22 55 22 C92 22 92 75 55 100 Z" />
@@ -824,7 +811,7 @@ export default function Qibla() {
                             </g>
                         </svg>
                         <div className="min-w-0">
-                            <p className="text-sm font-bold text-[#e9cf7a] tracking-wide">Calibrate Compass</p>
+                            <p className="text-sm font-bold text-[#e9cf7a] light:text-secondary tracking-wide">Calibrate Compass</p>
                             <p className="mt-1 text-xs leading-snug text-base-content/70">
                                 Move your device in a figure-8 motion to set Direction
                             </p>

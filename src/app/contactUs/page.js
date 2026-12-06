@@ -1,9 +1,10 @@
 "use client";
 import React, { useState, useEffect } from "react";
+import PageHeader from "../../components/PageHeader.client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FaAngleLeft, FaEnvelope, FaPhone, FaMapMarkerAlt, FaTag } from "react-icons/fa";
+import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaTag } from "react-icons/fa";
 
 export default function ContactUs() {
     const router = useRouter();
@@ -95,27 +96,7 @@ export default function ContactUs() {
     return (
         <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
             <div className="container mx-auto px-4 py-12 max-w-4xl">
-                <div className="mb-8">
-                    <div className="grid grid-cols-[auto_1fr_auto] items-center mb-4 gap-4">
-                        <div className="flex justify-start">
-                            <button
-                                className="flex items-center gap-2 text-lg text-primary hover:text-primary/80 font-semibold mt-[-40]"
-                                onClick={() => router.push("/")}
-                                aria-label="Back to Home"
-                            >
-                                <FaAngleLeft /> Back
-                            </button>
-                        </div>
-
-                        <div className="text-center">
-                            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight rh-heading mb-0 mr-4 mt-[-40]">
-                                Contact Us
-                            </h1>
-                        </div>
-
-                        <div />
-                    </div>
-                </div>
+                <PageHeader title="Contact Us" onBack={() => router.push("/")} className="mb-8" />
 
                 <div className="space-y-6">
                     <div className="rounded-lg bg-card text-card-foreground shadow-sm hover:shadow-md transition-shadow duration-300">

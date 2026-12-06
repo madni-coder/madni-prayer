@@ -245,7 +245,7 @@ export default function SocialMediaImageUpload({ onUploadComplete, uploadUrl = "
                         accept="image/*"
                         className="hidden"
                     />
-                    <Upload className="mx-auto h-12 w-12 text-gray-400" />
+                    <Upload className="mx-auto h-12 w-12 text-gray-400 light:text-base-content/65" />
                     <div className="mt-4">
                         <button
                             type="button"

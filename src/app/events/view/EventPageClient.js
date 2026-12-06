@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import PageHeader from "../../../components/PageHeader.client";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { toast } from "react-toastify";
 import {
     Plus, Minus, X, ChevronDown, CheckCircle, AlertCircle,
-    Upload, Calendar, Clock, ArrowLeft
+    Upload, Calendar, Clock
 } from "lucide-react";
 import AnimatedLooader from "../../../components/animatedLooader";
 import apiClient from "../../../lib/apiClient";
@@ -45,7 +46,7 @@ function TextField({ field, value, onChange }) {
             onChange={e => onChange(e.target.value)}
             placeholder={field.placeholder}
             required={field.required}
-            className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
+            className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition light:text-base-content"
             style={{ "--tw-ring-color": "#7c3aed" }}
         />
     );
@@ -60,7 +61,7 @@ function TextareaField({ field, value, onChange }) {
             placeholder={field.placeholder}
             required={field.required}
             rows={4}
-            className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition resize-none"
+            className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition resize-none light:text-base-content"
         />
     );
 }
@@ -76,7 +77,7 @@ function NumberField({ field, value, onChange }) {
             required={field.required}
             min={field.min}
             max={field.max}
-            className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
+            className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition light:text-base-content"
         />
     );
 }
@@ -89,14 +90,14 @@ function DropdownField({ field, value, onChange }) {
                 value={value || ""}
                 onChange={e => onChange(e.target.value)}
                 required={field.required}
-                className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition appearance-none"
+                className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition appearance-none light:text-base-content"
             >
                 <option value="">{field.placeholder || "— Select —"}</option>
                 {(field.options || []).map(opt => (
                     <option key={opt} value={opt}>{opt}</option>
                 ))}
             </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white opacity-80 pointer-events-none" />
+            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white opacity-80 pointer-events-none light:text-base-content" />
         </div>
     );
 }
@@ -106,7 +107,7 @@ function RadioField({ field, value, onChange }) {
         <div className="flex flex-wrap gap-3">
             {(field.options || []).map(opt => (
                 <label key={opt}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-xl border cursor-pointer transition text-sm font-medium ${value === opt ? "border-transparent text-primary-content bg-primary" : "border-base-300 text-white font-bold hover:border-base-200"}`}>
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xl border cursor-pointer transition text-sm font-medium ${value === opt ? "border-transparent text-primary-content bg-primary" : "border-base-300 text-white font-bold hover:border-base-200 light:text-base-content"}`}>
                     <input
                         type="radio"
                         name={field.key}
@@ -141,7 +142,7 @@ function CheckboxField({ field, value, onChange }) {
                 className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition ${checked ? "border-transparent bg-primary" : "border-white group-hover:border-white"}`}>
                 {checked && <CheckCircle className="w-3.5 h-3.5 text-primary-content" />}
             </div>
-            <span className="text-sm font-bold text-white leading-snug">{field.label}</span>
+            <span className="text-sm font-bold text-white leading-snug light:text-base-content">{field.label}</span>
         </label>
     );
 }
@@ -157,7 +158,7 @@ function CheckboxGroupField({ field, value = [], onChange }) {
                 const checked = Array.isArray(value) && value.includes(opt);
                 return (
                     <label key={opt + "-" + idx}
-                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border cursor-pointer transition text-sm font-medium ${checked ? "border-transparent text-primary-content bg-primary" : "border-white text-white font-bold hover:border-white"}`}>
+                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border cursor-pointer transition text-sm font-medium ${checked ? "border-transparent text-primary-content bg-primary" : "border-white text-white font-bold hover:border-white light:text-base-content"}`}>
                         <input
                             type="checkbox"
                             className="sr-only"
@@ -194,10 +195,10 @@ function ArrayField({ field, value = [], onChange }) {
                         value={item}
                         onChange={e => update(i, e.target.value)}
                         placeholder={field.placeholder || `Item ${i + 1}`}
-                        className="flex-1 px-3 py-2 border border-base-300 bg-base-200 rounded-lg text-sm text-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                        className="flex-1 px-3 py-2 border border-base-300 bg-base-200 rounded-lg text-sm text-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary light:text-base-content"
                     />
                     <button type="button" onClick={() => remove(i)}
-                        className="p-2 text-white font-bold hover:text-red-400 hover:bg-red-50 rounded-lg transition">
+                        className="p-2 text-white font-bold hover:text-red-400 hover:bg-red-50 rounded-lg transition light:text-base-content">
                         <X className="w-4 h-4" />
                     </button>
                 </div>
@@ -219,14 +220,14 @@ function AddressField({ field, value = {}, onChange }) {
                 value={value.locality || ""}
                 onChange={e => onChange({ ...value, locality: e.target.value })}
                 placeholder="Locality / Area"
-                className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
+                className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition light:text-base-content"
             />
             <input
                 type="text"
                 value={value.city || ""}
                 onChange={e => onChange({ ...value, city: e.target.value })}
                 placeholder="City"
-                className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
+                className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition light:text-base-content"
             />
         </div>
     );
@@ -240,21 +241,21 @@ function MasjidField({ field, value = {}, onChange }) {
                 value={value.masjidName || ""}
                 onChange={e => onChange({ ...value, masjidName: e.target.value })}
                 placeholder="Name of Masjid"
-                className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
+                className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition light:text-base-content"
             />
             <input
                 type="text"
                 value={value.locality || ""}
                 onChange={e => onChange({ ...value, locality: e.target.value })}
                 placeholder="Locality / Area"
-                className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
+                className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition light:text-base-content"
             />
             <input
                 type="text"
                 value={value.city || ""}
                 onChange={e => onChange({ ...value, city: e.target.value })}
                 placeholder="City"
-                className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
+                className="w-full px-4 py-2.5 border border-base-300 bg-base-200 rounded-xl text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition light:text-base-content"
             />
         </div>
     );
@@ -360,7 +361,7 @@ function ButtonField({ field, color }) {
                 <ChevronDown className="w-3.5 h-3.5 -rotate-90 shrink-0" />
             </button>
             {field.helperText && (
-                <p className="text-xs font-bold text-white/60 mt-1 pl-1">{field.helperText}</p>
+                <p className="text-xs font-bold text-white/60 mt-1 pl-1 light:text-base-content/60">{field.helperText}</p>
             )}
             {popupOpen && (
                 <InfoModal
@@ -395,7 +396,7 @@ function PopupField({ field }) {
                 </button>
             )}
             {field.helperText && (
-                <p className="text-xs font-bold text-white/60 mt-1 pl-1">{field.helperText}</p>
+                <p className="text-xs font-bold text-white/60 mt-1 pl-1 light:text-base-content/60">{field.helperText}</p>
             )}
             {popupOpen && (
                 <InfoModal
@@ -415,10 +416,10 @@ function FieldWrapper({ field, value, onChange }) {
     if (field.type === "heading") {
         const Tag = field.size || "h3";
         const classes = {
-            h1: "text-2xl font-bold text-white",
-            h2: "text-xl font-bold text-white",
-            h3: "text-base font-bold text-white",
-            p: "text-sm font-bold text-white",
+            h1: "text-2xl font-bold text-white light:text-base-content",
+            h2: "text-xl font-bold text-white light:text-base-content",
+            h3: "text-base font-bold text-white light:text-base-content",
+            p: "text-sm font-bold text-white light:text-base-content",
         };
         return <Tag className={classes[field.size || "h3"]}>{field.text}</Tag>;
     }
@@ -450,7 +451,7 @@ function FieldWrapper({ field, value, onChange }) {
             case "address": return <AddressField field={field} value={value} onChange={onChange} />;
             case "masjid": return <MasjidField field={field} value={value} onChange={onChange} />;
             case "image": return (
-                <label className="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-base-300 bg-base-200 rounded-xl cursor-pointer hover:border-primary transition text-white">
+                <label className="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-base-300 bg-base-200 rounded-xl cursor-pointer hover:border-primary transition text-white light:text-base-content">
                     <Upload className="w-6 h-6 mb-1 opacity-70" />
                     <span className="text-xs opacity-70">Click to upload image</span>
                     <input type="file" accept="image/*" className="sr-only" />
@@ -460,7 +461,7 @@ function FieldWrapper({ field, value, onChange }) {
                 return (
                     <div className="flex flex-col gap-2">
                         {(field.links || []).map((ln, i) => (
-                            <a key={i} href={ln.url || "#"} target="_blank" rel="noopener noreferrer" className="text-sm underline text-white font-semibold">
+                            <a key={i} href={ln.url || "#"} target="_blank" rel="noopener noreferrer" className="text-sm underline text-white font-semibold light:text-base-content">
                                 {ln.name || ln.url}
                             </a>
                         ))}
@@ -473,14 +474,14 @@ function FieldWrapper({ field, value, onChange }) {
     return (
         <div className="space-y-1.5">
             {field.type !== "checkbox" && (
-                <label htmlFor={field.id} className="flex items-center gap-1.5 text-sm font-bold text-white">
+                <label htmlFor={field.id} className="flex items-center gap-1.5 text-sm font-bold text-white light:text-base-content">
                     {field.label}
                     {field.required && <span className="text-red-500 text-base leading-none">*</span>}
                 </label>
             )}
             {renderInput()}
             {field.helperText && field.type !== "button" && (
-                <p className="text-xs font-bold text-white">{field.helperText}</p>
+                <p className="text-xs font-bold text-white light:text-base-content">{field.helperText}</p>
             )}
         </div>
     );
@@ -703,12 +704,7 @@ export default function DynamicEventPage() {
         <main className="min-h-screen bg-base-100 flex flex-col font-sans text-base-content">
             {/* Page Title Bar */}
             <div className="bg-base-100 px-4 py-5">
-                <div className="max-w-xl mx-auto flex items-center gap-3">
-                    <Link href="/events" className="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-base-200 text-base-content transition">
-                        <ArrowLeft className="w-5 h-5" />
-                    </Link>
-                    <h1 className="rh-heading text-2xl font-bold text-base-content">Event Registration</h1>
-                </div>
+                <PageHeader title="Event Registration" onBack={() => router.push("/events")} className="max-w-xl mx-auto mb-0" />
             </div>
 
             {/* Event Announcement (title only, no filled tile) */}
@@ -720,7 +716,7 @@ export default function DynamicEventPage() {
                     <div className="flex-1">
                         <div className="text-2xl font-bold leading-tight text-primary ">{displayTitle(schema.page_title)}</div>
                         {schema.description && (
-                            <div className="text-l text-white font-bold opacity-80 mt-1 whitespace-pre-line leading-relaxed">{schema.description}</div>
+                            <div className="text-l text-white font-bold opacity-80 mt-1 whitespace-pre-line leading-relaxed light:text-base-content">{schema.description}</div>
                         )}
                     </div>
                 </div>

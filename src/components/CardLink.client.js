@@ -16,7 +16,7 @@ export default function CardLink({ href, children, onDelayedShow, delay = 800, c
         // Same markup as RhLoader.client.js (styles in globals.css)
         overlay.innerHTML = `
             <div class="rh-loader">
-                <div class="rh-loader-logo"><img src="/logo-sm.png" alt="" /></div>
+                <div class="rh-loader-logo"><img src="/logo-sm.webp" alt="" /></div>
                 <div class="rh-loader-bar"></div>
                 <div class="rh-loader-text">${text || "Loading..."}</div>
             </div>`;

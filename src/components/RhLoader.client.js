@@ -5,7 +5,7 @@
 export default function RhLoader({ message = "Please wait...", overlay = true }) {
     const body = (
         <div className="rh-loader" aria-live="polite">
-            <div className="rh-loader-logo"><img src="/logo-sm.png" alt="" /></div>
+            <div className="rh-loader-logo"><img src="/logo-sm.webp" alt="" /></div>
             <div className="rh-loader-bar" />
             {message && <div className="rh-loader-text">{message}</div>}
         </div>

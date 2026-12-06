@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import PageHeader from "../../components/PageHeader.client";
 import Link from "next/link";
 import { ArrowLeft, CalendarRange, Clock, MapPin } from "lucide-react";
 import AnimatedLooader from "../../components/animatedLooader";
@@ -56,15 +57,7 @@ export default function EventsListingPage() {
             {/* Header */}
             <header className="bg-base-100 border-b border-base-200 sticky top-0 z-20">
                 <div className="max-w-5xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <Link href="/" className="p-2 -ml-2 rounded-full hover:bg-base-200 text-muted transition">
-                            <ArrowLeft className="w-5 h-5" />
-                        </Link>
-                        <h1 className="rh-heading text-2xl font-bold text-primary flex items-center gap-2">
-                            <CalendarRange className="w-6 h-6 text-primary" />
-                            Events & Programs
-                        </h1>
-                    </div>
+                    <PageHeader title="Events & Programs" className="mb-0 w-full" />
                 </div>
             </header>
 

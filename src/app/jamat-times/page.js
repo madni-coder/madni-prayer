@@ -2,7 +2,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
 import { MapPin, Save, Check, Search } from "lucide-react";
-import { FaAngleLeft, FaMosque, FaTimes, FaWhatsapp, FaCopy, FaCheck } from "react-icons/fa";
+import PageHeader from "../../components/PageHeader.client";
+import { FaMosque, FaTimes, FaWhatsapp, FaCopy, FaCheck } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import apiClient from "../../lib/apiClient";
 import { usePushNotificationContext } from "../../context/PushNotificationContext";
@@ -61,23 +62,23 @@ function DigitalClock() {
     hours = pad(hours);
 
     return (
-        <div className="rounded-2xl p-px bg-gradient-to-r from-emerald-400/35 via-white/[0.06] to-amber-300/30 shadow-[0_12px_26px_rgba(0,0,0,0.5)]">
-            <div className="flex items-center justify-between gap-2 rounded-2xl px-3 py-3 bg-gradient-to-br from-[#16241c] via-[#121a15] to-[#14110d]">
+        <div className="rounded-2xl p-px bg-gradient-to-r from-emerald-400/35 via-white/[0.06] to-amber-300/30 shadow-[0_12px_26px_rgba(0,0,0,0.5)] light:shadow-[0_8px_24px_rgba(15,23,42,0.07)]">
+            <div className="flex items-center justify-between gap-2 rounded-2xl px-3 py-3 bg-gradient-to-br from-[#16241c] via-[#121a15] to-[#14110d] light:bg-none light:bg-base-100">
                 <div className="flex items-center gap-2.5 min-w-0">
                     <AnalogFace time={time} />
                     <div className="min-w-0">
                         <p className="text-[10px] uppercase tracking-[0.15em] text-amber-200/80 whitespace-nowrap">Current Time</p>
-                        <p className="mt-1 inline-block px-2 py-0.5 rounded-full text-[10px] text-base-content/80 bg-white/[0.04] border border-white/10 whitespace-nowrap">
+                        <p className="mt-1 inline-block px-2 py-0.5 rounded-full text-[10px] text-base-content/80 bg-white/[0.04] border border-white/10 whitespace-nowrap light:bg-base-200 light:border-base-300">
                             {time.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}
                         </p>
                     </div>
                 </div>
                 <div className="flex items-baseline gap-0.5 shrink-0">
-                    <span className="text-[26px] font-semibold tabular-nums text-[#f5e6b8] drop-shadow-[0_0_8px_rgba(245,230,184,0.18)]">
+                    <span className="text-[26px] font-semibold tabular-nums text-[#f5e6b8] drop-shadow-[0_0_8px_rgba(245,230,184,0.18)] light:text-base-content">
                         {hours}:{minutes}
                     </span>
-                    <span className="text-sm font-medium tabular-nums text-[#f5e6b8]/75">:{seconds}</span>
-                    <span className="ml-0.5 text-[10px] font-semibold text-[#f5e6b8]/75">{ampm}</span>
+                    <span className="text-sm font-medium tabular-nums text-[#f5e6b8]/75 light:text-base-content">:{seconds}</span>
+                    <span className="ml-0.5 text-[10px] font-semibold text-[#f5e6b8]/75 light:text-base-content">{ampm}</span>
                 </div>
             </div>
         </div>
@@ -750,26 +751,8 @@ export default function JamatTimesPage() {
         <div className="min-h-screen bg-base-200 pb-12">
             <div className="w-full max-w-md mx-auto px-4 pt-3 flex flex-col gap-4">
                 {/* header */}
-                <div className="grid grid-cols-[4.5rem_1fr_4.5rem] items-center">
-                    <button
-                        className="justify-self-start flex items-center gap-1.5 text-sm text-primary font-semibold active:opacity-70"
-                        onClick={() => router.push("/")}
-                        aria-label="Back to Home"
-                    >
-                        <span className="w-7 h-7 rounded-full flex items-center justify-center border border-amber-300/30 bg-primary/10">
-                            <FaAngleLeft />
-                        </span>
-                        Back
-                    </button>
-                    <h1
-                        className="text-center whitespace-nowrap text-[clamp(18px,6vw,26px)] font-bold text-primary"
-                        style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
-                    >
-                        Jama'at Times
-                    </h1>
-                    <span aria-hidden="true" />
-                </div>
-                <p className="-mt-3 text-center text-xs text-amber-100/70">
+                <PageHeader title="Jama'at Times" onBack={() => router.push("/")} className="mb-0" />
+                <p className="-mt-2 text-xs text-amber-100/70 light:text-base-content/60">
                     <MapPin className="inline w-3 h-3 mr-1 text-primary" />
                     Bilaspur &amp; Raipur (C.G) only
                 </p>
@@ -783,13 +766,13 @@ export default function JamatTimesPage() {
                 )}
 
                 {/* search + filters */}
-                <div className="rounded-2xl p-px bg-gradient-to-r from-emerald-400/30 via-white/[0.05] to-amber-300/25 shadow-[0_12px_26px_rgba(0,0,0,0.45)]">
-                <div className="rounded-2xl p-3.5 bg-gradient-to-br from-[#16241c] via-[#121a15] to-[#14110d] flex flex-col gap-3">
+                <div className="rounded-2xl p-px bg-gradient-to-r from-emerald-400/30 via-white/[0.05] to-amber-300/25 shadow-[0_12px_26px_rgba(0,0,0,0.45)] light:shadow-[0_8px_24px_rgba(15,23,42,0.07)]">
+                <div className="rounded-2xl p-3.5 bg-gradient-to-br from-[#16241c] via-[#121a15] to-[#14110d] flex flex-col gap-3 light:bg-none light:bg-base-100">
                     <div className="relative">
                         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-amber-200/70 pointer-events-none" />
                         <input
                             ref={masjidInputRef}
-                            className="input w-full h-12 pl-11 pr-10 rounded-xl bg-black/25 border border-white/10! focus:border-primary/60! focus:outline-none placeholder:text-base-content/40"
+                            className="input w-full h-12 pl-11 pr-10 rounded-xl bg-black/25 border border-white/10! focus:border-primary/60! focus:outline-none placeholder:text-base-content/40 light:bg-base-200 light:border-base-300"
                             value={selectedMasjid}
                             onChange={handleMasjidChange}
                             onKeyDown={handleMasjidKeyDown}
@@ -819,7 +802,7 @@ export default function JamatTimesPage() {
                                     filteredMasjids.map((m, idx) => (
                                         <li
                                             key={m.id}
-                                            className={`px-3 py-2.5 cursor-pointer border-b border-white/[0.04] last:border-0 hover:bg-primary/10 ${idx === masjidHighlight ? "bg-primary/10" : ""}`}
+                                            className={`px-3 py-2.5 cursor-pointer border-b border-white/[0.04] last:border-0 hover:bg-primary/10 ${idx === masjidHighlight ? "bg-primary/10" : ""} light:border-base-300`}
                                             onMouseDown={(ev) => ev.preventDefault()}
                                             onClick={() => selectMasjid(m)}
                                         >
@@ -852,7 +835,7 @@ export default function JamatTimesPage() {
                                 </>
                             )}
                         </button>
-                        <label className="shrink-0 whitespace-nowrap flex items-center gap-1.5 h-11 px-2.5 rounded-full bg-black/25 border border-white/10 text-[13px] font-semibold text-primary cursor-pointer select-none">
+                        <label className="shrink-0 whitespace-nowrap flex items-center gap-1.5 h-11 px-2.5 rounded-full bg-black/25 border border-white/10 text-[13px] font-semibold text-primary cursor-pointer select-none light:bg-base-200 light:border-base-300">
                             <input
                                 type="checkbox"
                                 className="toggle toggle-sm toggle-primary"
@@ -879,10 +862,10 @@ export default function JamatTimesPage() {
                 )}
 
                 {/* jamat times */}
-                <div className="rounded-2xl p-px bg-gradient-to-r from-emerald-400/25 via-white/[0.05] to-amber-300/20 shadow-[0_12px_26px_rgba(0,0,0,0.45)]">
-                <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-[#16241c] via-[#121a15] to-[#14110d]">
+                <div className="rounded-2xl p-px bg-gradient-to-r from-emerald-400/25 via-white/[0.05] to-amber-300/20 shadow-[0_12px_26px_rgba(0,0,0,0.45)] light:shadow-[0_8px_24px_rgba(15,23,42,0.07)]">
+                <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-[#16241c] via-[#121a15] to-[#14110d] light:bg-none light:bg-base-100">
                     {selectedMasjidData && (
-                        <div className="px-4 py-3 bg-gradient-to-r from-primary/15 to-transparent border-b border-white/[0.05] flex items-center gap-3">
+                        <div className="px-4 py-3 bg-gradient-to-r from-primary/15 to-transparent border-b border-white/[0.05] flex items-center gap-3 light:border-base-300">
                             <span className="shrink-0 w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center">
                                 <FaMosque className="w-5 h-5 text-primary" />
                             </span>
