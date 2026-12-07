@@ -16,6 +16,7 @@ import {
     FaRegIdBadge,
     FaMosque,
     FaFileAlt,
+    FaPuzzlePiece,
 } from "react-icons/fa";
 import { FaUserGroup } from 'react-icons/fa6'
 import { Megaphone, UsersRound, CalendarRange } from "lucide-react";
@@ -66,6 +67,12 @@ const sections = [
             <img src="/iconZikr.png" alt="Zikr" className="w-8 h-8 lg:w-14 lg:h-14 object-contain bg-white rounded-full p-1 drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]" />
         ),
         accent: '#ffffff',
+    },
+    {
+        name: "Islamic Games",
+        href: "/games",
+        icon: <FaPuzzlePiece className="text-4xl lg:text-5xl text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]" />,
+        accent: '#facc15',
     },
     {
         name: "Weekly Rewards",
