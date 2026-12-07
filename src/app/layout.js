@@ -6,6 +6,7 @@ import TopNav from "./TopNav";
 import BottomNav from "./BottomNav";
 import IosClassSetter from "./IosClassSetter.client";
 import UpdateBanner from "../components/UpdateBanner.client";
+import OfflineBanner from "../components/OfflineBanner.client";
 import OtaUpdater from "../components/OtaUpdater.client";
 import TouchFeedback from "../components/TouchFeedback.client";
 import AppProviders from "../context/AppProviders";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }) {
 
                 <IosClassSetter />
                 <UpdateBanner />
+                <OfflineBanner />
                 <OtaUpdater />
                 <TouchFeedback />
 

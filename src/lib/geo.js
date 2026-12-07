@@ -1,4 +1,7 @@
 
+const withTimeout = (p, ms) =>
+    Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("TIMEOUT")), ms))]);
+
 // Helper: use Tauri native geolocation (fast, FusedLocationProvider) when available,
 // otherwise fall back to browser navigator.geolocation
 async function getNativeLocation() {
@@ -13,16 +16,22 @@ async function getNativeLocation() {
             const req = await requestPermissions(["location"]);
             if (req.location !== "granted") throw new Error("PERMISSION_DENIED");
         }
-        // Low accuracy = Wi-Fi/cell (fast) but returns "Location unavailable" with no
-        // internet; then fall back to the GPS chip, which works offline.
-        // maximumAge: a fix up to 10 min old comes back instantly from the OS cache.
+        // Android ignores `timeout` for getCurrentPosition (plugin docs), so an
+        // offline request can hang forever; every attempt gets its own JS timeout.
+        //  1. Wi-Fi/cell, or an OS fix ≤10 min old: fast, but fails with no internet.
+        //  2. GPS chip: works offline, slow indoors.
+        //  3. Last fix the phone has from any app ≤24 h old: right city in practice.
         let pos;
-        try {
-            pos = await getCurrentPosition({ enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
-        } catch (e) {
-            if (String(e).includes("PERMISSION")) throw e;
-            pos = await getCurrentPosition({ enableHighAccuracy: true, timeout: 20000, maximumAge: 600000 });
+        for (const [high, age, ms] of [[false, 6e5, 8000], [true, 6e5, 20000], [false, 864e5, 5000]]) {
+            try {
+                pos = await withTimeout(getCurrentPosition({ enableHighAccuracy: high, timeout: ms, maximumAge: age }), ms);
+                break;
+            } catch (e) {
+                if (String(e).includes("PERMISSION")) throw e;
+                console.warn("[geo] attempt failed", high, age, e);
+            }
         }
+        if (!pos) throw new Error("LOCATION_UNAVAILABLE");
         return { lat: pos.coords.latitude, lon: pos.coords.longitude };
     } catch (e) {
         console.warn("[geo] native failed", e);

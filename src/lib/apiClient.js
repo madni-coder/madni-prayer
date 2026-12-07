@@ -1,5 +1,4 @@
 import axios from "axios";
-import { toast } from "react-toastify";
 
 // In a Tauri bundle the app is served from a custom scheme (tauri://), so
 // hitting /api locally will 404 because Next API routes are not bundled with
@@ -65,10 +64,6 @@ apiClient.interceptors.response.use(
     },
     (error) => {
         const networkFailure = !error?.response && !axios.isCancel(error);
-        // Themed app toast (globals.css "Toasts"); toastId dedupes parallel failures.
-        // Not on the home page: its calls are background prefetches, the toast belongs to pages that use the data.
-        const onHome = typeof location !== "undefined" && /^\/(index\.html)?$/.test(location.pathname);
-        if (networkFailure && !onHome) toast.warn("Please turn on your internet", { toastId: "offline", autoClose: 3000 });
         if (networkFailure && isGet(error.config) && typeof localStorage !== "undefined") {
             try {
                 const cached = localStorage.getItem(cacheKey(error.config));
