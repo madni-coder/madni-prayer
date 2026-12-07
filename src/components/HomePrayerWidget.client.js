@@ -90,6 +90,9 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
     const [results, setResults] = useState([]);
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState("");
+    // True while the launch GPS check runs: city shows a loader and the clock "--",
+    // so the saved (maybe old) city's times aren't shown as if they were current.
+    const [locating, setLocating] = useState(true);
 
     // Compute today's times for a place and persist it (same keys /prayer-times reads).
     const save = (lat, lon, location, persistCity) => {
@@ -112,7 +115,10 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
         const saved = city?.lat ? city : BSP;
         save(saved.lat, saved.lon, saved.display_name || cached?.location || "");
 
-        // Then check GPS silently; if the user has moved (~5 km), switch city automatically.
+        // Then check GPS; if the user has moved (~5 km), switch city automatically.
+        // ponytail: loader capped at 10 s; a slower GPS fix still switches the city afterwards.
+        const done = () => setLocating(false);
+        const cap = setTimeout(done, 10000);
         getLocation()
             .then(async ({ lat, lon }) => {
                 // Same place and already named → nothing to do. A "Current Location" placeholder is re-resolved.
@@ -120,8 +126,9 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
                 if (named && Math.abs(lat - saved.lat) < 0.05 && Math.abs(lon - saved.lon) < 0.05) return;
                 save(lat, lon, (await placeName(lat, lon)) || "Current Location", true);
             })
-            .catch((e) => console.warn("[widget] gps failed", e));
-        return () => clearInterval(t);
+            .catch((e) => console.warn("[widget] gps failed", e))
+            .finally(done);
+        return () => { clearInterval(t); clearTimeout(cap); };
     }, []);
 
     // City search over the bundled list: prefix matches first, then contains.
@@ -145,7 +152,7 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
     };
 
     const list = data && now ? prayerList(data.timings, now) : [];
-    const slot = now ? currentSlot(list, now) : null;
+    const slot = now && !locating ? currentSlot(list, now) : null;
     const left = slot ? Math.max(0, Math.floor((slot.end - now) / 1000)) : null;
     const city = (data?.location || "Bilaspur").split(",")[0];
     const urgent = left != null && left < 15 * 60; // last 15 min → red digits
@@ -179,7 +186,7 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
                 className="min-w-0"
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); setModal(true); }}
             >
-                <Side icon={MapPin} color="text-amber-400" main={city} />
+                <Side icon={MapPin} color="text-amber-400" main={locating ? <span className="loading loading-dots loading-sm text-primary" aria-label="Finding location" /> : city} />
             </div>
 
             {/* Clock dial */}
@@ -233,7 +240,7 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
                 {/* centre text */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white light:text-rh-gold-light">
-                        {slot ? `${slot.name} ends in` : "Prayer Times"}
+                        {slot ? `${slot.name} ends in` : locating ? "Finding location" : "Prayer Times"}
                         <span className="relative flex w-1.5 h-1.5">
                             <span className="absolute inset-0 rounded-full bg-primary light:bg-rh-gold-light animate-ping opacity-60" />
                             <span className="relative w-1.5 h-1.5 rounded-full bg-primary light:bg-rh-gold-light" />
