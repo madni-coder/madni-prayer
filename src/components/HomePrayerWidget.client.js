@@ -116,9 +116,8 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
         save(saved.lat, saved.lon, saved.display_name || cached?.location || "");
 
         // Then check GPS; if the user has moved (~5 km), switch city automatically.
-        // ponytail: loader capped at 10 s; a slower GPS fix still switches the city afterwards.
+        // No extra cap: getLocation is time-bounded (lib/geo.js).
         const done = () => setLocating(false);
-        const cap = setTimeout(done, 10000);
         getLocation()
             .then(async ({ lat, lon }) => {
                 // Same place and already named → nothing to do. A "Current Location" placeholder is re-resolved.
@@ -128,7 +127,7 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
             })
             .catch((e) => console.warn("[widget] gps failed", e))
             .finally(done);
-        return () => { clearInterval(t); clearTimeout(cap); };
+        return () => clearInterval(t);
     }, []);
 
     // City search over the bundled list: prefix matches first, then contains.

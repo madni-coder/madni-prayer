@@ -18,11 +18,12 @@ async function getNativeLocation() {
         }
         // Android ignores `timeout` for getCurrentPosition (plugin docs), so an
         // offline request can hang forever; every attempt gets its own JS timeout.
-        //  1. Wi-Fi/cell, or an OS fix ≤10 min old: fast, but fails with no internet.
-        //  2. GPS chip: works offline, slow indoors.
-        //  3. Last fix the phone has from any app ≤24 h old: right city in practice.
+        //  1. High accuracy (an OS fix ≤30 min old comes back instantly): Wi-Fi/cell
+        //     when online, GPS chip when offline. Low accuracy is skipped: offline it
+        //     only fails, after wasting seconds.
+        //  2. Last fix the phone has from any app ≤24 h old: right city in practice.
         let pos;
-        for (const [high, age, ms] of [[false, 6e5, 8000], [true, 6e5, 20000], [false, 864e5, 5000]]) {
+        for (const [high, age, ms] of [[true, 18e5, 15000], [false, 864e5, 3000]]) {
             try {
                 pos = await withTimeout(getCurrentPosition({ enableHighAccuracy: high, timeout: ms, maximumAge: age }), ms);
                 break;
