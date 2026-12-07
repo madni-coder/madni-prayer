@@ -5,7 +5,7 @@ import axios from "axios";
 import { Calendar, X, Hourglass } from "lucide-react";
 import { FaPeriscope, FaMapMarkerAlt, FaClock } from "react-icons/fa";
 import { useRouter } from "next/navigation";
-import apiClient from "../../lib/apiClient";
+import { getTimings } from "../../lib/prayerTimes";
 import { getLocation } from "../../lib/geo";
 
 const initialPrayerTimes = [
@@ -277,9 +277,7 @@ export default function PrayerTimesPage() {
 
                 const finalLat = lat;
                 const finalLon = lon;
-                const apiUrl = `/api/api-prayerTimes?lat=${finalLat}&lon=${finalLon}&date=${dateStr}`;
-
-                const { data: json } = await apiClient.get(apiUrl);
+                const json = { timings: getTimings(finalLat, finalLon) };
 
                 // try to extract a sensible location name from the API response
                 const loc = displayName ||
@@ -535,9 +533,7 @@ export default function PrayerTimesPage() {
             const m = String(today.getMonth() + 1).padStart(2, "0");
             const d = String(today.getDate()).padStart(2, "0");
             const dateStr = `${y}-${m}-${d}`;
-            const { data: json } = await apiClient.get(
-                `/api/api-prayerTimes?lat=${lat}&lon=${lon}&date=${dateStr}`
-            );
+            const json = { timings: getTimings(lat, lon) };
             const fallbackLoc = formattedDisplay || city || json?.location?.name || json?.meta?.timezone || json?.city || json?.address || "";
             setLocationName(fallbackLoc);
             const timings = json.timings || {};
@@ -570,9 +566,7 @@ export default function PrayerTimesPage() {
             const m = String(today.getMonth() + 1).padStart(2, "0");
             const d = String(today.getDate()).padStart(2, "0");
             const dateStr = `${y}-${m}-${d}`;
-            const { data: json } = await apiClient.get(
-                `/api/api-prayerTimes?lat=${lat}&lon=${lon}&date=${dateStr}`
-            );
+            const json = { timings: getTimings(lat, lon) };
             setLocationName(
                 fullDisplayName || json?.location?.name || json?.city || ""
             );
@@ -805,7 +799,7 @@ export default function PrayerTimesPage() {
                                             const d = String(today.getDate()).padStart(2, "0");
                                             const dateStr = `${y}-${m}-${d}`;
                                             try {
-                                                const { data: json } = await apiClient.get(`/api/api-prayerTimes?lat=${lat}&lon=${lon}&date=${dateStr}`);
+                                                const json = { timings: getTimings(lat, lon) };
                                                 const loc = displayName || json?.location?.name || json?.meta?.timezone || json?.city || "";
                                                 setLocationName(loc);
                                                 const timings = json.timings || {};

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { MapPin, Clock, X } from "lucide-react";
 import CardLink from "./CardLink.client";
-import apiClient from "../lib/apiClient";
+import { getTimings } from "../lib/prayerTimes";
 import { getLocation } from "../lib/geo";
 
 // Same localStorage keys the /prayer-times page writes.
@@ -77,6 +77,14 @@ function Side({ icon: Icon, color, main, sub, noTruncate }) {
     );
 }
 
+async function reverseName(lat, lon) {
+    try {
+        const g = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`)).json();
+        const a = g?.address || {};
+        return a.city || a.town || a.village || a.municipality || a.state_district || a.state || "";
+    } catch { return ""; }
+}
+
 export default function HomePrayerWidget({ onDelayedShow, onTap }) {
     const [data, setData] = useState(null); // { timings, location }
     const [now, setNow] = useState(null);
@@ -86,27 +94,32 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState("");
 
+    // Compute today's times for a place and persist it (same keys /prayer-times reads).
+    const save = (lat, lon, location, persistCity) => {
+        const fresh = { timings: getTimings(lat, lon), location, date: todayStr(), lat: String(lat), lon: String(lon) };
+        setData(fresh);
+        try {
+            localStorage.setItem(LS_DATA, JSON.stringify(fresh));
+            if (persistCity) localStorage.setItem(LS_CITY, JSON.stringify({ lat: String(lat), lon: String(lon), display_name: location }));
+        } catch { }
+    };
+
     useEffect(() => {
         setNow(new Date());
         const t = setInterval(() => setNow(new Date()), 1000);
 
-        let cached = null;
-        try { cached = JSON.parse(localStorage.getItem(LS_DATA) || "null"); } catch { }
-        if (cached?.timings) setData(cached);
-        if (cached?.timings && cached.date === todayStr()) return () => clearInterval(t);
-
-        // Stale or missing: refetch for the saved city (no GPS prompt on home), default Bilaspur.
-        let city = null;
+        // Times are computed on-device, so show the saved city instantly (works offline).
+        let city = null, cached = null;
         try { city = JSON.parse(localStorage.getItem(LS_CITY) || "null"); } catch { }
-        const { lat, lon, display_name } = city?.lat ? city : BSP;
-        const date = todayStr();
-        apiClient
-            .get(`/api/api-prayerTimes?lat=${lat}&lon=${lon}&date=${date}`)
-            .then(({ data: json }) => {
-                if (!json?.timings) return;
-                const fresh = { timings: json.timings, location: display_name || json?.city || "", date, lat, lon };
-                setData(fresh);
-                try { localStorage.setItem(LS_DATA, JSON.stringify(fresh)); } catch { }
+        try { cached = JSON.parse(localStorage.getItem(LS_DATA) || "null"); } catch { }
+        const saved = city?.lat ? city : BSP;
+        save(saved.lat, saved.lon, saved.display_name || cached?.location || "");
+
+        // Then check GPS silently; if the user has moved (~5 km), switch city automatically.
+        getLocation()
+            .then(async ({ lat, lon }) => {
+                if (Math.abs(lat - saved.lat) < 0.05 && Math.abs(lon - saved.lon) < 0.05) return;
+                save(lat, lon, (await reverseName(lat, lon)) || "Current Location", true);
             })
             .catch(() => { });
         return () => clearInterval(t);
@@ -124,37 +137,15 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
         return () => clearTimeout(t);
     }, [q, modal]);
 
-    // Save the chosen place (same keys /prayer-times reads) and refresh the widget.
-    const pick = async (lat, lon, name) => {
-        setBusy(true); setErr("");
-        try {
-            const date = todayStr();
-            const { data: json } = await apiClient.get(`/api/api-prayerTimes?lat=${lat}&lon=${lon}&date=${date}`);
-            if (!json?.timings) throw new Error("no timings");
-            const loc = name || json?.city || "";
-            const fresh = { timings: json.timings, location: loc, date, lat: String(lat), lon: String(lon) };
-            setData(fresh);
-            try {
-                localStorage.setItem(LS_DATA, JSON.stringify(fresh));
-                localStorage.setItem(LS_CITY, JSON.stringify({ lat: String(lat), lon: String(lon), display_name: loc }));
-            } catch { }
-            setModal(false);
-        } catch { setErr("Could not load prayer times. Try again."); }
-        setBusy(false);
-    };
+    const pick = (lat, lon, name) => { save(lat, lon, name, true); setModal(false); };
 
     const useGps = async () => {
         setBusy(true); setErr("");
         try {
             const { lat, lon } = await getLocation();
-            let name = "";
-            try {
-                const g = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`)).json();
-                const a = g?.address || {};
-                name = a.city || a.town || a.village || a.municipality || a.state_district || a.state || "";
-            } catch { }
-            await pick(lat, lon, name);
-        } catch { setErr("Please enable GPS and try again"); setBusy(false); }
+            pick(lat, lon, (await reverseName(lat, lon)) || "Current Location");
+        } catch { setErr("Please enable GPS and try again"); }
+        setBusy(false);
     };
 
     const list = data && now ? prayerList(data.timings, now) : [];
