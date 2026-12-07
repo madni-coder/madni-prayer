@@ -27,6 +27,17 @@ export default function GamesPage() {
     const [runId, setRunId] = useState(0); // remounts the game on "Play again"
 
     const start = (g) => { setGame(g); setResult(null); setRunId((n) => n + 1); };
+
+    // An open game gets its own history entry so Android/iOS back closes it instead of leaving /games.
+    const open = game != null;
+    useEffect(() => {
+        if (!open) return;
+        if (!window.history.state?.rhGame) window.history.pushState({ ...window.history.state, rhGame: 1 }, "");
+        const onPop = () => setGame(null);
+        window.addEventListener("popstate", onPop);
+        return () => window.removeEventListener("popstate", onPop);
+    }, [open]);
+    const close = () => window.history.back(); // pops the game entry → onPop closes it
     const finish = (score, max, stats) => {
         const prev = readBest(game.id);
         if (score > prev) localStorage.setItem(bestKey(game.id), String(score));
@@ -40,12 +51,12 @@ export default function GamesPage() {
                 <PageHeader
                     title={game ? game.title : "Islamic Games"}
                     subtitle={game ? game.desc : "Khel khel me Quran aur Deen seekhiye"}
-                    onBack={() => (game ? setGame(null) : router.push("/"))}
+                    onBack={() => (game ? close() : router.push("/"))}
                 />
 
                 {!game && <Menu onPick={start} />}
-                {game && result && <Result {...result} onAgain={() => start(game)} onExit={() => setGame(null)} />}
-                {game && !result && <game.Comp key={runId} onDone={finish} onExit={() => setGame(null)} />}
+                {game && result && <Result {...result} onAgain={() => start(game)} onExit={close} />}
+                {game && !result && <game.Comp key={runId} onDone={finish} onExit={close} />}
             </div>
         </div>
     );
