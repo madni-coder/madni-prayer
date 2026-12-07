@@ -7,11 +7,14 @@ import { WifiOff } from "lucide-react";
 // One-line 3s toast when the device goes offline. Pages keep working on
 // saved data (see the offline cache in src/lib/apiClient.js).
 // Styled by .rh-offline-toast in globals.css (works in forest + rh-light).
+// Jamat times, weekly rewards, Raahe Tijarat, job portal, events, committee, all masjids, Aelan Nama.
+const SHOW_ON = ["/jamat-times", "/rewards", "/local-stores", "/jobPortal", "/events", "/committee", "/masjidLists", "/notice"];
+
 export default function OfflineBanner() {
     const pathname = usePathname();
     useEffect(() => {
-        // Not on the home page; other pages show it on open (if offline) and when the connection drops.
-        if (pathname === "/" || pathname === "/index.html") return;
+        // Only on these online-data pages (and their sub-pages); shown on open if offline and when the connection drops.
+        if (!SHOW_ON.some((p) => pathname === p || pathname?.startsWith(p + "/"))) return;
         const show = () =>
             toast(
                 <span className="flex items-center gap-2.5">
