@@ -13,7 +13,16 @@ async function getNativeLocation() {
             const req = await requestPermissions(["location"]);
             if (req.location !== "granted") throw new Error("PERMISSION_DENIED");
         }
-        const pos = await getCurrentPosition({ enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+        // Low accuracy = Wi-Fi/cell (fast) but returns "Location unavailable" with no
+        // internet; then fall back to the GPS chip, which works offline.
+        // maximumAge: a fix up to 10 min old comes back instantly from the OS cache.
+        let pos;
+        try {
+            pos = await getCurrentPosition({ enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+        } catch (e) {
+            if (String(e).includes("PERMISSION")) throw e;
+            pos = await getCurrentPosition({ enableHighAccuracy: true, timeout: 20000, maximumAge: 600000 });
+        }
         return { lat: pos.coords.latitude, lon: pos.coords.longitude };
     } catch (e) {
         console.warn("[geo] native failed", e);

@@ -77,12 +77,25 @@ function Side({ icon: Icon, color, main, sub, noTruncate }) {
     );
 }
 
+// Last GPS place name, so the city still has a name when GPS works but the
+// internet (needed for the reverse lookup) does not.
+const LS_GPS_NAME = "prayer_gps_name";
+const near = (a, b) => Math.abs(a.lat - b.lat) < 0.05 && Math.abs(a.lon - b.lon) < 0.05;
+
 async function reverseName(lat, lon) {
     try {
         const g = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`)).json();
         const a = g?.address || {};
-        return a.city || a.town || a.village || a.municipality || a.state_district || a.state || "";
-    } catch { return ""; }
+        const name = a.city || a.town || a.village || a.municipality || a.state_district || a.state || "";
+        if (name) localStorage.setItem(LS_GPS_NAME, JSON.stringify({ lat, lon, name }));
+        return name;
+    } catch {
+        try {
+            const last = JSON.parse(localStorage.getItem(LS_GPS_NAME) || "null");
+            if (last && near(last, { lat, lon })) return last.name;
+        } catch { }
+        return "";
+    }
 }
 
 export default function HomePrayerWidget({ onDelayedShow, onTap }) {
@@ -118,8 +131,7 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
         // Then check GPS silently; if the user has moved (~5 km), switch city automatically.
         getLocation()
             .then(async ({ lat, lon }) => {
-                console.log("[widget] gps", lat, lon, "saved", saved.lat, saved.lon);
-                if (Math.abs(lat - saved.lat) < 0.05 && Math.abs(lon - saved.lon) < 0.05) return;
+                if (near({ lat, lon }, saved)) return;
                 save(lat, lon, (await reverseName(lat, lon)) || "Current Location", true);
             })
             .catch((e) => console.warn("[widget] gps failed", e));

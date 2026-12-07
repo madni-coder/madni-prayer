@@ -144,7 +144,7 @@ Committee event PDFs (`CommitteeEvent.pdfAttachments`, bucket `committee`) are *
 ## Offline behaviour
 - `apiClient` caches every successful GET in localStorage (`api_cache:<url>`, ≤1 MB per response). On a network failure it returns the cached copy with `response.fromCache = true`. With no cached copy, the error message becomes "No internet connection…". GETs time out after 20 s. Self-check: `node scripts/check-api-cache.mjs`.
 - Raw `fetch`/`axios` calls bypass this cache. Use `apiClient` for API GETs.
-- `OfflineBanner` (root layout, `z-[110]`, below the PDF reader) shows while offline. `AppInitializer` force-refetches every context on the `online` event. Every context's `fetchAll` accepts `{ force: true }`.
+- No offline banner: when an `apiClient` request fails for lack of network, `apiClient` shows the themed `toast.warn` "Please turn on your internet" (3 s, `toastId: "offline"`, so one toast at a time). `AppInitializer` force-refetches every context on the `online` event. Every context's `fetchAll` accepts `{ force: true }`.
 
 ## Media → Cloudflare R2 (prepared, not live)
 Media still comes from Supabase Storage. `scripts/migrate-media-to-r2.js` lists the buckets (dry run) and, with `--apply`, copies them to `R2_MEDIA_BUCKET` under `<bucket>/<path>`. Switching over is still to do: rewrite the stored Supabase URLs to `R2_MEDIA_PUBLIC_URL/<bucket>/<path>`, move the 3 upload routes to R2, and keep the Supabase copies for a few weeks.
