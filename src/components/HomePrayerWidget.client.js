@@ -10,6 +10,8 @@ import { placeName, searchCities } from "../lib/indiaCities";
 // Same localStorage keys the /prayer-times page writes.
 const LS_DATA = "prayer_times_data";
 const LS_CITY = "prayer_saved_city";
+const LS_GPS = "prayer_last_gps"; // last GPS fix {lat, lon}: is the saved city where the user really is?
+const near = (a, b) => Math.abs(a.lat - b.lat) < 0.05 && Math.abs(a.lon - b.lon) < 0.05; // ~5 km
 const BSP = { lat: 22.0797, lon: 82.1409, display_name: "Bilaspur" };
 
 const PRAYERS = [
@@ -90,9 +92,10 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
     const [results, setResults] = useState([]);
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState("");
-    // True while the launch GPS check runs: city shows a loader and the clock "--",
-    // so the saved (maybe old) city's times aren't shown as if they were current.
-    const [locating, setLocating] = useState(true);
+    // Loader (city spinner + clock "--") only when the saved city is NOT where GPS
+    // last saw the user (e.g. picked Indore while in Raipur), so a switch is likely.
+    // Saved city = current place → shown instantly; GPS just re-checks silently.
+    const [locating, setLocating] = useState(false);
 
     // Compute today's times for a place and persist it (same keys /prayer-times reads).
     const save = (lat, lon, location, persistCity) => {
@@ -116,17 +119,20 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
         save(saved.lat, saved.lon, saved.display_name || cached?.location || "");
 
         // Then check GPS; if the user has moved (~5 km), switch city automatically.
-        // No extra cap: getLocation is time-bounded (lib/geo.js).
-        const done = () => setLocating(false);
+        // getLocation is time-bounded (lib/geo.js), so the loader can't hang.
+        let lastGps = null;
+        try { lastGps = JSON.parse(localStorage.getItem(LS_GPS) || "null"); } catch { }
+        if (lastGps && !near(lastGps, saved)) setLocating(true);
         getLocation()
             .then(async ({ lat, lon }) => {
+                try { localStorage.setItem(LS_GPS, JSON.stringify({ lat, lon })); } catch { }
                 // Same place and already named → nothing to do. A "Current Location" placeholder is re-resolved.
                 const named = saved.display_name && saved.display_name !== "Current Location";
-                if (named && Math.abs(lat - saved.lat) < 0.05 && Math.abs(lon - saved.lon) < 0.05) return;
+                if (named && near({ lat, lon }, saved)) return;
                 save(lat, lon, (await placeName(lat, lon)) || "Current Location", true);
             })
             .catch((e) => console.warn("[widget] gps failed", e))
-            .finally(done);
+            .finally(() => setLocating(false));
         return () => clearInterval(t);
     }, []);
 
@@ -145,6 +151,7 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
         setBusy(true); setErr("");
         try {
             const { lat, lon } = await getLocation();
+            try { localStorage.setItem(LS_GPS, JSON.stringify({ lat, lon })); } catch { }
             pick(lat, lon, (await placeName(lat, lon)) || "Current Location");
         } catch { setErr("Please enable GPS and try again"); }
         setBusy(false);
