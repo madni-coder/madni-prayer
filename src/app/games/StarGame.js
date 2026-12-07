@@ -26,10 +26,21 @@ const PACE_DOWN = 0.2;
 const CATCH_MS = 500;
 const STAR_POINTS = "50.0,2.0 55.0,38.0 74.0,26.0 62.0,45.0 98.0,50.0 62.0,55.0 74.0,74.0 55.0,62.0 50.0,98.0 45.0,62.0 26.0,74.0 38.0,55.0 2.0,50.0 38.0,45.0 26.0,26.0 45.0,38.0";
 
+// Card colours [top glow, mid, edge]: emerald, sapphire, ruby, amber, jade, slate
+const CARD_COLORS = [
+    ["#1f7a45", "#0f3d24", "#082417"],
+    ["#2b5cb8", "#163570", "#0b1d40"],
+    ["#a8324f", "#6b1830", "#3d0b1a"],
+    ["#b7791f", "#7a4a0c", "#432806"],
+    ["#1d8a7a", "#0f4f46", "#072b26"],
+    ["#5b6b82", "#334155", "#1c2533"],
+];
+
 let nextId = 0;
 const makeStar = (lane, pace) => ({
     id: nextId++,
     z: Math.floor(Math.random() * ZIKR.length),
+    c: CARD_COLORS[Math.floor(Math.random() * CARD_COLORS.length)],
     x: lane * 50 + rand(2, 7), // % from left; star block is 42% wide
     born: Date.now(),
     fall: FALL_MS / Math.sqrt(pace),
@@ -137,9 +148,19 @@ export default function StarGame({ onDone, onExit }) {
                                 <circle cx="50" cy="50" r="7" fill="#fffbeb" />
                             </svg>
                         </span>
-                        <span className="mt-1.5 px-3 py-1.5 rounded-2xl bg-[#0b2a1c]/85 border border-yellow-400/35 text-center shadow-[0_6px_16px_rgba(0,0,0,0.35)] pointer-events-none">
-                            <span dir="rtl" lang="ar" style={{ ...AR_FONT, color: "#fff7dc" }} className="block text-lg font-bold leading-snug">{z.ar}</span>
-                            <span className="block text-[10px] font-semibold text-yellow-200/90 leading-tight">{z.en}</span>
+                        {/* gold thread from the star down to its card */}
+                        <span className="w-px h-2.5 bg-gradient-to-b from-yellow-200 to-yellow-500 pointer-events-none" />
+                        <span className="rh-zikr-card relative w-full px-3 pt-2 pb-1.5 rounded-2xl text-center pointer-events-none" style={{ "--c1": st.c[0], "--c2": st.c[1], "--c3": st.c[2] }}>
+                            {/* sheen */}
+                            <span className="absolute inset-x-3 top-0 h-1/2 rounded-b-full bg-gradient-to-b from-white/15 to-transparent" />
+                            <span dir="rtl" lang="ar" style={{ ...AR_FONT, color: "#fff3c4", textShadow: "0 0 10px rgba(250,204,21,0.45), 0 1px 2px rgba(0,0,0,0.6)" }} className="relative block text-xl font-bold leading-snug">{z.ar}</span>
+                            {/* divider with a small diamond */}
+                            <span className="relative flex items-center justify-center gap-1.5 my-1">
+                                <span className="h-px w-6 bg-gradient-to-r from-transparent to-yellow-400/80" />
+                                <span className="w-1.5 h-1.5 rotate-45 bg-yellow-400" />
+                                <span className="h-px w-6 bg-gradient-to-l from-transparent to-yellow-400/80" />
+                            </span>
+                            <span className="relative block text-[10px] font-bold uppercase tracking-wide text-yellow-300 leading-tight">{z.en}</span>
                         </span>
                     </button>
                     </div>
@@ -158,7 +179,20 @@ export default function StarGame({ onDone, onExit }) {
                         linear-gradient(to bottom, #06140f, #081a14, #0c0f0b);
                 }
                 [data-theme=rh-light] .rh-night-sky {
-                    background-image: linear-gradient(to bottom, #e6f2e8, #eef5ec, #f3f4f1);
+                    background-image:
+                        radial-gradient(circle at 80% 8%, rgba(250,204,21,0.18), transparent 40%),
+                        linear-gradient(to bottom, #e9f4ec, #f4f3e6, #fbf1d6);
+                }
+                /* jewel-colour card (per-star --c1..3) with a metallic gold border (padding-box/border-box trick) */
+                .rh-zikr-card {
+                    border: 1.5px solid transparent;
+                    background:
+                        radial-gradient(circle at 50% 0%, var(--c1) 0%, var(--c2) 55%, var(--c3) 100%) padding-box,
+                        linear-gradient(135deg, #fff1c2, #c8961e 30%, #fde68a 55%, #a37a14 80%, #f3d98a) border-box;
+                    box-shadow: 0 0 18px rgba(250,204,21,0.25), 0 10px 22px rgba(0,0,0,0.45);
+                }
+                [data-theme=rh-light] .rh-zikr-card {
+                    box-shadow: 0 0 16px rgba(212,160,23,0.3), 0 10px 22px rgba(15,23,42,0.18);
                 }
                 @keyframes rh-star-fall { from { top: -150px; } to { top: 100%; } }
                 @keyframes rh-star-catch {

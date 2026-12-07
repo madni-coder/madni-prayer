@@ -1,5 +1,4 @@
 "use client";
-import { ChevronDown } from "lucide-react";
 import PageHeader from "../../components/PageHeader.client";
 
 export const AR_FONT = { fontFamily: "'Noto Naskh Arabic','Geeza Pro','Amiri','Traditional Arabic',serif" };
@@ -31,7 +30,6 @@ export default function GameShell({ title, hint, total, stats, onExit, onEnd, ar
                     className={`relative flex-1 overflow-hidden select-none ${areaClassName || "bg-gradient-to-b from-[#0f2a1c] via-[#0a1a12] to-[#060d09] light:from-[#e6f2e8] light:via-[#eef5ec] light:to-[#f3f4f1]"}`}
                     style={{ touchAction: "manipulation" }}
                 >
-                    <ChevronDown className="absolute bottom-3 left-1/2 -translate-x-1/2 w-6 h-6 text-white/40 light:text-base-content/40 animate-bounce pointer-events-none z-10" />
                     {children}
                 </div>
             </div>

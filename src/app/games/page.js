@@ -14,7 +14,7 @@ const GAMES = [
     { id: "bubbles", title: "Tasbeeh Bubbles", desc: "Girte bubbles ko tap karke zikr giniye", Icon: CircleDot, Comp: BubbleGame },
     { id: "stars", title: "Sitaron ki Raat", desc: "Girte sitare pakdiye, har sitara ek zikr", Icon: Star, Comp: StarGame },
     { id: "rhythm", title: "Tasbih-e-Fatima", desc: "Ring ke saath sahi waqt par tap — 33, 33, 34", Icon: Target, Comp: RhythmGame },
-    { id: "madinah", title: "Safar-e-Madinah", desc: "Har Durood ek qadam — Gumbad-e-Khazra tak pahunchiye", Icon: Route, Comp: MadinahGame },
+    { id: "madinah", title: "Safar-e-Madinah", desc: "Har Durood ek qadam — Ghar se Umrah, phir Madina Sharif tak", Icon: Route, Comp: MadinahGame },
 ];
 
 const bestKey = (id) => `games_best_${id}`;
