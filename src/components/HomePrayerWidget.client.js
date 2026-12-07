@@ -5,6 +5,7 @@ import { MapPin, Clock, X } from "lucide-react";
 import CardLink from "./CardLink.client";
 import { getTimings } from "../lib/prayerTimes";
 import { getLocation } from "../lib/geo";
+import { placeName, searchCities } from "../lib/indiaCities";
 
 // Same localStorage keys the /prayer-times page writes.
 const LS_DATA = "prayer_times_data";
@@ -67,35 +68,18 @@ const hm = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-di
 // Small info stack beside the clock (city on the left, time/date on the right).
 function Side({ icon: Icon, color, main, sub, noTruncate }) {
     return (
-        <div className="flex flex-col items-center text-center min-w-0 gap-1">
+        <div className="flex flex-col items-center text-center min-w-0 gap-1 [container-type:inline-size]">
             <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/[0.05] border border-amber-200/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_10px_rgba(0,0,0,0.5)] light:bg-white light:border-slate-200 light:shadow-[0_4px_12px_rgba(15,23,42,0.10)]">
                 <Icon className={`w-4 h-4 ${color}`} />
             </span>
-            <span className={`max-w-full text-[12px] font-bold text-white light:text-slate-800 ${noTruncate ? "whitespace-nowrap" : "truncate"}`}>{main}</span>
+            <span
+                className={`max-w-full text-[12px] font-bold text-white light:text-slate-800 ${noTruncate ? "whitespace-nowrap" : "leading-tight break-normal"}`}
+                // Wrap only between words; shrink the font so the longest word fits the column instead of splitting it.
+                style={noTruncate ? undefined : { fontSize: `min(12px, 100cqw / ${Math.max(...String(main).split(/\s+/).map((w) => w.length)) * 0.62})` }}
+            >{main}</span>
             {sub && <span className="max-w-full text-[10px] leading-tight font-bold text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.35)] light:text-slate-600 light:drop-shadow-none">{sub}</span>}
         </div>
     );
-}
-
-// Last GPS place name, so the city still has a name when GPS works but the
-// internet (needed for the reverse lookup) does not.
-const LS_GPS_NAME = "prayer_gps_name";
-const near = (a, b) => Math.abs(a.lat - b.lat) < 0.05 && Math.abs(a.lon - b.lon) < 0.05;
-
-async function reverseName(lat, lon) {
-    try {
-        const g = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`)).json();
-        const a = g?.address || {};
-        const name = a.city || a.town || a.village || a.municipality || a.state_district || a.state || "";
-        if (name) localStorage.setItem(LS_GPS_NAME, JSON.stringify({ lat, lon, name }));
-        return name;
-    } catch {
-        try {
-            const last = JSON.parse(localStorage.getItem(LS_GPS_NAME) || "null");
-            if (last && near(last, { lat, lon })) return last.name;
-        } catch { }
-        return "";
-    }
 }
 
 export default function HomePrayerWidget({ onDelayedShow, onTap }) {
@@ -131,23 +115,22 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
         // Then check GPS silently; if the user has moved (~5 km), switch city automatically.
         getLocation()
             .then(async ({ lat, lon }) => {
-                if (near({ lat, lon }, saved)) return;
-                save(lat, lon, (await reverseName(lat, lon)) || "Current Location", true);
+                // Same place and already named → nothing to do. A "Current Location" placeholder is re-resolved.
+                const named = saved.display_name && saved.display_name !== "Current Location";
+                if (named && Math.abs(lat - saved.lat) < 0.05 && Math.abs(lon - saved.lon) < 0.05) return;
+                save(lat, lon, (await placeName(lat, lon)) || "Current Location", true);
             })
             .catch((e) => console.warn("[widget] gps failed", e));
         return () => clearInterval(t);
     }, []);
 
-    // Debounced city search while the popup is open.
+    // City search over the bundled list: prefix matches first, then contains.
     useEffect(() => {
-        if (!modal || q.trim().length < 2) { setResults([]); return; }
-        const t = setTimeout(async () => {
-            try {
-                const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=in&q=${encodeURIComponent(q.trim())}`, { headers: { "Accept-Language": "en" } });
-                setResults(await r.json());
-            } catch { setResults([]); }
-        }, 450);
-        return () => clearTimeout(t);
+        const t = q.trim().toLowerCase();
+        if (!modal || t.length < 2) { setResults([]); return; }
+        let live = true;
+        searchCities(t).then((r) => live && setResults(r));
+        return () => { live = false; };
     }, [q, modal]);
 
     const pick = (lat, lon, name) => { save(lat, lon, name, true); setModal(false); };
@@ -156,7 +139,7 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
         setBusy(true); setErr("");
         try {
             const { lat, lon } = await getLocation();
-            pick(lat, lon, (await reverseName(lat, lon)) || "Current Location");
+            pick(lat, lon, (await placeName(lat, lon)) || "Current Location");
         } catch { setErr("Please enable GPS and try again"); }
         setBusy(false);
     };

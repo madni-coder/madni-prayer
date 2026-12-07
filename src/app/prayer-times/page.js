@@ -1,12 +1,12 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import PageHeader from "../../components/PageHeader.client";
-import axios from "axios";
 import { Calendar, X, Hourglass } from "lucide-react";
 import { FaPeriscope, FaMapMarkerAlt, FaClock } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import { getTimings } from "../../lib/prayerTimes";
 import { getLocation } from "../../lib/geo";
+import { placeName, searchCities } from "../../lib/indiaCities";
 
 const initialPrayerTimes = [
     {
@@ -481,20 +481,7 @@ export default function PrayerTimesPage() {
                 // User moved — fetch new prayer times silently
                 if (!hasCachedLocation) setLocationStatus("Fetching Your Current City...");
                 let displayName = "";
-                try {
-                    const geoRes = await axios.get(
-                        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`
-                    );
-                    const addr = geoRes?.data?.address || {};
-                    const city = addr.city || addr.town || addr.village || addr.municipality || addr.state_district || addr.state || "";
-                    const district = addr.district || addr.county || addr.state_district || addr.suburb || "";
-                    const state = addr.state || addr.region || "";
-                    const parts = [];
-                    if (city) parts.push(city);
-                    if (district && district !== city) parts.push(district);
-                    if (state && state !== city && state !== district) parts.push(state);
-                    displayName = parts.join(", ");
-                } catch (e) { /* silent */ }
+                displayName = await placeName(lat, lon);
                 fetchPrayerTimesAndSetState(lat, lon, displayName);
             })
             .catch((err) => {
@@ -513,20 +500,8 @@ export default function PrayerTimesPage() {
             const { lat, lon } = await getLocation();
             let city = "";
             let formattedDisplay = "";
-            try {
-                const geoRes = await axios.get(
-                    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`
-                );
-                const addr = geoRes?.data?.address || {};
-                city = addr.city || addr.town || addr.village || addr.municipality || addr.state_district || addr.state || "";
-                const district = addr.district || addr.county || addr.state_district || addr.suburb || addr.block || "";
-                const state = addr.state || addr.region || "";
-                const parts = [];
-                if (city) parts.push(city);
-                if (district && district !== city) parts.push(district);
-                if (state && state !== city && state !== district) parts.push(state);
-                formattedDisplay = parts.join(", ");
-            } catch (e) { /* silent */ }
+            formattedDisplay = await placeName(lat, lon);
+            city = formattedDisplay.split(",")[0];
 
             const today = new Date();
             const y = today.getFullYear();
@@ -699,24 +674,14 @@ export default function PrayerTimesPage() {
         citySearchTimeoutRef.current = setTimeout(async () => {
             try {
                 setCitySearching(true);
-                const q = encodeURIComponent(citySearch.trim());
-                const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=in&addressdetails=1&q=${q}`;
-                const { data } = await axios.get(url, {
-                    headers: {
-                        "Accept-Language": "en",
-                        "User-Agent":
-                            "prayer-times-app/1.0 (+https://yourdomain.example)",
-                    },
-                });
-                // Show all results from API instead of filtering
-                setCityResults(data || []);
+                setCityResults(await searchCities(citySearch));
             } catch (e) {
                 console.error(e);
                 setCityResults([]);
             } finally {
                 setCitySearching(false);
             }
-        }, 450); // debounce 450ms
+        }, 150); // debounce
         return () => clearTimeout(citySearchTimeoutRef.current);
     }, [
         citySearch,
@@ -779,20 +744,7 @@ export default function PrayerTimesPage() {
                                             const lon = pos.coords.longitude;
                                             setLocationStatus("Fetching prayer times...");
                                             let displayName = "";
-                                            try {
-                                                const geoRes = await axios.get(
-                                                    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`
-                                                );
-                                                const addr = geoRes?.data?.address || {};
-                                                const city = addr.city || addr.town || addr.village || addr.municipality || addr.state_district || addr.state || "";
-                                                const district = addr.district || addr.county || addr.state_district || addr.suburb || "";
-                                                const state = addr.state || addr.region || "";
-                                                const parts = [];
-                                                if (city) parts.push(city);
-                                                if (district && district !== city) parts.push(district);
-                                                if (state && state !== city && state !== district) parts.push(state);
-                                                displayName = parts.join(", ");
-                                            } catch (e) { /* silent */ }
+                                            displayName = await placeName(lat, lon);
                                             const today = new Date();
                                             const y = today.getFullYear();
                                             const m = String(today.getMonth() + 1).padStart(2, "0");
