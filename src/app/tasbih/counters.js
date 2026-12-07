@@ -3,33 +3,7 @@
 // onTap / onReset; all counting logic stays in page.js.
 
 // ---- Type 1: handheld digital tally counter (emerald body, gold trim, LCD) ----
-const SEG = {
-    a: "10,8 14,4 46,4 50,8 46,12 14,12",
-    b: "54,10 58,14 58,44 54,48 50,44 50,14",
-    c: "54,52 58,56 58,86 54,90 50,86 50,56",
-    d: "10,92 14,88 46,88 50,92 46,96 14,96",
-    e: "6,52 10,56 10,86 6,90 2,86 2,56",
-    f: "6,10 10,14 10,44 6,48 2,44 2,14",
-    g: "10,50 14,46 46,46 50,50 46,54 14,54",
-};
-const DIGITS = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"];
-
-// One 7-segment digit; unlit segments stay faintly visible like a real LCD.
-function SegDigit({ d }) {
-    const on = d == null ? "" : DIGITS[d];
-    return (
-        <svg viewBox="0 0 60 100" className="h-full w-auto" aria-hidden="true">
-            <g transform="skewX(-6) translate(6 0)">
-                {Object.entries(SEG).map(([k, pts]) => (
-                    <polygon key={k} points={pts} fill="#13231a" fillOpacity={on.includes(k) ? 0.92 : 0.07} />
-                ))}
-            </g>
-        </svg>
-    );
-}
-
 export function TallyCounter({ count, target, onTap, onReset }) {
-    const digits = String(Math.min(count, 99999)).padStart(5, " ").split("");
     return (
         <div className="flex flex-col items-center gap-4 mt-6 mb-2">
             <style>{`
@@ -42,7 +16,7 @@ export function TallyCounter({ count, target, onTap, onReset }) {
                     background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0)); pointer-events: none; }
                 .t1-bezel { position: relative; z-index: 1; border-radius: 26px; padding: 10px 12px; background: linear-gradient(180deg, #1b1b1b, #050505);
                     box-shadow: 0 0 0 1.5px rgba(212,175,55,0.55), inset 0 2px 4px rgba(255,255,255,0.12), 0 4px 10px rgba(0,0,0,0.5); }
-                .t1-lcd { height: 70px; border-radius: 10px; padding: 9px 10px; display: flex; justify-content: flex-end; gap: 3px;
+                .t1-lcd { height: 70px; border-radius: 10px; padding: 9px 10px; display: flex; align-items: center; justify-content: flex-end;
                     background: linear-gradient(180deg, #d5e2bf, #aec393);
                     box-shadow: inset 0 3px 8px rgba(0,0,0,0.35), inset 0 -1px 0 rgba(255,255,255,0.4); }
                 .t1-metal { border-radius: 9999px; background: radial-gradient(circle at 40% 30%, #fffaf0, #d8d2c4 45%, #8d8778 100%);
@@ -58,11 +32,11 @@ export function TallyCounter({ count, target, onTap, onReset }) {
             <div className="t1-body">
                 <div className="t1-bezel">
                     <div className="t1-lcd" aria-live="polite" aria-label={`Count ${count}`}>
-                        {digits.map((d, i) => <SegDigit key={i} d={d === " " ? null : Number(d)} />)}
+                        <span className="text-[46px] font-bold leading-none tabular-nums text-[#13231a]">{Math.min(count, 99999)}</span>
                     </div>
                 </div>
                 <div className="flex justify-end mt-4 mr-3">
-                    <button type="button" aria-label="Reset counter" onClick={onReset} className="t1-metal w-9 h-9" />
+                    <button type="button" aria-label="Reset counter" onClick={onReset} className="t1-metal relative z-10 w-9 h-9 flex items-center justify-center text-[#5c5648] text-lg font-bold">↻</button>
                 </div>
                 <div className="flex justify-center -mt-2">
                     <button type="button" data-no-touch-fx aria-label="Increment Tasbih" onClick={onTap} className="t1-metal t1-main" />
@@ -88,7 +62,7 @@ const ResetButton = ({ onReset }) => (
 );
 
 // ---- Type 2: glowing circle that fills with emerald water ----
-export function WaterCounter({ count, target, frac, onTap, onReset }) {
+export function WaterCounter({ count, target, frac, tapButton, onTap, onReset }) {
     const level = count > 0 ? Math.max(frac, 0.06) : 0;
     return (
         <div className="relative w-full flex flex-col items-center gap-4 mt-8 mb-2">
@@ -121,7 +95,8 @@ export function WaterCounter({ count, target, frac, onTap, onReset }) {
                     {target > 0 && <span className="mt-1 text-xs font-bold tracking-[0.2em] text-warning drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">OF {target}</span>}
                 </span>
             </button>
-            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-base-content/70">Tap the circle to count</div>
+            {tapButton}
+            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-base-content/70">Tap to count</div>
             <ResetButton onReset={onReset} />
         </div>
     );
@@ -157,7 +132,7 @@ const MOSQUE_PATHS = (
         <path d="M32 40 V26 Q32 12 50 8 Q68 12 68 26 V40 Z" /><rect x="49.4" y="1" width="1.2" height="7" />
     </>
 );
-export function BeadsCounter({ count, target, onTap, onReset }) {
+export function BeadsCounter({ count, target, tapButton, onTap, onReset }) {
     const k = count === 0 ? 0 : ((count - 1) % N3) + 1; // beads moved this round
     // Medallion at the top (0°); bead 0 sits just right of it, the rest follow clockwise.
     const first = E3 + S3, step = (360 - 2 * first) / (N3 - 1);
@@ -234,7 +209,8 @@ export function BeadsCounter({ count, target, onTap, onReset }) {
                 </svg>
             </button>
             <ResetButton onReset={onReset} />
-            <div className="mt-3 text-[10px] font-bold uppercase tracking-[0.2em] text-base-content/70">Tap the tasbih to count</div>
+            <div className="mt-4">{tapButton}</div>
+            <div className="mt-3 text-[10px] font-bold uppercase tracking-[0.2em] text-base-content/70">Tap to count</div>
         </div>
     );
 }

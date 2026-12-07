@@ -694,6 +694,13 @@ textarea:focus {
     border-color: rgba(184, 144, 31, 0.22);
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
 }
+/* Modals: the dark gradient above → white panel with a gold hairline. */
+[data-theme=rh-light] .modal-box {
+    background: #ffffff;
+    color: var(--color-base-content);
+}
+[data-theme=rh-light] .modal-box h3 { color: var(--color-primary); }
+[data-theme=rh-light] .modal { background-color: rgba(15, 23, 42, 0.35); }
 [data-theme=rh-light] .rh-number { color: #1f2937; text-shadow: none; }
 [data-theme=rh-light] .rh-pill { background: #ffffff; border-color: rgba(184, 144, 31, 0.35); }
 [data-theme=rh-light] .rh-loader-backdrop {
@@ -736,3 +743,29 @@ textarea:focus {
     .rh-loader-logo, .rh-loader-logo::after, .rh-loader-bar::after { animation-duration: 4s; }
 }
 /* ======================= end Emerald & Gold theme ======================= */
+
+/* Toasts (react-toastify, ToastContainer theme="dark" in layout.js).
+   Dark: themed surface + emerald→gold progress (was library purple).
+   Light: white card, gold hairline, soft shadow. */
+:root {
+    --toastify-color-dark: #16241c;
+    --toastify-text-color-dark: #f5e6b8;
+    --toastify-color-progress-dark: linear-gradient(90deg, #1eb854, #d4af37);
+    --toastify-color-success: #1eb854;
+    --toastify-color-warning: #d4af37;
+}
+.Toastify__toast-theme--dark {
+    border: 1px solid rgba(243, 217, 138, 0.2);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+}
+[data-theme=rh-light] {
+    --toastify-color-dark: #ffffff;
+    --toastify-text-color-dark: #1f2937;
+    --toastify-color-success: #16a34a;
+    --toastify-color-warning: #b8901f;
+}
+[data-theme=rh-light] .Toastify__toast-theme--dark {
+    border-color: rgba(184, 144, 31, 0.3);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+}
+[data-theme=rh-light] .Toastify__toast-theme--dark .Toastify__close-button { color: #1f2937; opacity: 0.4; }

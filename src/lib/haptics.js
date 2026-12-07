@@ -9,6 +9,6 @@ export async function haptic(style = "light") {
         }
     } catch (_) { /* fall through to web vibration */ }
     try {
-        navigator.vibrate?.(style === "light" ? 10 : 20);
+        navigator.vibrate?.(style === "light" ? 10 : style === "heavy" ? 30 : 20);
     } catch (_) { /* non-essential */ }
 }

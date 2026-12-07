@@ -10,6 +10,7 @@ const TAPPABLE = 'button, a[href], [role="button"], .btn, summary, label, select
 // instant "press-in" comes from the :active CSS in globals.css.
 export default function TouchFeedback() {
     useEffect(() => {
+        let lastTap = 0;
         const onTap = (e) => {
             if (e.detail === 0) return; // keyboard / programmatic click
             const el = e.target.closest?.(TAPPABLE);
@@ -20,12 +21,17 @@ export default function TouchFeedback() {
             r.style.top = `${e.clientY}px`;
             document.body.appendChild(r);
             setTimeout(() => r.remove(), 500);
-            haptic("light");
+            lastTap = Date.now();
+            haptic("medium"); // Android "light" (amp 30) is too faint on most phones
         };
+        // Android hardware/gesture back + iOS swipe-back; skip if a tapped Back button already buzzed
+        const onBack = () => { if (Date.now() - lastTap > 400) haptic("medium"); };
         const noop = () => {}; // iOS WebView only applies :active with a touch listener
         document.addEventListener("touchstart", noop, { passive: true });
         document.addEventListener("click", onTap, true);
+        window.addEventListener("popstate", onBack);
         return () => {
+            window.removeEventListener("popstate", onBack);
             document.removeEventListener("touchstart", noop);
             document.removeEventListener("click", onTap, true);
         };

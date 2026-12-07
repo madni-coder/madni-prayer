@@ -3,9 +3,9 @@ import React, { useState, useCallback, useEffect, useRef } from "react";
 import PageHeader from "../../components/PageHeader.client";
 import { haptic } from "../../lib/haptics";
 import { toast } from "react-toastify";
-import { RotateCw, Trash2, Palette, ChevronRight } from "lucide-react";
+import { RotateCw, Trash2, Palette, ChevronRight, ChevronDown, BookOpen } from "lucide-react";
 import { PiFingerprint } from "react-icons/pi";
-import { TbMosque, TbTarget } from "react-icons/tb";
+import { TbMosque } from "react-icons/tb";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import apiClient from "../../lib/apiClient";
@@ -302,7 +302,7 @@ export default function Tasbih() {
     };
 
     // Counter tap haptic (the counter button opts out of the global TouchFeedback buzz)
-    const triggerVibration = useCallback(() => haptic("medium"), []);
+    const triggerVibration = useCallback(() => haptic("heavy"), []);
 
     // shared increment handler (respects custom target and global 10000 limit)
     const increment = useCallback(() => {
@@ -423,8 +423,34 @@ export default function Tasbih() {
         const deg = (360 * i) / NT;
         const [x1, y1] = polar(deg, GR - 6), [x2, y2] = polar(deg, GR - (long ? 17 : mid ? 14 : 11));
         const lit = (i + 1) / NT <= frac + 1e-9 && frac > 0;
-        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={lit ? "#facc15" : "#fff"} strokeOpacity={lit ? 0.95 : 0.28} strokeWidth={long ? 1.6 : 0.9} />;
+        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={lit ? "#facc15" : "currentColor"} strokeOpacity={lit ? 0.95 : 0.28} className={lit ? "light:stroke-[#b8901f] light:[stroke-opacity:1]" : undefined} strokeWidth={long ? 1.6 : 0.9} />;
     });
+
+    // Classic 3D tap button; also used by the Type 2 (water) and Type 3 (beads) counters.
+    const tapButton = (
+        <button
+            data-no-touch-fx
+            onClick={() => increment()}
+            onPointerDown={startPress}
+            onTouchStart={startPress}
+            aria-disabled={!allowFreeCounting && target <= 0}
+            aria-label="Increment Tasbih"
+            className="relative rounded-full focus:outline-none tb-bezel"
+            title="Tap to increment"
+        >
+            <span
+                onAnimationEnd={() => setPressing(false)}
+                style={{ animation: pressing ? 'pressAnim 260ms cubic-bezier(.2,.9,.3,1)' : 'none' }}
+                ref={tapInnerRef}
+                className={
+                    "relative flex items-center justify-center w-32 h-32 rounded-full overflow-hidden " +
+                    'tb-dome text-white'
+                }
+            >
+                <PiFingerprint className="relative h-16 w-16 text-white/90 drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]" />
+            </span>
+        </button>
+    );
 
     return (
         <section className="flex flex-col items-center min-h-screen px-4 py-1 bg-base-100 text-base-content">
@@ -499,13 +525,13 @@ export default function Tasbih() {
                 <div className="h-px w-full bg-gradient-to-r from-transparent via-primary/40 to-transparent my-2" />
 
                 {/* Target setter - Beautiful Dropdown */}
-                <div className="w-full p-4 rounded-2xl border border-primary/25 bg-gradient-to-b from-primary/10 to-black/20 shadow-[0_12px_26px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)] light:to-base-100 light:shadow-[0_8px_24px_rgba(15,23,42,0.07)]">
-                    <div className="flex flex-col md:flex-row items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 w-full md:w-auto">
-                            <label className="text-sm font-semibold text-primary">Set Target:</label>
+                <div className="rh-card w-full p-4">
+                    <div className="grid grid-cols-2 gap-3">
+                        <label className="flex flex-col gap-1.5 min-w-0">
+                            <span className="rh-label">Target</span>
                             <select
                                 aria-label="Select Target Value"
-                                className="select select-bordered select-sm bg-base-100 border-primary/30 focus:border-primary focus:outline-none w-full md:w-40 font-medium text-primary shadow-sm"
+                                className="select select-sm w-full rounded-lg bg-base-200 border-base-300 focus:border-primary focus:outline-none font-semibold text-base-content"
                                 value={allowFreeCounting ? "no-target" : (target || "")}
                                 onChange={(e) => {
                                     const value = e.target.value;
@@ -548,46 +574,47 @@ export default function Tasbih() {
                                 <option value="700">700</option>
                                 <option value="1000">1000</option>
                             </select>
-                        </div>
+                        </label>
 
-                        {/* Tooltip shown when user attempts to start without setting a target */}
-                        {showTargetTooltip && (
-                            <div className={
-                                "text-xs px-3 py-1.5 rounded-lg border font-medium " +
-                                (typeof window !== 'undefined' && effectiveTheme() === 'dark'
-                                    ? 'bg-error text-white border-error/30'
-                                    : 'bg-error/10 text-error border-error/20')
-                            }>
-                                ⚠️ Please set a target first
-                            </div>
-                        )}
-
-                        <div className="text-sm font-medium text-primary/90 w-full md:w-auto text-center md:text-right">
-                            <div className="flex flex-col items-center md:items-end gap-2">
-                                {allowFreeCounting ? (
-                                    <span className="bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20">No Target</span>
-                                ) : target > 0 ? (
-                                    <span className="bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20"><TbTarget className="inline -mt-0.5 mr-1 text-secondary" />Target: <strong className="text-primary">{target}</strong></span>
-                                ) : (
-                                    <span className="text-primary/60">No target set</span>
-                                )}
-
-                                {/* Show/Hide toggle for the info cards (underline link) */}
-                                <button
-                                    onClick={() => setShowCards((s) => !s)}
-                                    aria-expanded={showCards}
-                                    className={
-                                        "text-sm underline underline-offset-4 font-medium focus:outline-none " +
-                                        (typeof window !== 'undefined' && effectiveTheme() === 'dark'
-                                            ? 'text-primary/90'
-                                            : 'text-primary')
-                                    }
-                                >
-                                    {showCards ? 'Hide Durood Sharif' : 'Show Durood Sharif'}
-                                </button>
-                            </div>
+                        {/* Counter design: each tap switches to the next one */}
+                        <div className="flex flex-col gap-1.5 min-w-0">
+                            <span className="rh-label">Design</span>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    const i = COUNTER_TYPES.findIndex((x) => x.id === counterType);
+                                    const next = COUNTER_TYPES[(i + 1) % COUNTER_TYPES.length].id;
+                                    setCounterType(next);
+                                    try { localStorage.setItem("tasbihType", next); } catch (e) { }
+                                }}
+                                aria-label="Change counter design"
+                                className="h-8 w-full flex items-center justify-between gap-2 px-3 rounded-lg border border-base-300 bg-base-200 text-sm font-semibold text-base-content"
+                            >
+                                <span className="flex items-center gap-2 truncate">
+                                    <Palette className="h-4 w-4 shrink-0 text-secondary" />
+                                    {COUNTER_TYPES.find((x) => x.id === counterType)?.label}
+                                </span>
+                                <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+                            </button>
                         </div>
                     </div>
+
+                    {showTargetTooltip && (
+                        <div className="mt-3 text-xs px-3 py-1.5 rounded-lg border font-medium bg-error/10 text-error border-error/20">
+                            ⚠️ Please set a target first
+                        </div>
+                    )}
+
+                    {/* Durood Sharif cards toggle */}
+                    <button
+                        type="button"
+                        onClick={() => setShowCards((s) => !s)}
+                        aria-expanded={showCards}
+                        className="mt-3 w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-primary/20 bg-primary/10 text-primary text-sm font-semibold"
+                    >
+                        <span className="flex items-center gap-2"><BookOpen className="h-4 w-4" />Durood Sharif</span>
+                        <ChevronDown className={"h-4 w-4 transition-transform duration-300 " + (showCards ? "rotate-180" : "")} />
+                    </button>
 
                     {/* Collapsible wrapper for carousel controls + cards (starts from carousel buttons down) */}
                     <div
@@ -709,35 +736,19 @@ export default function Tasbih() {
                     </div>
                 </div>
 
-                {/* Counter type: one button, each tap switches to the next design */}
-                <button
-                    type="button"
-                    onClick={() => {
-                        const i = COUNTER_TYPES.findIndex((x) => x.id === counterType);
-                        const next = COUNTER_TYPES[(i + 1) % COUNTER_TYPES.length].id;
-                        setCounterType(next);
-                        try { localStorage.setItem("tasbihType", next); } catch (e) { }
-                    }}
-                    aria-label="Change counter design"
-                    className="mt-4 flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-semibold"
-                >
-                    <Palette className="h-4 w-4 text-warning" />
-                    {COUNTER_TYPES.find((x) => x.id === counterType)?.label}
-                    <ChevronRight className="h-4 w-4 opacity-70" />
-                </button>
 
                 {counterType === "1" ? (
                     <TallyCounter count={count} target={target} onTap={increment} onReset={() => setShowResetConfirm(true)} />
                 ) : counterType === "2" ? (
-                    <WaterCounter count={count} target={target} frac={frac} onTap={increment} onReset={() => setShowResetConfirm(true)} />
+                    <WaterCounter count={count} target={target} frac={frac} tapButton={tapButton} onTap={increment} onReset={() => setShowResetConfirm(true)} />
                 ) : counterType === "3" ? (
-                    <BeadsCounter count={count} target={target} onTap={increment} onReset={() => setShowResetConfirm(true)} />
+                    <BeadsCounter count={count} target={target} tapButton={tapButton} onTap={increment} onReset={() => setShowResetConfirm(true)} />
                 ) : counterType === "4" ? (
                     <GemstoneCounter count={count} target={target} onTap={increment} onReset={() => setShowResetConfirm(true)} />
                 ) : (<>
                 {/* Tasbih dial: progress ticks + gold stars, mosque medallion on top, count in the centre */}
                 <div className="tb-dial mt-6 mb-2 flex items-center justify-center">
-                    <svg viewBox="-110 -110 220 220" width="100%" height="100%" overflow="visible" className="absolute inset-0 pointer-events-none" aria-hidden="true">
+                    <svg viewBox="-110 -110 220 220" width="100%" height="100%" overflow="visible" className="absolute inset-0 pointer-events-none text-white light:text-base-content" aria-hidden="true">
                         <defs>
                             <linearGradient id="tbGold" x1="0" y1="0" x2="1" y2="1">
                                 <stop offset="0" stopColor="#f3dc93" />
@@ -755,11 +766,12 @@ export default function Tasbih() {
                             </radialGradient>
                         </defs>
                         {/* track + progress ring (starts at the top, runs clockwise) */}
-                        <circle r={GR} fill="none" stroke="#fff" strokeOpacity="0.09" strokeWidth="3" />
+                        <circle r={GR} fill="none" stroke="currentColor" strokeOpacity="0.09" strokeWidth="3" />
                         {frac > 0 && (
-                            <circle r={GR} pathLength="100" fill="none" stroke="url(#tbArc)" strokeWidth="3" strokeLinecap="round"
+                            <circle r={GR} pathLength="100" fill="none" stroke="url(#tbArc)" strokeWidth="4" strokeLinecap="round"
                                 strokeDasharray={`${frac * 100} 100`} transform="rotate(-90)"
-                                style={{ filter: "drop-shadow(0 0 4px rgba(250,204,21,0.55))", transition: "stroke-dasharray 200ms ease" }} />
+                                className="[filter:drop-shadow(0_0_5px_rgba(250,204,21,0.7))] light:[stroke-width:5] light:[filter:drop-shadow(0_0_4px_rgba(184,144,31,0.8))_saturate(1.4)_brightness(0.85)]"
+                                style={{ transition: "stroke-dasharray 200ms ease" }} />
                         )}
                         <circle r={GR + 8} fill="none" stroke="#c9a43a" strokeOpacity="0.4" strokeWidth="0.7" />
                         {ticks}
@@ -797,28 +809,7 @@ export default function Tasbih() {
 
                 {/* Large tappable area */}
                 <div className="flex flex-col items-center gap-6 w-full">
-                    <button
-                        data-no-touch-fx
-                        onClick={() => increment()}
-                        onPointerDown={startPress}
-                        onTouchStart={startPress}
-                        aria-disabled={!allowFreeCounting && target <= 0}
-                        aria-label="Increment Tasbih"
-                        className="relative rounded-full focus:outline-none tb-bezel"
-                        title="Tap to increment"
-                    >
-                        <span
-                            onAnimationEnd={() => setPressing(false)}
-                            style={{ animation: pressing ? 'pressAnim 260ms cubic-bezier(.2,.9,.3,1)' : 'none' }}
-                            ref={tapInnerRef}
-                            className={
-                                "relative flex items-center justify-center w-32 h-32 rounded-full overflow-hidden " +
-                                'tb-dome text-white'
-                            }
-                        >
-                            <PiFingerprint className="relative h-16 w-16 text-white/90 drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]" />
-                        </span>
-                    </button>
+                    {tapButton}
 
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-base-content/80">
                         <span className="h-px w-8 bg-gradient-to-r from-transparent to-yellow-500/70" />
@@ -1033,9 +1024,9 @@ export default function Tasbih() {
 
 
             {/* Durood history list */}
-            <div className="w-full max-w-3xl mt-6 mb-14 p-6">
+            <div className="w-full max-w-3xl mt-6 mb-14 px-4 flex flex-col gap-4">
                 <button
-                    className="btn btn-sm btn-primary mb-4"
+                    className="btn btn-primary w-full"
                     onClick={() => submitCount(count)}
                     disabled={submitting}
                     aria-label="Register Durood"
@@ -1046,21 +1037,23 @@ export default function Tasbih() {
                         'Submit Durood Sharif'
                     )}
                 </button>
-                <h3 className="text-lg font-bold mb-4 text-primary">
-                    <span>Durood History</span>
-                    <button
-                        className="btn btn-ghost btn-sm text-error border border-error hover:bg-error/10 float-right"
-                        style={{ float: "right" }}
-                        aria-label="Clear History"
-                        onClick={() => setShowClearHistoryConfirm(true)}
-                    >
-                        Delete History
-                    </button>
-                </h3>
+                <div className="rh-card p-4">
+                <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-lg font-bold text-primary" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>Durood History</h3>
+                    {history.length > 0 && (
+                        <button
+                            className="btn btn-ghost btn-sm btn-circle text-base-content/60"
+                            aria-label="Clear History"
+                            onClick={() => setShowClearHistoryConfirm(true)}
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </button>
+                    )}
+                </div>
                 {history.length === 0 ? (
-                    <div className="text-center text-base text-primary/70">
-                        No history yet. Register your durood to see it here.
-                    </div>
+                    <p className="py-6 text-center text-sm text-base-content/60">
+                        No history yet. Submit your durood to see it here.
+                    </p>
                 ) : (
                     <>
                         {/* Desktop / Tablet: scrollable fixed table to avoid layout shift */}
@@ -1181,6 +1174,7 @@ export default function Tasbih() {
                         </div>
                     </>
                 )}
+                </div>
             </div>
 
             {/* Delete confirmation modal */}
