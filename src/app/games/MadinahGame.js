@@ -142,12 +142,17 @@ export default function MadinahGame({ onDone, onExit }) {
             areaClassName="bg-gradient-to-b from-[#002d0a] via-[#011f08] to-[#020f05] light:from-[#eef6ef] light:via-[#f8f2e3] light:to-[#efe2bf]" // dark: matches the Madina artwork's green
         >
             <div className="absolute inset-0 flex flex-col pointer-events-none">
+                {/* sand dunes: stretched edge to edge across the whole screen, behind the road and text */}
+                <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 w-full h-[24%]" aria-hidden="true">
+                    <path d="M0 30 L0 14 Q18 4 38 12 T78 8 T100 4 L100 30 Z" className="fill-[#3a2f1a]/60 light:fill-[#e8d9b0]/70" />
+                    <path d="M0 30 L0 22 Q25 14 50 21 T100 18 L100 30 Z" className="fill-[#4a3c20]/60 light:fill-[#dcc890]/70" />
+                </svg>
                 <div className="shrink-0 pt-3 text-center">
                     <p dir="rtl" lang="ar" style={{ ...AR_FONT, color: "#f5e6b8" }} className="text-2xl font-bold light:!text-secondary">{DUROOD.ar}</p>
                     <p className="text-xs text-white/60 light:text-base-content/60 mt-0.5">{DUROOD.en}</p>
                 </div>
 
-                <svg viewBox="0 0 100 170" preserveAspectRatio="xMidYMid meet" className="flex-1 w-full min-h-0" aria-hidden="true">
+                <svg viewBox="0 0 100 170" preserveAspectRatio="xMidYMid meet" className="relative flex-1 w-full min-h-0" aria-hidden="true">
                     <defs>
                         <mask id="rh-travelled" maskUnits="userSpaceOnUse">
                             <path key={round} d={ROAD} fill="none" stroke="#fff" strokeWidth="6" strokeDasharray={len || 1} style={{ strokeDashoffset: (len || 1) * (1 - progress), transition: "stroke-dashoffset 0.5s ease" }} />
@@ -163,9 +168,6 @@ export default function MadinahGame({ onDone, onExit }) {
                         <circle key={i} cx={x} cy={y} r="0.6" className="fill-white/80 light:fill-transparent" style={{ animation: `rh-twinkle ${1.6 + (i % 4) * 0.5}s ease-in-out infinite alternate` }} />
                     ))}
 
-                    {/* sand dunes */}
-                    <path d="M0 170 L0 156 Q18 146 38 154 T78 150 T100 146 L100 170 Z" className="fill-[#3a2f1a]/60 light:fill-[#e8d9b0]/70" />
-                    <path d="M0 170 L0 164 Q25 156 50 163 T100 160 L100 170 Z" className="fill-[#4a3c20]/60 light:fill-[#dcc890]/70" />
 
                     {PALMS.map(([x, y, s], i) => <Palm key={i} x={x} y={y} s={s} i={i} />)}
 
@@ -243,7 +245,7 @@ export default function MadinahGame({ onDone, onExit }) {
                     </g>
                 </svg>
 
-                <div className="shrink-0 pb-10 px-5 text-center">
+                <div className="relative shrink-0 pb-10 px-5 text-center">
                     {arrived ? (
                         <>
                             <p className="text-yellow-300 light:text-secondary font-bold text-base leading-snug break-words">MashaAllah! Madina Sharif pahunch gaye</p>
