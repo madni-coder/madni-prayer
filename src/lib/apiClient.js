@@ -66,7 +66,9 @@ apiClient.interceptors.response.use(
     (error) => {
         const networkFailure = !error?.response && !axios.isCancel(error);
         // Themed app toast (globals.css "Toasts"); toastId dedupes parallel failures.
-        if (networkFailure) toast.warn("Please turn on your internet", { toastId: "offline", autoClose: 3000 });
+        // Not on the home page: its calls are background prefetches, the toast belongs to pages that use the data.
+        const onHome = typeof location !== "undefined" && /^\/(index\.html)?$/.test(location.pathname);
+        if (networkFailure && !onHome) toast.warn("Please turn on your internet", { toastId: "offline", autoClose: 3000 });
         if (networkFailure && isGet(error.config) && typeof localStorage !== "undefined") {
             try {
                 const cached = localStorage.getItem(cacheKey(error.config));
