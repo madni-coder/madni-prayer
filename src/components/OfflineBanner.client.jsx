@@ -1,33 +1,33 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { toast } from "react-toastify";
 import { WifiOff } from "lucide-react";
 
-// Small bar shown while the device has no connection. Pages keep working on
+// One-line 3s toast when the device goes offline. Pages keep working on
 // saved data (see the offline cache in src/lib/apiClient.js).
+// Styled by .rh-offline-toast in globals.css (works in forest + rh-light).
 export default function OfflineBanner() {
-    const [offline, setOffline] = useState(false);
-
     useEffect(() => {
-        const update = () => setOffline(!navigator.onLine);
-        update();
-        window.addEventListener("online", update);
-        window.addEventListener("offline", update);
-        return () => {
-            window.removeEventListener("online", update);
-            window.removeEventListener("offline", update);
-        };
+        const show = () =>
+            toast(
+                <span className="flex items-center gap-2.5">
+                    <span className="rh-offline-icon"><WifiOff size={15} strokeWidth={2.5} /></span>
+                    <span>Please turn on your internet</span>
+                </span>,
+                {
+                    toastId: "offline",
+                    autoClose: 3000,
+                    position: "top-center",
+                    hideProgressBar: true,
+                    closeButton: false,
+                    icon: false,
+                    className: "rh-offline-toast",
+                }
+            );
+        if (!navigator.onLine) show();
+        window.addEventListener("offline", show);
+        return () => window.removeEventListener("offline", show);
     }, []);
 
-    if (!offline) return null;
-
-    return (
-        <div
-            role="status"
-            className="fixed inset-x-0 bottom-0 z-[110] flex items-center justify-center gap-2 bg-warning px-3 pt-2 text-center text-xs font-medium text-warning-content"
-            style={{ paddingBottom: "calc(0.5rem + env(safe-area-inset-bottom, 0px))" }}
-        >
-            <WifiOff size={14} className="shrink-0" />
-            <span>You are offline. Showing saved data — turn on internet for the latest updates.</span>
-        </div>
-    );
+    return null;
 }

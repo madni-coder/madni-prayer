@@ -118,10 +118,11 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
         // Then check GPS silently; if the user has moved (~5 km), switch city automatically.
         getLocation()
             .then(async ({ lat, lon }) => {
+                console.log("[widget] gps", lat, lon, "saved", saved.lat, saved.lon);
                 if (Math.abs(lat - saved.lat) < 0.05 && Math.abs(lon - saved.lon) < 0.05) return;
                 save(lat, lon, (await reverseName(lat, lon)) || "Current Location", true);
             })
-            .catch(() => { });
+            .catch((e) => console.warn("[widget] gps failed", e));
         return () => clearInterval(t);
     }, []);
 

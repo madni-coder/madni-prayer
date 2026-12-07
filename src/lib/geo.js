@@ -16,6 +16,7 @@ async function getNativeLocation() {
         const pos = await getCurrentPosition({ enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
         return { lat: pos.coords.latitude, lon: pos.coords.longitude };
     } catch (e) {
+        console.warn("[geo] native failed", e);
         // Not in Tauri or plugin unavailable — fall back to browser API
         return null;
     }

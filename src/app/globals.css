@@ -769,3 +769,34 @@ textarea:focus {
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
 }
 [data-theme=rh-light] .Toastify__toast-theme--dark .Toastify__close-button { color: #1f2937; opacity: 0.4; }
+
+/* Offline toast (OfflineBanner.client.jsx): compact pill, DaisyUI tokens so it
+   follows forest (dark) and rh-light automatically. */
+.Toastify__toast.rh-offline-toast {
+    width: fit-content;
+    max-width: calc(100vw - 2rem);
+    min-height: 0;
+    margin: 0.25rem auto;
+    padding: 0.55rem 1.1rem 0.55rem 0.55rem;
+    border-radius: 9999px;
+    background: var(--color-base-200);
+    color: var(--color-base-content);
+    border: 1px solid color-mix(in oklab, var(--color-warning) 45%, transparent);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+[data-theme=rh-light] .Toastify__toast.rh-offline-toast {
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+}
+.rh-offline-icon {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--color-warning) 18%, transparent);
+    color: var(--color-warning);
+}
+[data-theme=rh-light] .rh-offline-icon { color: #b8901f; }
