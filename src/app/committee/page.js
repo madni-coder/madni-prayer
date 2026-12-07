@@ -13,7 +13,6 @@ export default function MasjidCommitteeLogin() {
     const [message, setMessage] = useState(null);
     const router = useRouter();
     const [initializing, setInitializing] = useState(true);
-    const [theme, setTheme] = useState("dark");
 
     // If user already logged in (saved in localStorage), redirect to event updates
     useEffect(() => {
@@ -34,29 +33,6 @@ export default function MasjidCommitteeLogin() {
             setInitializing(false);
         }
     }, [router]);
-
-    // initialize theme from localStorage or prefers-color-scheme
-    useEffect(() => {
-        try {
-            if (typeof window === "undefined") return;
-            const stored = window.localStorage.getItem("site-theme");
-            if (stored) setTheme(stored);
-            else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) setTheme("dark");
-            else setTheme("light");
-        } catch (e) {
-            setTheme("dark");
-        }
-    }, []);
-
-    useEffect(() => {
-        try {
-            if (typeof document !== "undefined") {
-                // Use DaisyUI theme via data-theme attribute on <html>
-                document.documentElement.setAttribute("data-theme", theme);
-                window.localStorage.setItem("site-theme", theme);
-            }
-        } catch (e) { }
-    }, [theme]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
