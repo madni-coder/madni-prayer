@@ -19,6 +19,8 @@ pub fn run() {
     // classes under the same package, which caused a dex-merge conflict
     // when both plugins were registered together.
     .plugin(tauri_plugin_notifications::init())
+    // Speech-to-text for the Zikr Bolo game (Android WebView has no Web Speech API).
+    .plugin(tauri_plugin_stt::init())
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(

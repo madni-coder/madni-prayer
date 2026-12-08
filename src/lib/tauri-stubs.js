@@ -26,6 +26,11 @@ export const watchPosition = async () => null;
 export const requestPermissions = async () => ({ location: 'denied' });
 export const platform = () => null;
 
+// Speech-to-text (tauri-plugin-stt-api, Zikr Bolo game)
+export const isAvailable = async () => ({ available: false });
+export const startListening = async () => {};
+export const stopListening = async () => {};
+
 // @tauri-apps/api/core (OTA updater)
 export const invoke = async () => { throw new Error('Tauri IPC unavailable outside Tauri'); };
 
