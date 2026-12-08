@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import PageHeader from "../../components/PageHeader.client";
 import axios from "axios";
 import { useRouter } from "next/navigation";
@@ -172,7 +172,7 @@ export default function Page() {
     useEffect(() => {
         if (!showReader) return;
         const onKey = (e) => {
-            if (e.key === "Escape") setShowReader(false);
+            if (e.key === "Escape") closeReader();
         };
         window.addEventListener("keydown", onKey);
         setIsLight(document.documentElement.dataset.theme === "rh-light");
@@ -224,9 +224,31 @@ export default function Page() {
         setIsLight((v) => !v);
     };
 
+    // The reader is a modal, not a route. Give it its own history entry so the
+    // Android back button / back gesture closes it instead of leaving /quran.
+    const readerHistoryRef = useRef(false);
+    useEffect(() => {
+        if (!showReader) return;
+        if (!readerHistoryRef.current) {
+            window.history.pushState(null, "", window.location.href);
+            readerHistoryRef.current = true;
+        }
+        const onPop = () => {
+            readerHistoryRef.current = false;
+            setShowReader(false);
+            setZoom(1);
+        };
+        window.addEventListener("popstate", onPop);
+        return () => window.removeEventListener("popstate", onPop);
+    }, [showReader]);
+
+    // Close button / Escape: pop our entry (→ onPop closes the reader)
     const closeReader = () => {
-        setShowReader(false);
-        setZoom(1);
+        if (readerHistoryRef.current) window.history.back();
+        else {
+            setShowReader(false);
+            setZoom(1);
+        }
     };
 
     const isKanzul = (currentTitle || "").toLowerCase().includes("kanzul");
