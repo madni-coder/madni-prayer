@@ -13,6 +13,8 @@ if (!supabaseUrl || !supabaseKey) {
 
 // Para/Surah PDFs live on R2 (Supabase egress quota exceeded). Falls back to Supabase if unknown.
 const R2 = process.env.R2_MEDIA_PUBLIC_URL || "https://pub-3940331e1dd54735b93d1b27c34afd3b.r2.dev";
+// Para N = HD scan Quran/ChapterNN.pdf (old compressed quran-pdfs/para-N.pdf kept on R2, unused).
+const paraUrl = (id) => `${R2}/Quran/Chapter${String(id).padStart(2, "0")}.pdf`;
 
 export async function GET(request) {
     try {
@@ -61,13 +63,13 @@ export async function GET(request) {
             
             return {
                 ...file,
-                fileUrl: file.id >= 1 && file.id <= 30 ? `${R2}/quran-pdfs/para-${file.id}.pdf` : fullUrl,
+                fileUrl: file.id >= 1 && file.id <= 30 ? paraUrl(file.id) : fullUrl,
             };
         });
         
         // Paras 1–30 always live on R2, so don't depend on FileTable rows existing.
         for (let id = 1; id <= 30; id++) {
-            if (!files.some((f) => f.id === id)) files.push({ id, fileUrl: `${R2}/quran-pdfs/para-${id}.pdf` });
+            if (!files.some((f) => f.id === id)) files.push({ id, fileUrl: paraUrl(id) });
         }
         files.sort((a, b) => a.id - b.id);
 
