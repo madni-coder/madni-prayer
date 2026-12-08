@@ -221,7 +221,7 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
 
     return (
         <div
-            className="bg-gradient-to-b from-rh-surface-green to-rh-surface light:bg-none light:bg-[#faf6ea]"
+            className="bg-base-100 light:bg-[#faf6ea]"
             style={{
                 width: "100%",
                 height: isStandalone ? "100svh" : "100%",

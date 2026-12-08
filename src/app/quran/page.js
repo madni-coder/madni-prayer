@@ -504,9 +504,9 @@ export default function Page() {
 
                 {/* In-app full-window reader modal (mobile/tablet/web responsive) */}
                 {showReader && (
-                    <div className="fixed inset-0 z-[120] bg-rh-surface light:bg-[#faf6ea]">
+                    <div className="fixed inset-0 z-[120] bg-base-100 light:bg-[#faf6ea]">
                         <div className="flex flex-col h-screen w-screen">
-                            <header className="flex items-center justify-between px-3 py-3 bg-rh-surface-green light:bg-[#faf6ea] border-b border-primary/20 light:border-black/10 mt-10">
+                            <header className="flex items-center justify-between px-3 py-3 bg-base-100 light:bg-[#faf6ea] border-b border-primary/20 light:border-black/10 mt-10">
                                 <div className="flex-1 min-w-0 mr-3">
                                     <span className="rh-heading text-primary font-bold text-lg leading-snug block truncate">
                                         {currentTitle || `Para ${currentPara ?? 2}`}
