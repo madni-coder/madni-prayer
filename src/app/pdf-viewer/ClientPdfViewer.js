@@ -25,6 +25,10 @@ async function renderInkMask(page) {
     return canvas.toDataURL("image/png");
 }
 
+// Para/Surah PDFs are small and bundled → render every page up front.
+// ponytail: above this, pages render on scroll so a big PDF can't run the WebView out of memory.
+const EAGER_MAX_PAGES = 120;
+
 export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
     const router = useRouter();
     const searchParams = useSearchParams?.();
@@ -95,7 +99,6 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
             try {
                 const pdfjsPath = "/pdfjs/pdf.min.mjs";
                 const workerPath = "/pdfjs/pdf.worker.min.mjs";
-                setLoadingProgress(10);
 
                 let pdfjsLib;
                 try {
@@ -107,8 +110,10 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
                 if (pdfjsLib.GlobalWorkerOptions) {
                     pdfjsLib.GlobalWorkerOptions.workerSrc = workerPath;
                 }
-                setLoadingProgress(30);
+                if (cancelled) return;
+                setLoadingProgress(5);
 
+                // Real progress: read the file in chunks (5% → 60%)
                 const resp = await fetch(url, {
                     method: "GET",
                     credentials: "same-origin",
@@ -116,36 +121,72 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
                 });
                 if (!resp.ok)
                     throw new Error(`Failed to fetch PDF: ${resp.status} ${resp.statusText}`);
-                const arrayBuffer = await resp.arrayBuffer();
+                const size = Number(resp.headers.get("content-length")) || 0;
+                let data;
+                if (resp.body && size) {
+                    const reader = resp.body.getReader();
+                    const chunks = [];
+                    let got = 0;
+                    for (;;) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        if (cancelled) { reader.cancel(); return; }
+                        chunks.push(value);
+                        got += value.length;
+                        setLoadingProgress(5 + Math.round(Math.min(1, got / size) * 55));
+                    }
+                    data = new Uint8Array(got);
+                    let off = 0;
+                    for (const c of chunks) { data.set(c, off); off += c.length; }
+                } else {
+                    data = new Uint8Array(await resp.arrayBuffer()); // no size → can't track
+                }
+                if (cancelled) return;
                 setLoadingProgress(60);
 
-                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                const pdf = await pdfjsLib.getDocument({ data }).promise;
                 if (cancelled) return;
+                setLoadingProgress(65);
 
                 const totalPagesCount = pdf.numPages;
                 setTotalPages(totalPagesCount);
                 setPdfDoc(pdf);
+                pageRefsRef.current = {};
 
                 const pageArray = new Array(totalPagesCount).fill(null);
-                setPages(pageArray);
-                setLoadingProgress(100);
-
-                const initialCount = Math.min(totalPagesCount, 3);
-                const newRendered = new Set();
-                for (let i = 1; i <= initialCount; i++) {
+                const done = new Set();
+                const renderInto = async (i) => {
                     try {
                         pageArray[i - 1] = await renderInkMask(await pdf.getPage(i));
-                        newRendered.add(i);
+                        done.add(i);
                     } catch (pe) {
                         console.error(`Error rendering page ${i}:`, pe);
                     }
-                }
+                };
 
-                pageRefsRef.current = {};
+                // Loader stays until the first 2 pages are drawn (65% → 100%)
+                const initialCount = Math.min(totalPagesCount, 2);
+                for (let i = 1; i <= initialCount; i++) {
+                    setCurrentPage(i);
+                    await renderInto(i);
+                    if (cancelled) return;
+                    setLoadingProgress(65 + Math.round((i / initialCount) * 35));
+                }
                 setPages([...pageArray]);
-                setRenderedPages(newRendered);
-                renderedPagesRef.current = newRendered;
-                setCurrentPage(initialCount >= 1 ? 1 : 0);
+                setRenderedPages(new Set(done));
+                renderedPagesRef.current = done;
+                setLoading(false);
+
+                // Then draw every remaining page right away (file is already in
+                // memory). Huge PDFs (Kanzul Imaan) stay lazy via the observer below.
+                if (totalPagesCount <= EAGER_MAX_PAGES) {
+                    for (let i = initialCount + 1; i <= totalPagesCount; i++) {
+                        await renderInto(i);
+                        if (cancelled) return;
+                        setPages([...pageArray]);
+                    }
+                    setRenderedPages(new Set(done));
+                }
             } catch (e) {
                 console.error("PDF render error:", e);
                 setErr(e.message || String(e));
@@ -184,7 +225,7 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
 
     // ── Intersection observer for lazy loading ─────────────────────────────────
     useEffect(() => {
-        if (!pdfDoc) return;
+        if (!pdfDoc || totalPages <= EAGER_MAX_PAGES) return;
         observerRef.current = new IntersectionObserver(
             (entries) =>
                 entries.forEach((entry) => {
@@ -196,7 +237,7 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
                 }),
             { rootMargin: "500px" }
         );
-        return () => observerRef.current?.disconnect();
+        return () => { observerRef.current?.disconnect(); observerRef.current = null; };
     }, [pdfDoc, totalPages, renderPage]);
 
     useEffect(() => {
@@ -273,16 +314,16 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
                 isVisible={loading}
                 progress={loadingProgress}
                 title={
-                    loadingProgress < 30
+                    loadingProgress < 60
                         ? "Loading Quran PDF..."
-                        : loadingProgress < 40
+                        : loadingProgress < 65
                         ? "Preparing Document..."
                         : "Rendering Pages..."
                 }
                 subtitle={
-                    loadingProgress < 30
+                    loadingProgress < 60
                         ? "Please wait while we fetch the PDF file"
-                        : loadingProgress < 40
+                        : loadingProgress < 65
                         ? "Processing the document for viewing"
                         : totalPages > 0
                         ? `Rendering page ${currentPage} of ${totalPages}`
