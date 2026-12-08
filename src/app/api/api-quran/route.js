@@ -65,6 +65,12 @@ export async function GET(request) {
             };
         });
         
+        // Paras 1–30 always live on R2, so don't depend on FileTable rows existing.
+        for (let id = 1; id <= 30; id++) {
+            if (!files.some((f) => f.id === id)) files.push({ id, fileUrl: `${R2}/quran-pdfs/para-${id}.pdf` });
+        }
+        files.sort((a, b) => a.id - b.id);
+
         console.log('[api-quran] Returning para files:', files.length);
         if (files.length > 0) {
             console.log('[api-quran] Sample constructed URL:', files[0]?.fileUrl);

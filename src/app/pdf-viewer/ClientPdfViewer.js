@@ -3,6 +3,28 @@ import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import QuranLoader from "../../components/QuranLoader";
 
+// Render a PDF page and keep only its ink: paper → transparent, ink → opaque.
+// The result is used as a CSS mask over the theme text colour, so the page
+// looks like an app screen and follows dark/light mode with no re-render.
+async function renderInkMask(page) {
+    const viewport = page.getViewport({ scale: 1.5 });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+        const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        // luminance ≥ 235 (paper) → clear, ≤ 60 (ink) → solid, smooth in between
+        d[i + 3] = Math.max(0, Math.min(255, ((235 - l) * 255) / 175));
+        d[i] = d[i + 1] = d[i + 2] = 0;
+    }
+    ctx.putImageData(img, 0, 0);
+    return canvas.toDataURL("image/png");
+}
+
 export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
     const router = useRouter();
     const searchParams = useSearchParams?.();
@@ -112,15 +134,7 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
                 const newRendered = new Set();
                 for (let i = 1; i <= initialCount; i++) {
                     try {
-                        const page = await pdf.getPage(i);
-                        const viewport = page.getViewport({ scale: 1.5 });
-                        const canvas = document.createElement("canvas");
-                        canvas.width = Math.floor(viewport.width);
-                        canvas.height = Math.floor(viewport.height);
-                        await page
-                            .render({ canvasContext: canvas.getContext("2d"), viewport })
-                            .promise;
-                        pageArray[i - 1] = canvas.toDataURL("image/jpeg", 0.9);
+                        pageArray[i - 1] = await renderInkMask(await pdf.getPage(i));
                         newRendered.add(i);
                     } catch (pe) {
                         console.error(`Error rendering page ${i}:`, pe);
@@ -149,15 +163,7 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
         async (pageNum) => {
             if (!pdfDoc || renderedPagesRef.current.has(pageNum)) return;
             try {
-                const page = await pdfDoc.getPage(pageNum);
-                const viewport = page.getViewport({ scale: 1.5 });
-                const canvas = document.createElement("canvas");
-                canvas.width = Math.floor(viewport.width);
-                canvas.height = Math.floor(viewport.height);
-                await page
-                    .render({ canvasContext: canvas.getContext("2d"), viewport })
-                    .promise;
-                const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+                const dataUrl = await renderInkMask(await pdfDoc.getPage(pageNum));
                 setPages((prev) => {
                     const n = [...prev];
                     n[pageNum - 1] = dataUrl;
@@ -215,10 +221,10 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
 
     return (
         <div
+            className="bg-gradient-to-b from-rh-surface-green to-rh-surface light:bg-none light:bg-[#faf6ea]"
             style={{
                 width: "100%",
                 height: isStandalone ? "100svh" : "100%",
-                background: "#000",
                 display: "flex",
                 flexDirection: "column",
             }}
@@ -231,8 +237,8 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
                         alignItems: "center",
                         justifyContent: "space-between",
                         padding: "10px 16px",
-                        background: "var(--fallback-b2,oklch(var(--b2)/1))",
-                        borderBottom: "1px solid var(--fallback-b3,oklch(var(--b3)/1))",
+                        background: "inherit",
+                        borderBottom: "1px solid color-mix(in oklab, var(--color-primary) 20%, transparent)",
                         position: "sticky",
                         top: 0,
                         zIndex: 10,
@@ -240,6 +246,7 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
                     }}
                 >
                     <span
+                        className="text-primary"
                         style={{
                             fontWeight: 600,
                             fontSize: 17,
@@ -285,7 +292,7 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
 
             {err ? (
                 <div style={{ padding: 24, textAlign: "center" }}>
-                    <div style={{ color: "#f87171", marginBottom: 16 }}>
+                    <div className="text-error" style={{ marginBottom: 16 }}>
                         <p style={{ fontWeight: 600, marginBottom: 8 }}>
                             Unable to display PDF
                         </p>
@@ -307,7 +314,6 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
                         overflowX: isZoomed ? "auto" : "hidden",
                         overflowY: "auto",
                         WebkitOverflowScrolling: "touch",
-                        background: "#000",
                     }}
                 >
                     <div
@@ -315,6 +321,7 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
                             display: "flex",
                             flexDirection: "column",
                             alignItems: "center",
+                            padding: "8px 0 24px",
                             minWidth: isZoomed ? imageWidth : "100%",
                         }}
                     >
@@ -323,31 +330,39 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
                                 key={idx}
                                 ref={(el) => (pageRefsRef.current[idx] = el)}
                                 data-page={idx + 1}
+                                className="border-b border-primary/15 light:border-black/10 last:border-b-0"
                                 style={{
                                     width: "100%",
                                     display: "flex",
                                     alignItems: "center",
                                     justifyContent: "center",
-                                    background: "#000",
+                                    padding: "12px 0",
                                     minHeight: dataUrl ? "auto" : "100vh",
                                 }}
                             >
                                 {dataUrl ? (
-                                    <img
-                                        src={dataUrl}
-                                        alt={`page-${idx + 1}`}
+                                    // ink mask painted in the theme text colour; the hidden
+                                    // <img> only gives the box its height
+                                    <div
+                                        className="bg-white light:bg-[#111]"
                                         style={{
                                             // width drives zoom — layout reflows so pages never overlap
                                             width: imageWidth,
-                                            height: "auto",
-                                            display: "block",
+                                            WebkitMaskImage: `url("${dataUrl}")`,
+                                            maskImage: `url("${dataUrl}")`,
+                                            WebkitMaskSize: "100% 100%",
+                                            maskSize: "100% 100%",
                                         }}
-                                        draggable={false}
-                                    />
-                                ) : (
-                                    <div
-                                        style={{ color: "rgba(255,255,255,0.3)", padding: 24 }}
                                     >
+                                        <img
+                                            src={dataUrl}
+                                            alt={`page-${idx + 1}`}
+                                            style={{ width: "100%", height: "auto", display: "block", opacity: 0 }}
+                                            draggable={false}
+                                        />
+                                    </div>
+                                ) : (
+                                    <div className="text-base-content/40" style={{ padding: 24 }}>
                                         Page {idx + 1}
                                     </div>
                                 )}

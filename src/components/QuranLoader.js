@@ -10,8 +10,8 @@ const QuranLoader = ({
     if (!isVisible) return null;
 
     return (
-        <div className="fixed inset-0 z-[150] bg-black bg-opacity-90 backdrop-blur-sm flex items-center justify-center">
-            <div className="bg-base-200 rounded-3xl p-8 max-w-sm w-full mx-4 shadow-2xl border border-primary/20">
+        <div className="fixed inset-0 z-[150] bg-base-100 light:bg-base-200 flex items-center justify-center">
+            <div className="p-8 max-w-sm w-full mx-4">
                 {/* Islamic Pattern Decoration */}
                 <div className="flex justify-center mb-6">
                     <div className="relative">
@@ -55,7 +55,7 @@ const QuranLoader = ({
                     <div className="w-full bg-base-300 rounded-full h-3 overflow-hidden shadow-inner">
                         {/* Progress bar fill */}
                         <div
-                            className="h-full bg-gradient-to-r from-primary to-primary-focus rounded-full transition-all duration-300 ease-out relative overflow-hidden"
+                            className="h-full bg-gradient-to-r from-primary to-primary/70 rounded-full transition-all duration-300 ease-out relative overflow-hidden"
                             style={{ width: `${Math.min(progress, 100)}%` }}
                         >
                             {/* Shimmer effect */}

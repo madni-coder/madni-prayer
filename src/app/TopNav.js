@@ -183,6 +183,14 @@ export default function TopNav() {
             );
         }).catch(() => { });
     };
+    // Other screens (e.g. the Quran reader) toggle via
+    // window.dispatchEvent(new CustomEvent("rh-toggle-theme", { detail: buttonEl }))
+    // so the saved choice, this icon and the animation stay in one place.
+    React.useEffect(() => {
+        const onToggle = (ev) => toggleHomeTheme({ currentTarget: ev.detail || document.body });
+        window.addEventListener("rh-toggle-theme", onToggle);
+        return () => window.removeEventListener("rh-toggle-theme", onToggle);
+    });
 
     // Hide only on admin pages and login page
     const isAdmin = pathname.startsWith("/admin");

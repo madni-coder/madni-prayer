@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import apiClient from "../../lib/apiClient";
 import ClientPdfViewer from "../pdf-viewer/ClientPdfViewer";
 import surahs from "./surahs.json";
+import { Sun, Moon } from "lucide-react";
 
 // Detect Tauri environment
 const isTauri = process.env.NEXT_PUBLIC_TAURI_BUILD === "1";
@@ -94,6 +95,7 @@ export default function Page() {
     const [zoom, setZoom] = useState(1);
     const [currentObjectUrl, setCurrentObjectUrl] = useState(null);
     const [kanzulLoading, setKanzulLoading] = useState(false);
+    const [isLight, setIsLight] = useState(false);
     const router = useRouter();
 
     // Theme note: allow user to record how many para they completed
@@ -173,6 +175,7 @@ export default function Page() {
             if (e.key === "Escape") setShowReader(false);
         };
         window.addEventListener("keydown", onKey);
+        setIsLight(document.documentElement.dataset.theme === "rh-light");
         const prevOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         // mark body so global CSS can hide fixed bottom nav
@@ -213,6 +216,12 @@ export default function Page() {
             console.error("Error opening surah:", error);
             alert(`Error loading surah PDF: ${error.message || 'Unknown error'}. Please check your connection.`);
         }
+    };
+
+    // TopNav owns the theme (saved choice + animation); ask it to flip.
+    const toggleTheme = (e) => {
+        window.dispatchEvent(new CustomEvent("rh-toggle-theme", { detail: e.currentTarget }));
+        setIsLight((v) => !v);
     };
 
     const closeReader = () => {
@@ -495,18 +504,25 @@ export default function Page() {
 
                 {/* In-app full-window reader modal (mobile/tablet/web responsive) */}
                 {showReader && (
-                    <div className="fixed inset-0 z-[120] bg-black bg-opacity-80">
+                    <div className="fixed inset-0 z-[120] bg-rh-surface light:bg-[#faf6ea]">
                         <div className="flex flex-col h-screen w-screen">
-                            <header className="flex items-center justify-between px-4 py-4 bg-base-200 border-b border-base-300 mt-10">
+                            <header className="flex items-center justify-between px-3 py-3 bg-rh-surface-green light:bg-[#faf6ea] border-b border-primary/20 light:border-black/10 mt-10">
                                 <div className="flex-1 min-w-0 mr-3">
-                                    <span className="font-bold text-lg leading-snug block">
+                                    <span className="rh-heading text-primary font-bold text-lg leading-snug block truncate">
                                         {currentTitle || `Para ${currentPara ?? 2}`}
                                     </span>
                                 </div>
-                                <div className="flex items-center gap-2 flex-shrink-0">
-                                    <button className="btn btn-sm" onClick={decreaseZoom} aria-label="Zoom out">−</button>
-                                    <div className="text-sm px-1 min-w-[44px] text-center">{Math.round(zoom * 100)}%</div>
-                                    <button className="btn btn-sm" onClick={increaseZoom} aria-label="Zoom in">+</button>
+                                <div className="flex items-center gap-1.5 flex-shrink-0">
+                                    <button
+                                        className="btn btn-sm btn-circle btn-ghost border border-primary/40 light:border-base-content/20"
+                                        onClick={toggleTheme}
+                                        aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
+                                    >
+                                        {isLight ? <Moon className="w-4 h-4 text-base-content" /> : <Sun className="w-4 h-4 text-yellow-400" />}
+                                    </button>
+                                    <button className="btn btn-sm btn-circle btn-outline btn-primary" onClick={decreaseZoom} aria-label="Zoom out">−</button>
+                                    <div className="text-sm font-semibold text-base-content/80 min-w-[40px] text-center tabular-nums">{Math.round(zoom * 100)}%</div>
+                                    <button className="btn btn-sm btn-circle btn-outline btn-primary" onClick={increaseZoom} aria-label="Zoom in">+</button>
                                     <button
                                         className="btn btn-sm btn-secondary rounded-full"
                                         onClick={closeReader}
@@ -515,7 +531,7 @@ export default function Page() {
                                     </button>
                                 </div>
                             </header>
-                            <main className="relative flex-1 min-h-0 bg-black" style={{ overflow: 'hidden' }}>
+                            <main className="relative flex-1 min-h-0" style={{ overflow: 'hidden' }}>
                                 <ClientPdfViewer file={readerUrl} zoom={zoom} />
                             </main>
                         </div>
