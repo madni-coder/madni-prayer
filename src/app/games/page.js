@@ -1,16 +1,18 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CircleDot, Star, Target, Route, Trophy, ChevronRight } from "lucide-react";
+import { CircleDot, Star, Target, Route, Trophy, ChevronRight, Mic } from "lucide-react";
 import PageHeader from "../../components/PageHeader.client";
 import { haptic } from "../../lib/haptics";
 import BubbleGame from "./BubbleGame";
 import StarGame from "./StarGame";
 import RhythmGame from "./RhythmGame";
 import MadinahGame from "./MadinahGame";
+import VoiceGame from "./VoiceGame";
 
-// Each game is a full-screen overlay: Comp({ onDone(score, max | null, stats), onExit }).
+// Each game is a full-screen overlay: Comp({ onDone(score, max | null, stats, label?), onExit }).
 const GAMES = [
+    { id: "voice", title: "Zikr Bolo", desc: "Zikr boliye — mic sunkar points dega", Icon: Mic, Comp: VoiceGame },
     { id: "bubbles", title: "Tasbeeh Bubbles", desc: "Girte bubbles ko tap karke zikr giniye", Icon: CircleDot, Comp: BubbleGame },
     { id: "stars", title: "Sitaron ki Raat", desc: "Girte sitare pakdiye, har sitara ek zikr", Icon: Star, Comp: StarGame },
     { id: "rhythm", title: "Tasbih-e-Fatima", desc: "Ring ke saath sahi waqt par tap — 33, 33, 34", Icon: Target, Comp: RhythmGame },
@@ -38,10 +40,10 @@ export default function GamesPage() {
         return () => window.removeEventListener("popstate", onPop);
     }, [open]);
     const close = () => window.history.back(); // pops the game entry → onPop closes it
-    const finish = (score, max, stats) => {
+    const finish = (score, max, stats, label) => {
         const prev = readBest(game.id);
         if (score > prev) localStorage.setItem(bestKey(game.id), String(score));
-        setResult({ score, max, stats, best: Math.max(prev, score), isNew: score > prev });
+        setResult({ score, max, stats, label, best: Math.max(prev, score), isNew: score > prev });
         haptic("medium");
     };
 
@@ -97,11 +99,11 @@ function BestLine({ id }) {
     );
 }
 
-function Result({ score, max, stats, best, isNew, onAgain, onExit }) {
+function Result({ score, max, stats, label, best, isNew, onAgain, onExit }) {
     return (
         <div className="p-6 rounded-2xl bg-base-100 border border-base-300 text-center">
             <Trophy className="w-12 h-12 mx-auto text-secondary" />
-            <p className="rh-label light:!text-secondary mt-3">{max != null ? "Your Score" : "Zikr Count"}</p>
+            <p className="rh-label light:!text-secondary mt-3">{label || (max != null ? "Your Score" : "Zikr Count")}</p>
             <p className="text-5xl font-bold text-primary tabular-nums mt-1">{score}{max != null && <span className="text-xl text-base-content/50"> / {max}</span>}</p>
             <p className="text-sm text-base-content/70 mt-3">{isNew ? "New best score — MashaAllah!" : `Best: ${best}`}</p>
             {stats?.length > 0 && (

@@ -20,6 +20,10 @@ const nextConfig = {
 
     skipTrailingSlashRedirect: true,
 
+    // `npm run dev` opened from a phone / Tauri dev build on the same Wi-Fi
+    // (http://<mac-lan-ip>:3000): allow its HMR + /_next requests.
+    allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*", "*.local"],
+
     // Persist Turbopack's compile cache in .next/ so restarting `npm run dev`
     // doesn't recompile everything from scratch (default-on from Next 16.1).
     experimental: { turbopackFileSystemCacheForDev: true },
