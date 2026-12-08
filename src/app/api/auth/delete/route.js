@@ -24,14 +24,16 @@ export async function OPTIONS() {
 export async function DELETE(request) {
     try {
         const body = await request.json();
-        const { email } = body;
+        const { id, email } = body;
 
-        if (!email) {
-            return corsResponse({ error: 'Email is required' }, { status: 400 });
+        if (!id && !email) {
+            return corsResponse({ error: 'User id or email is required' }, { status: 400 });
         }
+        // Phone-only accounts have no email, so newer clients send the id.
+        const where = id ? { id: Number(id) } : { email };
 
         // Verify user exists
-        const user = await prisma.user.findUnique({ where: { email } });
+        const user = await prisma.user.findUnique({ where });
         if (!user) {
             return corsResponse({ error: 'User not found' }, { status: 404 });
         }
@@ -47,10 +49,11 @@ export async function DELETE(request) {
         if (user.fullName) zikrDeleteConditions.push({ fullName: user.fullName });
 
         // Run deletes in a transaction: delete tasbih users, delete zikr rows, then delete user
+        // Never deleteMany({ where: {} }): with no name/mobile that would wipe everyone's rows.
         await prisma.$transaction([
-            prisma.tasbihUser.deleteMany({ where: deleteConditions.length ? { OR: deleteConditions } : {} }),
-            prisma.zikr.deleteMany({ where: zikrDeleteConditions.length ? { OR: zikrDeleteConditions } : {} }),
-            prisma.user.delete({ where: { email } })
+            ...(deleteConditions.length ? [prisma.tasbihUser.deleteMany({ where: { OR: deleteConditions } })] : []),
+            ...(zikrDeleteConditions.length ? [prisma.zikr.deleteMany({ where: { OR: zikrDeleteConditions } })] : []),
+            prisma.user.delete({ where: { id: user.id } })
         ]);
 
         return corsResponse({ message: 'User deleted' }, { status: 200 });

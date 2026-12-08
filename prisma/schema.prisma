@@ -100,18 +100,38 @@ model Zikr {
 }
 
 model User {
-  id         Int      @id @default(autoincrement())
-  email      String   @unique
-  password   String
-  gender     String
-  fullName   String
-  address    String?
-  areaMasjid String?
-  mobile     String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id           Int      @id @default(autoincrement())
+  email        String?  @unique // null for phone-OTP-only accounts
+  password     String? // legacy plaintext, no longer written; login uses passwordHash
+  passwordHash String? // scrypt "salt:hash" (lib/auth.js)
+  phone        String?  @unique // verified "+91XXXXXXXXXX" (phone OTP login)
+  gender       String
+  fullName     String
+  address      String?
+  areaMasjid   String?
+  mobile       String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@map("users")
+}
+
+// OTPs, OAuth app handoffs and failed-password records, all rate-limited by
+// (kind, target, created_at). Rows older than 2 days are purged on send.
+model AuthCode {
+  id        Int      @id @default(autoincrement())
+  kind      String // otp_login | otp_reset | handoff | pwfail
+  target    String // "+91…" phone, lowercase email, or handoff nonce
+  codeHash  String?  @map("code_hash") // null once used
+  payload   Json?
+  attempts  Int      @default(0)
+  ip        String?
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([kind, target, createdAt])
+  @@index([ip, createdAt])
+  @@map("auth_codes")
 }
 model LocalStore {
   id          Int      @id @default(autoincrement())

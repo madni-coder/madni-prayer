@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from "../../../../../lib/prisma";
 import { supabase } from "../../../../../lib/supabase";
+import { parseIdentifier, findUser, checkPassword, passwordBlocked, recordPasswordFail, clientIp, publicUser } from "../../../../../lib/auth";
 
 // ─── CORS helpers ─────────────────────────────────────────────────────────────
 const CORS_HEADERS = {
@@ -22,50 +23,48 @@ export async function OPTIONS() {
 }
 // ──────────────────────────────────────────────────────────────────────────────
 
+// POST { email | phone | identifier, password } → { message, user, session }.
+// Old app builds send { email, password }; keep that shape working.
+// Accounts with passwordHash (new signups / reset via OTP) are checked here;
+// older email accounts fall back to Supabase Auth.
 export async function POST(request) {
     try {
         const body = await request.json();
-        const { email, password } = body;
+        const { password } = body;
+        const raw = body.identifier ?? body.email ?? body.phone;
+        const id = parseIdentifier(raw);
 
-        // Validate required fields
-        if (!email || !password) {
-            return corsResponse({ error: 'Email and password are required' }, { status: 400 });
+        if (!raw || !password) {
+            return corsResponse({ error: 'Email/mobile and password are required' }, { status: 400 });
+        }
+        if (!id) {
+            return corsResponse({ error: 'Enter a valid email or 10-digit mobile number' }, { status: 400 });
+        }
+        if (await passwordBlocked(id.target)) {
+            return corsResponse({ error: 'Too many wrong attempts. Try again in 15 minutes or use Forgot Password.' }, { status: 429 });
         }
 
-        // Check if Supabase is configured
+        const user = await findUser(id);
+        const fail = async () => {
+            await recordPasswordFail(id.target, clientIp(request));
+            return corsResponse({ error: 'Invalid email/mobile or password' }, { status: 401 });
+        };
+
+        if (user?.passwordHash) {
+            if (!checkPassword(password, user.passwordHash)) return fail();
+            return corsResponse({ message: 'Login successful', user: publicUser(user), session: null }, { status: 200 });
+        }
+
+        // Legacy email accounts: password lives in Supabase Auth.
+        if (id.channel !== 'email' || !user?.email) return fail();
         if (!supabase) {
-            return corsResponse(
-                { error: 'Supabase authentication is not configured. Please add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to your .env file' },
-                { status: 500 }
-            );
+            return corsResponse({ error: 'Supabase authentication is not configured.' }, { status: 500 });
         }
-
-        // Login with Supabase Auth
-        const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-            email,
-            password,
-        });
-
-        if (authError) {
-            return corsResponse({ error: 'Invalid email or password' }, { status: 401 });
-        }
-
-        // Get user data from database
-        const user = await prisma.user.findUnique({ where: { email } });
-
-        if (!user) {
-            return corsResponse({ error: 'User not found in database' }, { status: 404 });
-        }
-
-        // Return user without password
-        const { password: _, ...userWithoutPassword } = user;
+        const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email: user.email, password });
+        if (authError) return fail();
 
         return corsResponse(
-            {
-                message: 'Login successful',
-                user: userWithoutPassword,
-                session: authData.session
-            },
+            { message: 'Login successful', user: publicUser(user), session: authData.session },
             { status: 200 }
         );
     } catch (error) {
