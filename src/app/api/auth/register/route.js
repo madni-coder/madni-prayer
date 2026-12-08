@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from "../../../../../lib/prisma";
 import { supabase } from "../../../../../lib/supabase";
-import { hashPassword, publicUser } from "../../../../../lib/auth";
 
 export async function POST(request) {
     try {
@@ -50,7 +49,7 @@ export async function POST(request) {
         const newUser = await prisma.user.create({
             data: {
                 email,
-                passwordHash: hashPassword(password),
+                password, // Save password in DB as well
                 gender: gender || "",
                 fullName,
                 address: address || null,
@@ -59,7 +58,8 @@ export async function POST(request) {
             },
         });
 
-        const userWithoutPassword = publicUser(newUser);
+        // Return user without password
+        const { password: _, ...userWithoutPassword } = newUser;
 
         return NextResponse.json(
             {
@@ -81,7 +81,7 @@ export async function POST(request) {
 export async function GET(request) {
     try {
         // Use server-side Prisma to read users (bypasses Supabase RLS/anon role issues)
-        const users = await prisma.user.findMany({ omit: { password: true, passwordHash: true } });
+        const users = await prisma.user.findMany();
         return NextResponse.json({ users }, { status: 200 });
     } catch (err) {
         console.error('Error fetching users from Supabase:', err);
@@ -100,7 +100,7 @@ export async function PATCH(request) {
             return NextResponse.json({ error: 'Missing id or email to identify user' }, { status: 400 });
         }
 
-        const where = id ? { id: Number(id) } : { email };
+        const where = id ? { id } : { email };
 
         // Build update payload but DO NOT allow changing email
         const data = {};
@@ -109,10 +109,10 @@ export async function PATCH(request) {
         if (address !== undefined) data.address = address;
         if (areaMasjid !== undefined) data.areaMasjid = areaMasjid;
         if (mobile !== undefined) data.mobile = mobile;
-        if (password) data.passwordHash = hashPassword(String(password));
+        if (password !== undefined) data.password = password;
 
         const updated = await prisma.user.update({ where, data });
-        const userWithoutPassword = publicUser(updated);
+        const { password: _pwd, ...userWithoutPassword } = updated;
 
         return NextResponse.json({ message: 'User updated successfully', user: userWithoutPassword }, { status: 200 });
     } catch (err) {
