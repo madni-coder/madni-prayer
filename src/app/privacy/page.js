@@ -5,57 +5,81 @@ export default function PrivacyPolicy() {
     const sections = [
         {
             title: "1. Introduction",
-            content: "Raah-e-Hidayat respects your privacy. This policy explains how we handle your information when you use our website raahehidayat.vercel.app."
+            content: "Raah-e-Hidayat respects your privacy. This policy explains what information we collect, how we collect it, how we protect it, and how Apple and Google sign in work on our website raahehidayat.vercel.app."
         },
         {
-            title: "2. Information We Collect",
-            content: "We collect limited information:",
+            title: "2. Sign In with Apple and Google",
+            content: "You can create an account and sign in using Sign in with Apple or Sign in with Google. Authentication is handled through Firebase Authentication and the sign-in providers themselves:",
             items: [
-                "Registration: We take all you personal details just because of tasbhih count rewards. We give rewards the person by finding his name,address,area majsid etc",
-                "Location Info: Approximate location for features like Qibla direction, prayer times, Nearby Masjid.",
+                "Google Sign In: You authenticate on Google's own page. We receive only your name, email address, and profile picture, as permitted by you. We never see or store your Google password.",
+                "Apple Sign In: You authenticate with Apple. We receive your name and email address if you choose to share them. If you select \"Hide My Email\", we receive only Apple's private relay address. We never see or store your Apple ID password.",
+                "We use this information only to create and identify your account, and to show your name in the app and on reward lists.",
+                "You can revoke access at any time from your Google Account settings or your Apple ID settings (Sign in with Apple)."
             ]
         },
         {
-            title: "3. How We Use Information",
-            content:
-                "We See only durood counts with user's information that how much durood sharif a particular user has recited in a week"
-
+            title: "3. Information We Collect",
+            content: "We collect limited information, directly from you or through your device:",
+            items: [
+                "Account information: your name, email address, and unique account ID received from Apple or Google sign in.",
+                "Registration details: details you voluntarily provide such as name, address, area, and masjid. These are used to identify you and deliver rewards for Durood Sharif / Tasbih counts.",
+                "Durood / Tasbih counts: how much Durood Sharif you recite, linked to your account.",
+                "Location information: approximate location, only with your permission, for features like Qibla direction, prayer times, and nearby Masjid.",
+                "Technical data: basic usage and device information, and cookies, to keep the site working and improve performance."
+            ]
         },
         {
-            title: "4. Sharing of Information",
-            content: "We do not sell your information. We may share non-personal data only with trusted service providers (hosting, analytics) or if required by law."
+            title: "4. How We Use Information",
+            content: "We use your information to:",
+            items: [
+                "Authenticate you and keep your account secure.",
+                "Record weekly and monthly Durood Sharif counts and determine reward winners.",
+                "Contact you or deliver rewards using the details you provided.",
+                "Provide location-based features and improve the website."
+            ]
         },
         {
-            title: "5. Cookies",
-            content: "We use cookies and similar technologies to improve site performance. You may disable cookies in your browser, but some features may not work correctly."
+            title: "5. How Your Data Is Kept Safe",
+            content: "We take reasonable steps to protect your information:",
+            items: [
+                "Passwordless sign in: because we use Apple and Google, we never receive or store your passwords.",
+                "Encryption: data is transmitted over HTTPS and stored with trusted cloud providers that encrypt data in transit and at rest.",
+                "Access control: access to stored data is restricted by security rules and limited to authorised administrators.",
+                "Minimal collection: we only ask for what is needed for the features described here.",
+                "No system is 100% secure, but we work to prevent unauthorised access, loss, or misuse."
+            ]
         },
         {
-            title: "6. Data Retention",
-            content: "Usage data may be stored for a reasonable time to improve the website. No personal data is stored."
+            title: "6. Sharing of Information",
+            content: "We do not sell your information. We share data only with trusted service providers that help us run the service (authentication, hosting, database, and analytics, such as Google/Firebase, Apple, and Vercel), or if required by law."
         },
         {
-            title: "7. Security",
-            content: "We use standard security measures, but no system is 100% secure."
+            title: "7. Cookies",
+            content: "We use cookies and similar technologies to keep you signed in and improve site performance. You may disable cookies in your browser, but some features may not work correctly."
         },
         {
-            title: "8. Children's Privacy",
-            content: "We do not knowingly collect personal data from children. The website is safe for general use."
+            title: "8. Data Retention and Your Rights",
+            content: "We keep your account and count information while your account is active, and usage data for a reasonable time to improve the website. You may request access, correction, or deletion of your account and personal data at any time by emailing us at the address below."
         },
         {
-            title: "9. External Links",
-            content: "Our site may contain links to third-party websites. We are not responsible for their privacy practices."
+            title: "9. Children's Privacy",
+            content: "We do not knowingly collect personal data from children. If you believe a child has provided us data, contact us and we will delete it."
         },
         {
-            title: "10. Changes to This Policy",
+            title: "10. External Links",
+            content: "Our site may contain links to third-party websites. We are not responsible for their privacy practices. Apple and Google process sign in under their own privacy policies."
+        },
+        {
+            title: "11. Changes to This Policy",
             content: "We may update this policy anytime. Changes will be posted here with a new \"Effective Date\"."
         },
         {
-            title: "11. Doing Check in Terms & Conditions",
+            title: "12. Doing Check in Terms & Conditions",
             content: "By agreeing (check) to the Terms and Conditions, the user accepts all rules and regulations governing the app and its features."
         },
-         {
-            title: "12. Rewards for Durood Sharif",
-            content: "Rewards/Gifts will be given to a user once in a month to who has recited highest number of durood sharif"
+        {
+            title: "13. Rewards for Durood Sharif",
+            content: "Rewards/Gifts will be given to a user once in a month to who has recited highest number of durood sharif."
         }
     ]
 
