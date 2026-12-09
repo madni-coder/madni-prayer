@@ -697,6 +697,46 @@ textarea:focus {
     from { opacity: 0; }
     to { opacity: 1; }
 }
+/* Non-blocking navigation feedback (CardLink): top progress bar + dimmed tapped card. */
+.rh-nav-progress {
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 9999;
+    overflow: hidden;
+    pointer-events: none;
+    background: rgba(243, 217, 138, 0.15);
+}
+.rh-nav-progress::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, #34d399, #f3d98a, transparent);
+    animation: rh-bar 1s ease-in-out infinite;
+}
+.rh-nav-pending {
+    position: relative;
+    opacity: 0.7;
+    transform: scale(0.98);
+    transition: opacity 0.15s, transform 0.15s;
+    pointer-events: none;
+}
+.rh-nav-pending::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(243, 217, 138, 0.3);
+    border-top-color: #f3d98a;
+    animation: rh-spin 0.7s linear infinite;
+}
+@keyframes rh-spin { to { transform: rotate(360deg); } }
 /* Light-mode versions of the shared rh-* components. */
 [data-theme=rh-light] .rh-card {
     background:

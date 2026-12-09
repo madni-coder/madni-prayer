@@ -7,25 +7,23 @@ export default function CardLink({ href, children, onDelayedShow, delay = 800, c
     const router = useRouter();
     const timerRef = useRef();
 
-    const createOverlay = (text) => {
-        if (typeof document === "undefined") return;
-        if (document.getElementById("global-navigation-loader")) return;
-        const overlay = document.createElement("div");
-        overlay.id = "global-navigation-loader";
-        overlay.className = "rh-loader-backdrop";
-        // Same markup as RhLoader.client.js (styles in globals.css)
-        overlay.innerHTML = `
-            <div class="rh-loader">
-                <div class="rh-loader-logo"><img src="/logo-sm.webp" alt="" /></div>
-                <div class="rh-loader-bar"></div>
-                <div class="rh-loader-text">${text || "Loading..."}</div>
-            </div>`;
+    const linkRef = useRef();
 
-        document.body.appendChild(overlay);
+    // Non-blocking feedback: a thin top progress bar + the tapped card dims with a small spinner.
+    // The current page stays visible, so slow networks never show a full-screen loader.
+    const showPending = () => {
+        if (typeof document === "undefined") return;
+        linkRef.current?.classList.add("rh-nav-pending");
+        if (document.getElementById("global-navigation-loader")) return;
+        const bar = document.createElement("div");
+        bar.id = "global-navigation-loader";
+        bar.className = "rh-nav-progress";
+        document.body.appendChild(bar);
     };
 
     const removeOverlay = () => {
         if (typeof document === "undefined") return;
+        linkRef.current?.classList.remove("rh-nav-pending");
         const el = document.getElementById("global-navigation-loader");
         if (el) el.remove();
     };
@@ -40,8 +38,8 @@ export default function CardLink({ href, children, onDelayedShow, delay = 800, c
             // ignore
         }
 
-        // show a global overlay spinner so it remains visible during navigation
-        createOverlay("Please wait...");
+        // show non-blocking progress feedback during navigation
+        showPending();
 
         // capture current URL so we can detect a successful navigation
         const startHref = typeof window !== "undefined" ? window.location.href : "";
@@ -82,11 +80,12 @@ export default function CardLink({ href, children, onDelayedShow, delay = 800, c
     useEffect(() => {
         return () => {
             if (timerRef.current) clearTimeout(timerRef.current);
+            removeOverlay();
         };
     }, []);
 
     return (
-        <a href={href} {...props} onClick={handleClick} className={className}>
+        <a ref={linkRef} href={href} {...props} onClick={handleClick} className={className}>
             {children}
         </a>
     );
