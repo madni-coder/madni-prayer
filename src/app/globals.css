@@ -628,7 +628,8 @@ textarea:focus {
     background:
         radial-gradient(circle at 50% 45%, rgba(6, 95, 70, 0.45), transparent 65%),
         linear-gradient(180deg, #0f1712, #0b120e 60%, #120f0b);
-    animation: rh-fade-in 0.18s ease-out;
+    /* Wait 350 ms before showing: fast page opens finish first and never flash a half-faded loader. */
+    animation: rh-fade-in 0.2s ease-out 0.35s both;
 }
 .rh-loader {
     display: flex;
