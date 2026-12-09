@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-// 2 s 3D intro, once per app launch (sessionStorage). The <head> script in the
+// 2 s 3D intro, once per app launch (sessionStorage), home page (/) only. The <head> script in the
 // root layout sets html.rh-intro-seen before paint so reloads don't flash it.
 // Styles: "INTRO SPLASH" in globals.css.
 const NAME = "Raahe Hidayat";
