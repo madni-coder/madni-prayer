@@ -48,11 +48,15 @@ function AnalogFace({ time }) {
 }
 
 function DigitalClock() {
-    const [time, setTime] = useState(new Date());
+    // Starts null: the static export bakes build-time HTML, and a time mismatch on hydration made
+    // React re-render the whole document (wiping html.rh-intro-seen → the intro replayed here).
+    const [now, setTime] = useState(null);
     useEffect(() => {
+        setTime(new Date());
         const interval = setInterval(() => setTime(new Date()), 1000);
         return () => clearInterval(interval);
     }, []);
+    const time = now || new Date(0);
     const pad = (n) => n.toString().padStart(2, "0");
     let hours = time.getHours();
     const minutes = pad(time.getMinutes());
@@ -62,7 +66,7 @@ function DigitalClock() {
     hours = pad(hours);
 
     return (
-        <div className="rounded-2xl p-px bg-gradient-to-r from-emerald-400/35 via-white/[0.06] to-amber-300/30 shadow-[0_12px_26px_rgba(0,0,0,0.5)] light:shadow-[0_8px_24px_rgba(15,23,42,0.07)]">
+        <div style={{ visibility: now ? undefined : "hidden" }} className="rounded-2xl p-px bg-gradient-to-r from-emerald-400/35 via-white/[0.06] to-amber-300/30 shadow-[0_12px_26px_rgba(0,0,0,0.5)] light:shadow-[0_8px_24px_rgba(15,23,42,0.07)]">
             <div className="flex items-center justify-between gap-2 rounded-2xl px-3 py-3 bg-gradient-to-br from-[#16241c] via-[#121a15] to-[#14110d] light:bg-none light:bg-base-100">
                 <div className="flex items-center gap-2.5 min-w-0">
                     <AnalogFace time={time} />

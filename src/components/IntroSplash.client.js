@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 // 2 s 3D intro, once per app launch (sessionStorage), home page (/) only. The <head> script in the
 // root layout sets html.rh-intro-seen before paint so reloads don't flash it.
@@ -10,9 +10,12 @@ const NAME = "Raahe Hidayat";
 export default function IntroSplash() {
     const [show, setShow] = useState(true);
 
-    useEffect(() => {
-        if (document.documentElement.classList.contains("rh-intro-seen")) return setShow(false);
-        try { sessionStorage.setItem("rh_intro_seen", "1"); } catch {}
+    // Layout effect + own checks: if React ever re-renders the document (hydration error), the
+    // html class is gone, so don't trust it alone — this hides the intro before paint.
+    useLayoutEffect(() => {
+        let seen = document.documentElement.classList.contains("rh-intro-seen") || !/^\/(index(\.html)?)?$/.test(location.pathname);
+        try { seen = seen || !!sessionStorage.getItem("rh_intro_seen"); sessionStorage.setItem("rh_intro_seen", "1"); } catch {}
+        if (seen) return setShow(false);
         const t = setTimeout(() => setShow(false), 2000);
         return () => clearTimeout(t);
     }, []);
