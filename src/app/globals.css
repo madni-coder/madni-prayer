@@ -86,8 +86,23 @@
     color-scheme: dark;
     /* map a simple variable used by components to DaisyUI's theme primary */
     --primary-color: var(--color-primary);
+    /* One distinct hue per salah — used by the prayer-times list */
+    --color-fajr: oklch(72% 0.19 150);      /* green */
+    --color-sunrise: oklch(70% 0.17 15);    /* rose */
+    --color-zuhr: oklch(85% 0.18 95);       /* yellow */
+    --color-asr: oklch(75% 0.17 55);        /* orange */
+    --color-maghrib: oklch(65% 0.22 300);   /* violet */
+    --color-isha: oklch(78% 0.13 190);      /* cyan */
 }
-html[data-theme=rh-light] { color-scheme: light; }
+html[data-theme=rh-light] {
+    color-scheme: light;
+    --color-fajr: oklch(58% 0.17 150);
+    --color-sunrise: oklch(58% 0.19 15);
+    --color-zuhr: oklch(68% 0.16 85);
+    --color-asr: oklch(62% 0.18 50);
+    --color-maghrib: oklch(52% 0.22 300);
+    --color-isha: oklch(58% 0.11 195);
+}
 
 /* Prevent horizontal overflow */
 html,

@@ -51,3 +51,4 @@ upload-keystore.jks
 
 # iOS build artifacts
 /ipa_output/
+.context/

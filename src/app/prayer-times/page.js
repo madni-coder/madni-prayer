@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import PageHeader from "../../components/PageHeader.client";
-import { Calendar, X, Hourglass } from "lucide-react";
+import { Calendar, X, Hourglass, Sunrise, Sun, CloudSun, Sunset, Moon, MoonStar } from "lucide-react";
 import { FaPeriscope, FaMapMarkerAlt, FaClock } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import { getTimings } from "../../lib/prayerTimes";
@@ -52,6 +52,16 @@ const initialPrayerTimes = [
         color: "text-info text-base md:text-md",
     },
 ];
+
+// Per-prayer visual identity for the list cards
+const PRAYER_STYLE = {
+    "Fajr": { Icon: MoonStar, cssVar: "--color-fajr", arabic: "الفجر" },
+    "Sun Rise": { Icon: Sunrise, cssVar: "--color-sunrise", arabic: "الشروق" },
+    "Zuhr": { Icon: Sun, cssVar: "--color-zuhr", arabic: "الظهر" },
+    "Asr": { Icon: CloudSun, cssVar: "--color-asr", arabic: "العصر" },
+    "Maghrib": { Icon: Sunset, cssVar: "--color-maghrib", arabic: "المغرب" },
+    "Isha": { Icon: Moon, cssVar: "--color-isha", arabic: "العشاء" },
+};
 
 // Helper to format time string to 12-hour format with AM/PM
 function formatTo12Hour(timeStr) {
@@ -924,50 +934,62 @@ export default function PrayerTimesPage() {
 
                     {/* Prayer Times List */}
                     <div className="lg:col-span-2">
-                        <div className="bg-base-100 rounded-xl shadow-lg p-3 md:p-6 border border-base-300 light:shadow-[0_8px_24px_rgba(15,23,42,0.07)]">
-
-                            <div className="space-y-2 md:space-y-3">
-                                {prayerTimes.map((prayer, index) => (
+                        <div className="space-y-3 md:space-y-3.5">
+                            {prayerTimes.map((prayer, index) => {
+                                const st = PRAYER_STYLE[prayer.name] || PRAYER_STYLE["Fajr"];
+                                const Icon = st.Icon;
+                                const c = `var(${st.cssVar})`;
+                                const isCurrent = currentIdx === index;
+                                return (
                                     <div
                                         key={prayer.name}
-                                        className={`group relative flex items-center justify-between p-2.5 md:p-4 rounded-lg transition-all border-2 ${currentIdx === index
-                                            ? "bg-primary/10 border-primary shadow-md scale-[1.02]"
-                                            : "bg-base-200 border-transparent hover:border-base-300 light:bg-[#f6f7f4]"
-                                            }`}
+                                        className="relative flex items-center gap-3 md:gap-4 pl-5 md:pl-6 pr-4 md:pr-5 py-3.5 md:py-4 rounded-2xl bg-base-100 overflow-hidden transition-all duration-300"
+                                        style={{
+                                            border: `1px solid ${isCurrent ? c : "transparent"}`,
+                                            boxShadow: isCurrent
+                                                ? `0 0 18px -2px color-mix(in oklab, ${c} 55%, transparent), inset 0 0 40px -22px ${c}`
+                                                : "0 2px 10px -6px rgba(0,0,0,0.6)",
+                                            background: isCurrent
+                                                ? `linear-gradient(90deg, color-mix(in oklab, ${c} 16%, transparent) 0%, transparent 60%)`
+                                                : undefined,
+                                        }}
                                     >
-                                        {/* Color indicator */}
-                                        <div
-                                            className={`absolute left-0 top-0 bottom-0 w-1 rounded-l-lg ${prayer.name === "Fajr"
-                                                ? "bg-primary"
-                                                : prayer.name === "Sun Rise"
-                                                    ? "bg-error"
-                                                    : prayer.name === "Zuhr"
-                                                        ? "bg-accent"
-                                                        : prayer.name === "Asr"
-                                                            ? "bg-warning"
-                                                            : prayer.name === "Maghrib"
-                                                                ? "bg-purple-500"
-                                                                : "bg-info"
-                                                }`}
+                                        {/* Glowing colour bar */}
+                                        <span
+                                            className="absolute left-0 top-0 bottom-0 w-2 rounded-r-full"
+                                            style={{ background: c, boxShadow: `0 0 14px -1px ${c}` }}
                                         />
 
-                                        <div className="flex items-center gap-2 md:gap-4 flex-1 ml-2 md:ml-3">
-                                            <div className="flex-1">
-                                                <h3 className={`font-semibold text-sm md:text-lg ${currentIdx === index ? "text-primary" : "text-base-content"
-                                                    }`}>
-                                                    {prayer.displayName || prayer.name}
-                                                </h3>
-                                            </div>
+                                        {/* Time-of-day icon */}
+                                        <Icon
+                                            className="shrink-0 w-7 h-7 md:w-8 md:h-8"
+                                            style={{ color: c, opacity: isCurrent ? 1 : 0.5 }}
+                                        />
 
-                                            <div className="flex items-center gap-2 md:gap-3">
-                                                <span className="font-mono text-base md:text-xl font-bold text-base-content">
-                                                    {formatTo12Hour(prayer.time)}
-                                                </span>
-                                            </div>
+                                        {/* Name */}
+                                        <div className="flex-1 min-w-0">
+                                            <h3
+                                                className="font-semibold text-base md:text-lg leading-tight truncate"
+                                                style={{ color: isCurrent ? c : undefined }}
+                                            >
+                                                {prayer.displayName || prayer.name}
+                                            </h3>
+                                            <p className="text-xs text-base-content/45 text-left" dir="rtl">
+                                                {st.arabic}
+                                            </p>
                                         </div>
+
+                                        {/* Divider + time */}
+                                        <span className="w-px self-stretch my-1 bg-base-content/15" />
+                                        <span
+                                            className="font-semibold text-base md:text-xl tabular-nums whitespace-nowrap"
+                                            style={{ color: isCurrent ? c : undefined }}
+                                        >
+                                            {formatTo12Hour(prayer.time)}
+                                        </span>
                                     </div>
-                                ))}
-                            </div>
+                                );
+                            })}
                         </div>
                     </div>
                 </div>
