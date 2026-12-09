@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Cinzel } from "next/font/google";
 import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer, Slide } from "react-toastify";
@@ -11,10 +11,18 @@ import OtaUpdater from "../components/OtaUpdater.client";
 import TouchFeedback from "../components/TouchFeedback.client";
 import AppProviders from "../context/AppProviders";
 import RootErrorBoundary from "../components/RootErrorBoundary.client";
+import IntroSplash from "../components/IntroSplash.client";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
     subsets: ["latin"],
+});
+
+// Display font for the intro splash title
+const cinzel = Cinzel({
+    variable: "--font-cinzel",
+    subsets: ["latin"],
+    weight: ["700", "900"],
 });
 
 const geistMono = Geist_Mono({
@@ -33,10 +41,10 @@ export default function RootLayout({ children }) {
         <html lang="en" data-theme="forest" suppressHydrationWarning>
             <head>
                 {/* Apply the light theme (all pages except admin/login, same rule as TopNav) before first paint (TopNav keeps it in sync after). */}
-                <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("rh_home_theme")==="light"&&!/^\\/(admin|login)(\\/|$)/.test(location.pathname))document.documentElement.dataset.theme="rh-light"}catch(e){}` }} />
+                <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("rh_home_theme")==="light"&&!/^\\/(admin|login)(\\/|$)/.test(location.pathname))document.documentElement.dataset.theme="rh-light"}catch(e){}try{if(sessionStorage.getItem("rh_intro_seen")||/^\\/(admin|login|auth)(\\/|$)/.test(location.pathname))document.documentElement.classList.add("rh-intro-seen")}catch(e){}` }} />
             </head>
             <body
-                className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+                className={`${geistSans.variable} ${geistMono.variable} ${cinzel.variable} antialiased`}
             >
                 <TopNav />
 
@@ -45,6 +53,7 @@ export default function RootLayout({ children }) {
                 <OfflineBanner />
                 <OtaUpdater />
                 <TouchFeedback />
+                <IntroSplash />
 
                 <RootErrorBoundary>
                     <AppProviders>

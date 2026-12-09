@@ -25,40 +25,43 @@ import {
 } from "react-icons/fa";
 import { FaUserGroup } from "react-icons/fa6";
 import { CgProfile } from "react-icons/cg";
-import { CalendarRange, Sun, Moon } from "lucide-react";
+import { CalendarRange, Sun, Moon, LayoutGrid, X } from "lucide-react";
+
+// Tailwind needs literal class names, so map breakpoint → classes.
+const INLINE_AT = { lg: "lg:block", xl: "hidden xl:block", "2xl": "hidden 2xl:block" };
 import TasbihSvgIcon from "../components/TasbihSvgIcon";
 
 const navLinks = [
-    { name: "Home", href: "/", icon: <FaHome className="text-lg text-white light:text-slate-700" /> },
+    { name: "Home", inline: "lg", href: "/", icon: <FaHome className="text-lg text-white light:text-slate-700" /> },
     {
-        name: "Jama'at Times",
+        name: "Jama'at Times", inline: "lg",
         href: "/jamat-times",
         icon: <FaPeopleArrows className="text-lg text-pink-500" />,
     },
     {
-        name: "Events & Programs",
+        name: "Events & Programs", inline: "lg",
         href: "/events",
         icon: <CalendarRange className="text-lg text-rose-500" />,
     },
     {
-        name: "Prayer Times",
+        name: "Prayer Times", inline: "lg",
         href: "/prayer-times",
         icon: <FaClock className="text-lg text-yellow-500" />,
     },
     {
-        name: "Qibla",
+        name: "Qibla", inline: "lg",
         href: "/qibla",
         icon: <FaRegCompass className="text-lg text-blue-400" />,
     },
-    { name: "Quran", href: "/quran", icon: <FaQuran className="text-lg text-green-400" /> },
+    { name: "Quran", inline: "lg", href: "/quran", icon: <FaQuran className="text-lg text-green-400" /> },
     {
-        name: "Tasbih",
+        name: "Tasbih", inline: "xl",
         href: "/tasbih",
         icon: <TasbihSvgIcon className="w-6 h-6" />,
     },
-    { name: "Zikr", href: "/zikr", icon: <img src="/iconZikr.png" alt="Zikr" className="w-6 h-6 object-contain bg-white rounded-full p-0.5" /> },
-    { name: "Games", href: "/games", icon: <FaPuzzlePiece className="text-lg text-yellow-400" /> },
-    { name: "Rewards", href: "/rewards", icon: <FaGift className="text-lg text-red-400" /> },
+    { name: "Zikr", inline: "xl", href: "/zikr", icon: <img src="/iconZikr.png" alt="Zikr" className="w-6 h-6 object-contain bg-white rounded-full p-0.5" /> },
+    { name: "Games", inline: "2xl", href: "/games", icon: <FaPuzzlePiece className="text-lg text-yellow-400" /> },
+    { name: "Rewards", inline: "2xl", href: "/rewards", icon: <FaGift className="text-lg text-red-400" /> },
     {
         name: "Aelaan Naama",
         href: "/notice",
@@ -118,27 +121,17 @@ export default function TopNav() {
         return () => observer.disconnect();
     }, []);
 
-    // New: control mobile nav open state for 3D animation
-    const [mobileOpen, setMobileOpen] = React.useState(false);
+    // Tablet/desktop "Menu" dropdown with every link
+    const [menuOpen, setMenuOpen] = React.useState(false);
 
-    // Desktop nav: collapsed = single scrollable row, expanded = wraps to show all items
-    const [navExpanded, setNavExpanded] = React.useState(false);
+    React.useEffect(() => setMenuOpen(false), [pathname]);
 
-    // Close mobile nav when route changes
     React.useEffect(() => {
-        setMobileOpen(false);
-        setNavExpanded(false);
-    }, [pathname]);
-
-    // Close on Escape
-    React.useEffect(() => {
-        if (!mobileOpen) return;
-        const onKey = (e) => {
-            if (e.key === "Escape") setMobileOpen(false);
-        };
+        if (!menuOpen) return;
+        const onKey = (e) => e.key === "Escape" && setMenuOpen(false);
         document.addEventListener("keydown", onKey);
         return () => document.removeEventListener("keydown", onKey);
-    }, [mobileOpen]);
+    }, [menuOpen]);
 
     // Light mode applies to every user page; the web-only admin panel and
     // login stay forest (dark). Keep in sync with the inline script in layout.js.
@@ -217,67 +210,45 @@ export default function TopNav() {
                         alt="Raah-e-Hidayat Logo"
                         className="hidden light:block w-24 h-auto md:w-10 md:h-10 object-contain"
                     />
-                    <span className="hidden lg:inline text-sm font-semibold tracking-wide text-base-content whitespace-nowrap">
+                    <span className="hidden xl:inline text-sm font-semibold tracking-wide text-base-content whitespace-nowrap">
                         Raah-e-Hidayat
                     </span>
                 </Link>
 
-                <ul
-                    id="desktop-nav-list"
-                    className={`hidden md:flex items-center gap-1.5 flex-1 min-w-0 py-1 ${navExpanded
-                            ? "flex-wrap"
-                            : "flex-nowrap overflow-x-auto no-scrollbar"
-                        }`}
-                >
-                    {navLinks.map((link) => {
+                {/* Inline links: more of them appear as the screen gets wider */}
+                <ul className="hidden lg:flex items-center gap-1.5 flex-1 min-w-0 py-1">
+                    {navLinks.filter((l) => l.inline).map((link) => {
                         const isActive = pathname === link.href;
                         return (
-                            <li key={link.name} className="relative group list-none flex-shrink-0">
-                                <a
+                            <li key={link.name} className={`${INLINE_AT[link.inline]} list-none flex-shrink-0`}>
+                                <Link
                                     href={link.href}
-                                    className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-md
+                                    className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors duration-200
                                         ${isActive
                                             ? "bg-primary text-primary-content border-primary shadow-md"
                                             : "bg-base-200/60 text-base-content border-base-300 hover:bg-primary hover:text-primary-content hover:border-primary"
-                                        }
-                                    `}
+                                        }`}
                                 >
-                                    <span
-                                        className={`flex items-center justify-center w-6 h-6 rounded-full flex-shrink-0 transition-colors duration-200 ${isActive
-                                                ? "bg-primary-content/20"
-                                                : "bg-base-100 group-hover:bg-primary-content/20"
-                                            }`}
-                                    >
+                                    <span className={`flex items-center justify-center w-6 h-6 rounded-full flex-shrink-0 ${isActive ? "bg-primary-content/20" : "bg-base-100"}`}>
                                         {link.icon}
                                     </span>
                                     <span>{link.name}</span>
-                                </a>
+                                </Link>
                             </li>
                         );
                     })}
                 </ul>
 
+                {/* Tablet/desktop: all links in a dropdown */}
                 <button
                     type="button"
-                    aria-expanded={navExpanded}
-                    aria-controls="desktop-nav-list"
-                    onClick={() => setNavExpanded((s) => !s)}
-                    title={navExpanded ? "Collapse menu" : "Expand menu"}
-                    className="hidden md:flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 border border-base-300 bg-base-200/60 text-base-content hover:bg-primary hover:text-primary-content hover:border-primary transition-all duration-200"
+                    aria-expanded={menuOpen}
+                    aria-controls="nav-menu-panel"
+                    onClick={() => setMenuOpen((s) => !s)}
+                    className="hidden md:flex items-center gap-2 ml-auto lg:ml-0 h-10 px-4 rounded-full flex-shrink-0 border border-base-300 bg-base-200/60 text-sm font-medium text-base-content hover:bg-primary hover:text-primary-content hover:border-primary transition-colors"
                 >
-                    <svg
-                        width="16"
-                        height="16"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        viewBox="0 0 24 24"
-                        className={`transition-transform duration-300 ${navExpanded ? "rotate-180" : ""}`}
-                    >
-                        <path d="M6 9l6 6 6-6" />
-                    </svg>
+                    {menuOpen ? <X className="w-4 h-4" /> : <LayoutGrid className="w-4 h-4" />}
+                    <span>{menuOpen ? "Close" : "Menu"}</span>
                 </button>
 
                 {isLightPage && (
@@ -301,6 +272,31 @@ export default function TopNav() {
                     <CgProfile className="text-3xl" />
                 </Link>
             </div>
+
+            {menuOpen && (
+                <>
+                    <div className="hidden md:block fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
+                    <div
+                        id="nav-menu-panel"
+                        className="hidden md:grid absolute right-4 lg:right-8 top-full mt-2 z-50 w-[min(calc(100vw-2rem),44rem)] max-h-[75vh] overflow-y-auto grid-cols-3 lg:grid-cols-4 gap-2 p-3 rounded-2xl border border-base-300 bg-base-100 shadow-2xl"
+                    >
+                        {navLinks.map((link) => {
+                            const isActive = pathname === link.href;
+                            return (
+                                <Link
+                                    key={link.name}
+                                    href={link.href}
+                                    onClick={() => setMenuOpen(false)}
+                                    className={`flex flex-col items-center justify-center gap-2 min-h-[5.5rem] p-3 rounded-xl text-center text-sm font-medium transition-colors ${isActive ? "bg-primary text-primary-content" : "text-base-content hover:bg-base-200"}`}
+                                >
+                                    <span className="flex items-center justify-center w-9 h-9 rounded-full bg-base-200">{link.icon}</span>
+                                    <span className="leading-tight">{link.name}</span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                </>
+            )}
         </nav>
     );
 }

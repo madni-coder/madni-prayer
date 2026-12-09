@@ -182,7 +182,7 @@ export default function HomePrayerWidget({ onDelayedShow, onTap }) {
             href="/prayer-times"
             onDelayedShow={onDelayedShow}
             onTap={onTap}
-            className="group relative z-15 w-full flex flex-col items-center active:scale-[0.97] transition-transform"
+            className="group relative z-15 w-full max-w-3xl flex flex-col items-center active:scale-[0.97] transition-transform"
         >
             <div className="absolute top-4 w-40 h-40 bg-primary/15 light:bg-primary/10 rounded-full blur-3xl pointer-events-none" />
 

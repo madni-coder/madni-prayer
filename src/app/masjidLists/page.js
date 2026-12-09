@@ -90,7 +90,7 @@ export default function MasjidListsPage() {
     return (
         <main className="flex min-h-screen flex-col items-center justify-start pt-16 pb-28 bg-base-100 text-base-content p-4 sm:p-6" style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 2rem)" }}>
             
-            <div className="w-full max-w-lg flex flex-col gap-5">
+            <div className="w-full max-w-lg md:max-w-2xl lg:max-w-3xl flex flex-col gap-5">
                 
                 {/* Header Area */}
                 <div className="w-full flex flex-col -mt-10 mb-2 gap-2">

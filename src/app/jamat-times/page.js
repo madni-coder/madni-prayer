@@ -749,7 +749,7 @@ export default function JamatTimesPage() {
 
     return (
         <div className="min-h-screen bg-base-200 pb-12">
-            <div className="w-full max-w-md mx-auto px-4 pt-3 flex flex-col gap-4">
+            <div className="w-full max-w-md md:max-w-2xl mx-auto px-4 md:px-6 pt-3 flex flex-col gap-4">
                 {/* header */}
                 <PageHeader title="Jama'at Times" onBack={() => router.push("/")} className="mb-0" />
                 <p className="-mt-2 text-xs text-amber-100/70 light:text-base-content/60">
