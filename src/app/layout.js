@@ -1,4 +1,5 @@
-import { Geist, Geist_Mono, Cinzel } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer, Slide } from "react-toastify";
@@ -19,10 +20,12 @@ const geistSans = Geist({
 });
 
 // Display font for the intro splash title
-const cinzel = Cinzel({
+// Self-hosted: Google now serves Cinzel via a "/l/font?kit=…&skey=…" URL that
+// Turbopack's next/font/google can't resolve, which broke `next build`.
+const cinzel = localFont({
+    src: "./fonts/cinzel-latin.woff2", // variable font, covers 700 + 900
+    weight: "400 900",
     variable: "--font-cinzel",
-    subsets: ["latin"],
-    weight: ["700", "900"],
 });
 
 const geistMono = Geist_Mono({
