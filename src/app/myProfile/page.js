@@ -8,6 +8,13 @@ import RhLoader from "../../components/RhLoader.client";
 import ErrorPopup from "../../components/ErrorPopup";
 import { useRouter } from "next/navigation";
 
+// New account (no name) or social/OTP signup that hasn't filled or skipped the extra details yet.
+function needsSetup(u) {
+    if (!u.fullName) return true;
+    if (u.mobile || u.address || u.areaMasjid) return false;
+    try { return !localStorage.getItem("profileSetupDone"); } catch (e) { return false; }
+}
+
 export default function MyProfilePage() {
     const router = useRouter();
     const [returnTo, setReturnTo] = useState(null);
@@ -163,10 +170,9 @@ export default function MyProfilePage() {
         setSuccessMessage(user?.fullName ? "Logged in successfully!" : "Verified! Complete your profile.");
         setShowSuccessToast(true);
         setTimeout(() => setShowSuccessToast(false), 2000);
-        if (user?.fullName) goBack();
+        if (!needsSetup(user)) goBack();
     }
 
-    const isDark = typeof window !== "undefined" && document.documentElement.getAttribute("data-theme") === "dark";
 
     function handleEditClick(field) {
         setEditField(field);
@@ -261,199 +267,107 @@ export default function MyProfilePage() {
                     ) : isAuthenticated ? (
                         profileLoading ? (
                             <div className="w-full flex justify-center py-12"><RhLoader overlay={false} message="Loading profile..." /></div>
-                        ) : profileUser && !profileUser.fullName ? (
+                        ) : profileUser && needsSetup(profileUser) ? (
                             <CompleteProfile user={profileUser} onDone={(u) => { applyUser(u); goBack(); }} />
                         ) : (
-                            <div className="w-full space-y-2 p-2">
-                                {/* Welcome Banner */}
-                                <div className="bg-gradient-to-r from-primary to-secondary p-2 flex items-center gap-3 rounded-xl ">
-                                    <div className="w-12 h-12 rounded-xl bg-white/30 backdrop-blur-sm flex items-center justify-center border-2 border-white/50">
-                                        <span className="text-2xl font-bold text-white">
-                                            {getInitials(fullName || profileUser?.fullName)}
-                                        </span>
+                            <div className="w-full max-w-2xl mx-auto">
+                                {/* Identity header */}
+                                <div className="flex items-center gap-4 pb-5 border-b border-base-content/10">
+                                    <div className="w-16 h-16 rounded-full bg-primary text-primary-content flex items-center justify-center text-2xl font-bold shrink-0">
+                                        {getInitials(fullName || profileUser?.fullName)}
                                     </div>
-                                    <div className="flex-1">
-                                        <div className="text-white/90 text-xxl font-medium">Welcome</div>
-                                        <div className="text-white text-lg font-bold truncate">{fullName || profileUser?.fullName || 'User'}</div>
+                                    <div className="min-w-0">
+                                        <div className="text-xs uppercase tracking-wider text-base-content/60">Welcome</div>
+                                        <div className="text-xl font-bold text-base-content truncate">{fullName || profileUser?.fullName || 'User'}</div>
                                     </div>
                                 </div>
 
-                                {/* Profile Items List */}
-                                {/* Full Name */}
-                                <div className="flex items-center gap-3 p-3">
-                                    <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-                                        <FaUser className="text-base text-white light:text-base-content" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="text-xs text-base-content/60 dark:text-base-content/70">My Profile</div>
-                                        {editField === 'fullName' ? (
-                                            <div className="flex items-center gap-2">
-                                                <input
-                                                    className="input input-ghost w-full h-8 p-0 text-sm"
-                                                    value={tempValue}
-                                                    onChange={(e) => setTempValue(e.target.value)}
-                                                    autoFocus
-                                                />
-                                                <button aria-label="Save full name" className="btn btn-sm btn-square btn-primary" onClick={() => saveField('fullName')} disabled={loading}>
-                                                    <FaCheck />
-                                                </button>
-                                                <button aria-label="Cancel full name edit" className="btn btn-sm btn-square btn-ghost" onClick={() => setEditField(null)} disabled={loading}>
-                                                    <FaTimes />
-                                                </button>
+                                <div className="divide-y divide-base-content/10">
+                                    {[
+                                        { field: 'fullName', label: 'Full Name', Icon: FaUser, value: fullName || profileUser?.fullName },
+                                        { label: 'Email', Icon: FaEnvelope, value: email || profileUser?.email, readOnly: true, hide: !(email || profileUser?.email) },
+                                        { field: 'address', label: 'Saved Address', Icon: FaMapMarkerAlt, value: address || profileUser?.address },
+                                        { field: 'areaMasjid', label: 'Area Masjid', Icon: FaMosque, value: areaMasjid || profileUser?.areaMasjid },
+                                        { field: 'mobile', label: 'Mobile Number', Icon: FaPhone, value: mobileValue || profileUser?.mobile, digits: true },
+                                    ].filter(r => !r.hide).map(({ field, label, Icon, value, readOnly, digits }) => (
+                                        <div key={label} className="flex items-center gap-4 py-4">
+                                            <div className="w-10 h-10 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                                                <Icon className="text-base" />
                                             </div>
-                                        ) : (
-                                            <div className="flex items-center justify-between gap-3">
-                                                <div className="font-semibold text-sm text-base-content truncate">{fullName || profileUser?.fullName || 'Not Provided'}</div>
-                                                <button title="Edit Full Name" onClick={() => handleEditClick('fullName')} className="ml-2 text-base text-base-content/60 hover:text-primary">
+                                            <div className="flex-1 min-w-0">
+                                                <div className="text-xs text-base-content/60">{label}</div>
+                                                {editField === field ? (
+                                                    <div className="flex items-center gap-2 mt-1">
+                                                        <input
+                                                            className="input input-bordered border-primary/40 rounded-full w-full h-9 text-sm"
+                                                            value={tempValue}
+                                                            inputMode={digits ? 'numeric' : undefined}
+                                                            onChange={(e) => {
+                                                                const v = e.target.value;
+                                                                if (!digits || (/^\d*$/.test(v) && v.length <= 10)) setTempValue(v);
+                                                            }}
+                                                            autoFocus
+                                                        />
+                                                        <button aria-label={`Save ${label}`} className="btn btn-sm btn-circle btn-primary" onClick={() => saveField(field)} disabled={loading}><FaCheck /></button>
+                                                        <button aria-label={`Cancel ${label} edit`} className="btn btn-sm btn-circle btn-ghost" onClick={() => setEditField(null)} disabled={loading}><FaTimes /></button>
+                                                    </div>
+                                                ) : (
+                                                    <div className={`text-sm font-semibold truncate ${value ? 'text-base-content' : 'text-base-content/45 font-normal'}`}>{value || 'Not provided'}</div>
+                                                )}
+                                            </div>
+                                            {!readOnly && editField !== field && (
+                                                <button aria-label={`Edit ${label}`} onClick={() => handleEditClick(field)} className="btn btn-sm btn-circle btn-ghost text-primary">
                                                     <FaPencilAlt />
                                                 </button>
-                                            </div>
-                                        )}
-                                    </div>
+                                            )}
+                                        </div>
+                                    ))}
                                 </div>
 
-                                {/* Email */}
-                                {(email || profileUser?.email) && <div className="flex items-center gap-3 p-3">
-                                    <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-                                        <FaEnvelope className="text-base text-white light:text-base-content" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="text-xs text-base-content/60 dark:text-base-content/70">Email</div>
-                                        <div className="font-semibold text-sm text-base-content truncate">{email || profileUser?.email}</div>
-                                    </div>
-                                </div>}
-
-                                {/* Address */}
-                                <div className="flex items-center gap-3 p-3">
-                                    <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-                                        <FaMapMarkerAlt className="text-base text-white light:text-base-content" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="text-xs text-base-content/60 dark:text-base-content/70">Saved Addresses</div>
-                                        {editField === 'address' ? (
-                                            <div className="flex items-center gap-2">
-                                                <input className="input input-ghost w-full h-8 p-0 text-sm" value={tempValue} onChange={(e) => setTempValue(e.target.value)} autoFocus />
-                                                <button aria-label="Save address" className="btn btn-sm btn-square btn-primary" onClick={() => saveField('address')} disabled={loading}>
-                                                    <FaCheck />
-                                                </button>
-                                                <button aria-label="Cancel address edit" className="btn btn-sm btn-square btn-ghost" onClick={() => setEditField(null)} disabled={loading}>
-                                                    <FaTimes />
-                                                </button>
-                                            </div>
-                                        ) : (
-                                            <div className="flex items-center justify-between gap-3">
-                                                <div className="font-semibold text-sm text-base-content truncate">{address || profileUser?.address || 'Not Provided'}</div>
-                                                <button title="Edit Address" onClick={() => handleEditClick('address')} className="ml-2 text-base text-base-content/60 hover:text-primary">
-                                                    <FaPencilAlt />
-                                                </button>
-                                            </div>
-                                        )}
-                                    </div>
+                                <div className="flex flex-col gap-3 pt-6">
+                                    <button
+                                        onClick={() => {
+                                            localStorage.removeItem('userSession');
+                                            localStorage.removeItem('userData'); localStorage.removeItem('profileSetupDone');
+                                            setIsAuthenticated(false);
+                                            setProfileUser(null);
+                                            setSuccessMessage("Logged out successfully!");
+                                            setShowSuccessToast(true);
+                                            setTimeout(() => setShowSuccessToast(false), 3000);
+                                        }}
+                                        className="btn btn-primary rounded-full w-full"
+                                    >
+                                        <FaSignOutAlt /> Log Out
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowDeleteModal(true)}
+                                        className="btn btn-ghost btn-sm rounded-full self-center text-base-content/60"
+                                    >
+                                        <FaTrashAlt /> Delete my account
+                                    </button>
                                 </div>
 
-                                {/* Area Masjid */}
-                                <div className="flex items-center gap-3 p-3">
-                                    <div className="w-10 h-10 rounded-full bg-secondary/20 flex items-center justify-center flex-shrink-0">
-                                        <FaMosque className="text-base text-white light:text-base-content" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="text-xs text-base-content/60 dark:text-base-content/70">Area Masjid</div>
-                                        {editField === 'areaMasjid' ? (
-                                            <div className="flex items-center gap-2">
-                                                <input className="input input-ghost w-full h-8 p-0 text-sm" value={tempValue} onChange={(e) => setTempValue(e.target.value)} autoFocus />
-                                                <button aria-label="Save area masjid" className="btn btn-sm btn-square btn-primary" onClick={() => saveField('areaMasjid')} disabled={loading}>
-                                                    <FaCheck />
-                                                </button>
-                                                <button aria-label="Cancel area masjid edit" className="btn btn-sm btn-square btn-ghost" onClick={() => setEditField(null)} disabled={loading}>
-                                                    <FaTimes />
-                                                </button>
-                                            </div>
-                                        ) : (
-                                            <div className="flex items-center justify-between gap-3">
-                                                <div className="font-semibold text-sm text-base-content truncate">{areaMasjid || profileUser?.areaMasjid || 'Not Provided'}</div>
-                                                <button title="Edit Area Masjid" onClick={() => handleEditClick('areaMasjid')} className="ml-2 text-base text-base-content/60 hover:text-primary">
-                                                    <FaPencilAlt />
-                                                </button>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                {/* Mobile */}
-                                <div className="flex items-center gap-3 p-3">
-                                    <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center flex-shrink-0">
-                                        <FaPhone className="text-base text-white light:text-base-content" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="text-xs text-base-content/60 dark:text-base-content/70">Mobile Number</div>
-                                        {editField === 'mobile' ? (
-                                            <div className="flex items-center gap-2">
-                                                <input className="input input-ghost w-full h-8 p-0 text-sm" value={tempValue} onChange={(e) => {
-                                                    const v = e.target.value;
-                                                    if (/^\d*$/.test(v) && v.length <= 10) setTempValue(v);
-                                                }} autoFocus />
-                                                <button aria-label="Save mobile" className="btn btn-sm btn-square btn-primary" onClick={() => saveField('mobile')} disabled={loading}>
-                                                    <FaCheck />
-                                                </button>
-                                                <button aria-label="Cancel mobile edit" className="btn btn-sm btn-square btn-ghost" onClick={() => setEditField(null)} disabled={loading}>
-                                                    <FaTimes />
-                                                </button>
-                                            </div>
-                                        ) : (
-                                            <div className="flex items-center justify-between gap-3">
-                                                <div className="font-semibold text-sm text-base-content truncate">{mobileValue || profileUser?.mobile || 'Not Provided'}</div>
-                                                <button title="Edit Mobile" onClick={() => handleEditClick('mobile')} className="ml-2 text-base text-base-content/60 hover:text-primary">
-                                                    <FaPencilAlt />
-                                                </button>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                {/* Delete Account (theme-aware) */}
-                                <div className="flex items-center gap-3 p-3">
-                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${'bg-red-600/20'}`}>
-                                        <FaTrashAlt className={`text-red-300 text-base`} />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowDeleteModal(true)}
-                                            className="ml-auto text-sm text-error underline underline-offset-2 hover:opacity-80 bg-transparent p-0 border-0"
-                                            aria-label="Delete My Account"
-                                        >
-                                            Delete My Account
-                                        </button>
-                                    </div>
-                                </div>
                                 {showDeleteModal && (
                                     <div className="fixed inset-0 z-50 flex items-center justify-center">
                                         <div className="absolute inset-0 bg-black/50" onClick={() => setShowDeleteModal(false)} />
-                                        <div
-                                            className={`relative w-full max-w-md mx-4 rounded-xl p-6 shadow-lg z-10 ${isDark ? 'bg-neutral-900/95 text-white light:bg-base-100 light:text-base-content' : 'rh-card text-base-content'}`}
-                                            onClick={(e) => e.stopPropagation()}
-                                        >
-                                            <h3 className="text-lg text-black font-bold mb-3">Confirm Delete ?</h3>
-                                            <p className={`mb-4 text-stone-300 light:text-base-content/75`}>Deleting the account will lose all your data, are you sure you want to delete?</p>
+                                        <div className="relative w-full max-w-md mx-4 rounded-3xl p-6 shadow-xl z-10 bg-base-100 text-base-content border border-base-content/10" onClick={(e) => e.stopPropagation()}>
+                                            <h3 className="text-lg font-bold mb-2">Delete account?</h3>
+                                            <p className="mb-5 text-sm text-base-content/70">Deleting the account will lose all your data. Are you sure?</p>
                                             <div className="flex items-center justify-end gap-3">
-                                                <button autoFocus type="button" className="btn btn-primary" onClick={() => setShowDeleteModal(false)}>No</button>
+                                                <button autoFocus type="button" className="btn btn-primary rounded-full" onClick={() => setShowDeleteModal(false)}>No</button>
                                                 <button
                                                     type="button"
-                                                    className="btn btn-secondary"
+                                                    className="btn btn-secondary rounded-full"
                                                     onClick={async () => {
                                                         try {
-                                                            // call delete API
                                                             await apiClient.delete('/api/auth/delete', { data: { id: profileUser?.id, email: profileUser?.email } });
-
-                                                            // on success, clear local session and navigate away
                                                             try { localStorage.removeItem('userSession'); } catch (e) { }
-                                                            try { localStorage.removeItem('userData'); } catch (e) { }
-                                                            // Remove from registerUsers cache as well
+                                                            try { localStorage.removeItem('userData'); localStorage.removeItem('profileSetupDone'); } catch (e) { }
                                                             try {
                                                                 const cached = localStorage.getItem('registerUsers');
                                                                 if (cached) {
-                                                                    let usersArr = JSON.parse(cached);
-                                                                    usersArr = usersArr.filter(u => u.id !== profileUser?.id);
+                                                                    const usersArr = JSON.parse(cached).filter(u => u.id !== profileUser?.id);
                                                                     localStorage.setItem('registerUsers', JSON.stringify(usersArr));
                                                                 }
                                                             } catch (e) { }
@@ -463,7 +377,6 @@ export default function MyProfilePage() {
                                                             setSuccessMessage('Account deleted');
                                                             setShowSuccessToast(true);
                                                             setTimeout(() => setShowSuccessToast(false), 3000);
-                                                            // redirect to home or login
                                                             try { router.push('/'); } catch (e) { }
                                                         } catch (err) {
                                                             console.error('Delete error', err);
@@ -472,29 +385,12 @@ export default function MyProfilePage() {
                                                         }
                                                     }}
                                                 >
-                                                    Yes
+                                                    Yes, delete
                                                 </button>
                                             </div>
                                         </div>
                                     </div>
                                 )}
-
-                                {/* Logout Button */}
-                                <button
-                                    onClick={() => {
-                                        localStorage.removeItem('userSession');
-                                        localStorage.removeItem('userData');
-                                        setIsAuthenticated(false);
-                                        setProfileUser(null);
-                                        setSuccessMessage("Logged out successfully!");
-                                        setShowSuccessToast(true);
-                                        setTimeout(() => setShowSuccessToast(false), 3000);
-                                    }}
-                                    className="w-full mt-2 flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-gradient-to-r from-info to-info hover:opacity-90 transition-all shadow-lg"
-                                >
-                                    <FaSignOutAlt className="text-base text-white" />
-                                    <span className="text-white font-bold text-base">Log Out</span>
-                                </button>
                             </div>
                         )
                     ) : (
@@ -507,7 +403,7 @@ export default function MyProfilePage() {
 
             {showSuccessToast && (
                 <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-3xl">
-                    <div className="bg-emerald-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 w-full h-12">
+                    <div className="bg-primary text-primary-content px-6 py-3 rounded-full shadow-lg flex items-center gap-3 w-full h-12">
                         <div className="flex items-center gap-3 flex-1">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                             <span className="font-semibold truncate">{successMessage}</span>

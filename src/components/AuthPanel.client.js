@@ -392,18 +392,21 @@ export function CompleteProfile({ user, onDone }) {
     const [gender, setGender] = useState(user?.gender || "");
     const [areaMasjid, setAreaMasjid] = useState(user?.areaMasjid || "");
     const [address, setAddress] = useState(user?.address || "");
+    const [mobile, setMobile] = useState(user?.mobile || "");
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState(null);
 
     async function save(e) {
         e.preventDefault();
         if (!fullName.trim()) return setError("Please enter your full name.");
+        if (mobile && mobile.length !== 10) return setError("Mobile number must be 10 digits.");
         setBusy(true); setError(null);
         try {
             const { data } = await apiClient.patch("/api/auth/register", {
-                id: user.id, fullName: fullName.trim(), gender, areaMasjid: areaMasjid.trim() || null, address: address.trim() || null,
+                id: user.id, fullName: fullName.trim(), gender, areaMasjid: areaMasjid.trim() || null, address: address.trim() || null, mobile: mobile || null,
             });
             saveLoggedInUser(data.user);
+            try { localStorage.setItem("profileSetupDone", "1"); } catch (e) { }
             onDone?.(data.user);
         } catch (err) {
             setError(apiError(err));
@@ -414,7 +417,7 @@ export function CompleteProfile({ user, onDone }) {
 
     return (
         <form onSubmit={save} className="w-full max-w-md mx-auto space-y-4">
-            <Title sub="Just one step — tell us your name.">Complete your profile</Title>
+            <Title sub="A few more details help us show you the right masjid and times.">Complete your profile</Title>
             <Field icon={User}>
                 <input type="text" autoComplete="name" placeholder="Full name *" className={`${inputCls} pl-11`} value={fullName} onChange={(e) => setFullName(e.target.value)} autoFocus />
             </Field>
@@ -423,6 +426,9 @@ export function CompleteProfile({ user, onDone }) {
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
             </select>
+            <Field icon={Phone}>
+                <input type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="Mobile number (optional)" className={`${inputCls} pl-11`} value={mobile} onChange={(e) => { const v = e.target.value; if (/^\d*$/.test(v) && v.length <= 10) setMobile(v); }} />
+            </Field>
             <Field icon={Landmark}>
                 <input type="text" placeholder="Area masjid (optional)" className={`${inputCls} pl-11`} value={areaMasjid} onChange={(e) => setAreaMasjid(e.target.value)} />
             </Field>
@@ -433,6 +439,11 @@ export function CompleteProfile({ user, onDone }) {
             <button type="submit" disabled={busy} className="btn btn-primary w-full h-12 rounded-xl text-base">
                 {busy ? <span className="loading loading-spinner loading-sm" /> : "Save & Continue"}
             </button>
+            {user?.fullName && (
+                <button type="button" className="btn btn-ghost w-full rounded-xl text-base-content/70" onClick={() => { try { localStorage.setItem("profileSetupDone", "1"); } catch (e) { } onDone?.(user); }}>
+                    Skip for now
+                </button>
+            )}
         </form>
     );
 }
