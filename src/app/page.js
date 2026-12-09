@@ -31,6 +31,7 @@ const sections = [
     {
         name: "Jama'at Times",
         href: "/jamat-times",
+        noLoader: true, // opens straight away; the logo loader looked like the intro
         icon: <FaPeopleArrows className="text-4xl lg:text-5xl text-pink-500 drop-shadow-[0_0_15px_rgba(236,72,153,0.5)]" />,
         accent: '#ec4899',
     },
@@ -323,7 +324,7 @@ export default function Home() {
                             href={section.href}
                             className={baseClass + noticeHighlight}
                             onDelayedShow={setShowLoader}
-                           
+                            noLoader={section.noLoader}
                         >
                             {/* Inner Glass Highlights Wrapper */}
                             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-3xl" style={{ backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(255,255,255,0.1) 0%, transparent 60%)' }} />

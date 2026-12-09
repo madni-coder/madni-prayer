@@ -3,7 +3,7 @@
 import React, { useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-export default function CardLink({ href, children, onDelayedShow, delay = 800, className, onTap, ...props }) {
+export default function CardLink({ href, children, onDelayedShow, delay = 800, className, onTap, noLoader, ...props }) {
     const router = useRouter();
     const timerRef = useRef();
 
@@ -41,7 +41,7 @@ export default function CardLink({ href, children, onDelayedShow, delay = 800, c
         }
 
         // show a global overlay spinner so it remains visible during navigation
-        createOverlay("Please wait...");
+        if (!noLoader) createOverlay("Please wait...");
 
         // capture current URL so we can detect a successful navigation
         const startHref = typeof window !== "undefined" ? window.location.href : "";
