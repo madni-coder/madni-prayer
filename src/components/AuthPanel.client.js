@@ -17,7 +17,6 @@ const randomHex = (bytes) => Array.from(crypto.getRandomValues(new Uint8Array(by
 export function saveLoggedInUser(user) {
     try {
         localStorage.setItem("userData", JSON.stringify(user));
-        localStorage.removeItem("registerUsers"); // stale cached user list
     } catch { /* storage full / private mode */ }
 }
 
@@ -45,15 +44,15 @@ function Field({ icon: Icon, children }) {
 
 function PhoneInput({ value, onChange, autoFocus }) {
     return (
-        <div className="flex items-stretch gap-2">
-            <span className="flex items-center px-4 rounded-xl bg-primary/15 border border-primary/40 text-primary font-semibold">+91</span>
+        <div className="relative">
+            <span className="absolute left-0 top-0 bottom-0 flex items-center pl-4 pr-3 border-r border-primary/30 text-primary font-semibold z-10 pointer-events-none">+91</span>
             <input
                 type="tel"
                 inputMode="numeric"
                 autoComplete="tel-national"
                 maxLength={10}
-                placeholder="10-digit mobile number"
-                className={inputCls}
+                placeholder="Mobile number"
+                className={`${inputCls} pl-[4.5rem] tracking-wide`}
                 value={value}
                 autoFocus={autoFocus}
                 onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 10))}
@@ -403,37 +402,42 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
 
     // start
     return (
-        <div className={card}>
-            <Title sub="Login or create your account in seconds.">Welcome to Raahe Hidayat</Title>
+        <div className="w-full max-w-md mx-auto">
+            <p className="text-sm text-base-content/70 mb-3 px-1">Login or create your account in seconds</p>
+
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); sendOtp("login", "otp"); }}>
                 <PhoneInput value={phone} onChange={setPhone} />
                 <Msg error={error} info={info} />
                 <button type="submit" disabled={busy} className="btn btn-primary w-full h-12 rounded-xl text-base gap-2">
-                    {busy ? <span className="loading loading-spinner loading-sm" /> : <><Phone className="w-4 h-4" /> Continue with OTP</>}
+                    {busy ? <span className="loading loading-spinner loading-sm" /> : <><Phone className="w-4 h-4" /> Get OTP</>}
                 </button>
             </form>
 
-            <div className="flex items-center gap-3 text-xs text-base-content/50">
-                <span className="flex-1 h-px bg-primary/30" /> OR <span className="flex-1 h-px bg-primary/30" />
+            <div className="flex items-center gap-3 text-xs text-base-content/50 my-4">
+                <span className="flex-1 h-px bg-primary/20" /> or continue with <span className="flex-1 h-px bg-primary/20" />
             </div>
 
-            <button type="button" onClick={() => startSocial("google")}
-                className="btn btn-outline btn-primary w-full h-12 rounded-xl gap-3 font-semibold">
-                <FcGoogle className="w-5 h-5" /> Continue with Google
-            </button>
-            {!isAndroid && (
-                <button type="button" onClick={() => startSocial("apple")}
-                    className="btn btn-outline btn-primary w-full h-12 rounded-xl gap-3 font-semibold">
-                    <FaApple className="w-5 h-5" /> Continue with Apple
+            <div className={`grid gap-3 ${isAndroid ? "grid-cols-1" : "grid-cols-2"}`}>
+                <button type="button" onClick={() => startSocial("google")}
+                    className="btn btn-outline btn-primary h-12 rounded-xl gap-2 font-semibold">
+                    <FcGoogle className="w-5 h-5" /> Google
                 </button>
-            )}
-            <button type="button" onClick={() => go("password")} className="btn btn-secondary w-full h-12 rounded-xl gap-2">
-                <Lock className="w-4 h-4" /> Login with password
+                {!isAndroid && (
+                    <button type="button" onClick={() => startSocial("apple")}
+                        className="btn btn-outline btn-primary h-12 rounded-xl gap-2 font-semibold">
+                        <FaApple className="w-5 h-5" /> Apple
+                    </button>
+                )}
+            </div>
+
+            <button type="button" onClick={() => go("password")}
+                className="mt-2 mx-auto flex items-center gap-2 text-sm font-semibold text-primary py-2 px-3">
+                <Lock className="w-4 h-4" /> Login with email / password
             </button>
 
-            <p className="text-xs text-base-content/60 text-center">
+            <p className="text-xs text-base-content/50 text-center mt-2">
                 By continuing you agree to our{" "}
-                <a href="/privacy" className="underline font-semibold text-primary">Terms &amp; Privacy Policy</a>
+                <a href="/privacy" className="underline text-primary">Terms &amp; Privacy Policy</a>
             </p>
         </div>
     );

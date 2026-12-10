@@ -42,106 +42,23 @@ export default function MyProfilePage() {
     const [showSuccessToast, setShowSuccessToast] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
     const [isAuthenticated, setIsAuthenticated] = useState(false);
-    const [profileLoading, setProfileLoading] = useState(true);
     const [profileUser, setProfileUser] = useState(null);
     const [editField, setEditField] = useState(null);
     const [tempValue, setTempValue] = useState('');
     const [initializing, setInitializing] = useState(true);
     const [apiErrorPopup, setApiErrorPopup] = useState(null);
 
-    // On mount: check for auth token/session. If present, fetch user details from API.
+    // On mount: show the saved login straight from localStorage, no network call.
     useEffect(() => {
         try {
-            if (typeof window === 'undefined') return;
-            const sessionRaw = localStorage.getItem('userSession');
-            const userDataRaw = localStorage.getItem('userData');
-
-            if (sessionRaw || userDataRaw) {
-                setIsAuthenticated(true);
-                setProfileLoading(true);
-
-                // Prefer local userData to display quickly, but still call API to get latest data
-                let localEmail = null;
-                let localId = null;
-                if (userDataRaw) {
-                    try {
-                        const ud = JSON.parse(userDataRaw);
-                        localEmail = ud.email || null;
-                        localId = ud.id || null;
-                        setProfileUser(ud);
-                        setFullName(ud.fullName || '');
-                        setEmail(ud.email || '');
-                        setAddress(ud.address || '');
-                        setAreaMasjid(ud.areaMasjid || '');
-                        setMobileValue(ud.mobile || '');
-                        setGender(ud.gender || '');
-                    } catch (e) {
-                        // ignore parse error
-                    }
-                }
-
-                // Call GET API once (cache in localStorage) to fetch latest users and pick matching user by email
-                (async () => {
-                    try {
-                        let users = null;
-
-                        // Try to read cached users from localStorage
-                        try {
-                            const cached = localStorage.getItem('registerUsers');
-                            if (cached) users = JSON.parse(cached);
-                        } catch (e) {
-                            // if parse fails, remove corrupt cache
-                            try { localStorage.removeItem('registerUsers'); } catch (ee) { }
-                            users = null;
-                        }
-
-                        // If no cache, call the API once and store the result
-                        if (!users) {
-                            try {
-                                const res = await apiClient.get('/api/auth/register');
-                                users = res?.data?.users || [];
-                                try {
-                                    localStorage.setItem('registerUsers', JSON.stringify(users));
-                                } catch (e) {
-                                    // ignore storage errors (e.g., quota)
-                                }
-                            } catch (err) {
-                                console.error('Failed to fetch register users', err);
-                                setApiErrorPopup(err?.response?.data ? JSON.stringify(err.response.data, null, 2) : String(err));
-                                users = [];
-                            }
-                        }
-
-                        const matchEmail = localEmail || (sessionRaw ? (() => { try { return JSON.parse(sessionRaw).user?.email } catch (e) { return null } })() : null);
-                        if ((localId || matchEmail) && Array.isArray(users)) {
-                            const found = users.find(u => (localId && u.id === localId) || (matchEmail && u.email === matchEmail));
-                            if (found) {
-                                setProfileUser(found);
-                                setFullName(found.fullName || '');
-                                setEmail(found.email || '');
-                                setAddress(found.address || '');
-                                setAreaMasjid(found.areaMasjid || '');
-                                setMobileValue(found.mobile || '');
-                                setGender(found.gender || '');
-                            }
-                        }
-                    } catch (err) {
-                        console.error('Failed to fetch profile users', err);
-                    } finally {
-                        setProfileLoading(false);
-                        setInitializing(false);
-                    }
-                })();
-            } else {
-                // No session found
-                setProfileLoading(false);
-                setInitializing(false);
-            }
+            const ud = JSON.parse(localStorage.getItem('userData'));
+            if (ud) applyUser(ud);
+            if (ud || localStorage.getItem('userSession')) setIsAuthenticated(true);
+            localStorage.removeItem('registerUsers'); // old all-users cache
         } catch (err) {
             console.error('Auth check error', err);
-            setProfileLoading(false);
-            setInitializing(false);
         }
+        setInitializing(false);
     }, []);
 
     // If profileUser is populated (from API or localStorage), ensure we mark as authenticated
@@ -204,20 +121,6 @@ export default function MyProfilePage() {
                 setAreaMasjid(user.areaMasjid || '');
                 setMobileValue(user.mobile || '');
                 try { localStorage.setItem('userData', JSON.stringify(user)); } catch (e) { }
-                // Also update registerUsers cache if present so UI doesn't keep showing stale cached user list
-                try {
-                    const cached = localStorage.getItem('registerUsers');
-                    if (cached) {
-                        const usersArr = JSON.parse(cached);
-                        const idx = usersArr.findIndex(u => u.id === user.id || u.email === user.email);
-                        if (idx !== -1) {
-                            usersArr[idx] = user;
-                        } else {
-                            usersArr.unshift(user);
-                        }
-                        localStorage.setItem('registerUsers', JSON.stringify(usersArr));
-                    }
-                } catch (e) { }
                 setSuccessMessage('Profile updated');
                 setShowSuccessToast(true);
                 setTimeout(() => setShowSuccessToast(false), 2000);
@@ -259,15 +162,13 @@ export default function MyProfilePage() {
             <div className="w-full max-w-full relative z-10">
 
                 {/* Title Section */}
-                <PageHeader title="My Profile" onBack={() => router.push("/")} className="mb-8" />
+                <PageHeader title="My Profile" onBack={() => router.push("/")} className="mb-4" />
                 {/* Full Width Form */}
                 <div className="w-full">
                     {initializing ? (
                         <div className="w-full flex justify-center py-12"><RhLoader overlay={false} message="Loading profile..." /></div>
                     ) : isAuthenticated ? (
-                        profileLoading ? (
-                            <div className="w-full flex justify-center py-12"><RhLoader overlay={false} message="Loading profile..." /></div>
-                        ) : profileUser && needsSetup(profileUser) ? (
+                        profileUser && needsSetup(profileUser) ? (
                             <CompleteProfile user={profileUser} onDone={(u) => { applyUser(u); goBack(); }} />
                         ) : (
                             <div className="w-full max-w-2xl mx-auto">
@@ -364,13 +265,6 @@ export default function MyProfilePage() {
                                                             await apiClient.delete('/api/auth/delete', { data: { id: profileUser?.id, email: profileUser?.email } });
                                                             try { localStorage.removeItem('userSession'); } catch (e) { }
                                                             try { localStorage.removeItem('userData'); localStorage.removeItem('profileSetupDone'); } catch (e) { }
-                                                            try {
-                                                                const cached = localStorage.getItem('registerUsers');
-                                                                if (cached) {
-                                                                    const usersArr = JSON.parse(cached).filter(u => u.id !== profileUser?.id);
-                                                                    localStorage.setItem('registerUsers', JSON.stringify(usersArr));
-                                                                }
-                                                            } catch (e) { }
                                                             setShowDeleteModal(false);
                                                             setIsAuthenticated(false);
                                                             setProfileUser(null);
