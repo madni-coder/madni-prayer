@@ -135,7 +135,7 @@ export default function MyProfilePage() {
     };
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-base-100 pb-24 pt-6 px-4">
+        <div className="relative min-h-screen overflow-hidden bg-base-100 pb-24 pt-3 px-4">
             {/* Subtle pattern SVG */}
             <svg className="absolute inset-0 w-full h-full opacity-5 pointer-events-none" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -149,7 +149,7 @@ export default function MyProfilePage() {
             <div className="w-full max-w-full relative z-10">
 
                 {/* Title Section */}
-                <PageHeader title="My Profile" onBack={() => router.push("/")} className="mb-4" />
+                <PageHeader title="My Profile" onBack={() => router.push("/")} className="!mb-3" />
                 {/* Full Width Form */}
                 <div className="w-full">
                     {initializing ? (
@@ -160,22 +160,22 @@ export default function MyProfilePage() {
                         ) : (
                             <div className="w-full max-w-2xl mx-auto">
                                 {/* Identity header */}
-                                <div className="flex flex-col items-center text-center pt-2">
-                                    <div className="rh-gold-rim p-[3px]">
-                                        <div className="w-20 h-20 rounded-full bg-base-100 flex items-center justify-center text-2xl font-bold font-serif text-yellow-400 light:text-yellow-600">
+                                <div className="flex items-center gap-3">
+                                    <div className="rh-gold-rim p-[2px] shrink-0">
+                                        <div className="w-12 h-12 rounded-full bg-base-100 flex items-center justify-center text-base font-bold font-serif text-yellow-400 light:text-yellow-600">
                                             {getInitials(fullName || profileUser?.fullName)}
                                         </div>
                                     </div>
-                                    <div className="mt-3 text-xl font-bold font-serif text-base-content break-words max-w-full">{fullName || profileUser?.fullName || 'User'}</div>
+                                    <div className="min-w-0 flex-1 text-lg leading-tight font-bold font-serif text-base-content break-words">{fullName || profileUser?.fullName || 'User'}</div>
                                     {!draft && (
-                                        <button type="button" onClick={startEdit} className="btn btn-sm btn-ghost mt-2 rounded-full border border-yellow-400/40 text-yellow-400 light:text-yellow-700">
-                                            <FaPencilAlt /> Edit profile
+                                        <button type="button" onClick={startEdit} className="btn btn-sm btn-ghost shrink-0 rounded-full border border-yellow-400/40 text-yellow-400 light:text-yellow-700">
+                                            <FaPencilAlt /> Edit
                                         </button>
                                     )}
                                 </div>
 
                                 {/* Gold divider with a small diamond */}
-                                <div aria-hidden="true" className="flex items-center gap-3 mt-5 mb-1">
+                                <div aria-hidden="true" className="flex items-center gap-3 mt-3">
                                     <span className="h-px flex-1 bg-gradient-to-r from-transparent to-yellow-400/40" />
                                     <span className="w-1.5 h-1.5 rotate-45 bg-yellow-400" />
                                     <span className="h-px flex-1 bg-gradient-to-l from-transparent to-yellow-400/40" />
@@ -190,7 +190,7 @@ export default function MyProfilePage() {
                                             { field: 'areaMasjid', label: 'Area Masjid', Icon: FaMosque, value: areaMasjid || profileUser?.areaMasjid },
                                             { field: 'mobile', label: 'Mobile Number', Icon: FaPhone, value: mobileValue || profileUser?.mobile, digits: true },
                                         ].filter(r => !r.hide).map(({ field, label, Icon, value, digits }) => (
-                                            <div key={label} className="flex items-center gap-4 py-4">
+                                            <div key={label} className="flex items-center gap-3 py-2">
                                                 <div className="w-8 flex justify-center text-yellow-400 light:text-yellow-600 shrink-0">
                                                     <Icon className="text-base" />
                                                 </div>
@@ -220,7 +220,7 @@ export default function MyProfilePage() {
                                     </div>
 
                                     {draft && (
-                                        <div className="flex gap-3 pt-4">
+                                        <div className="flex gap-3 pt-3">
                                             <button type="button" className="btn btn-ghost rounded-full flex-1" onClick={() => setDraft(null)} disabled={loading}>
                                                 <FaTimes /> Cancel
                                             </button>
@@ -231,7 +231,7 @@ export default function MyProfilePage() {
                                     )}
                                 </form>
 
-                                <div className={draft ? "hidden" : "flex flex-col gap-3 pt-6"}>
+                                <div className={draft ? "hidden" : "flex flex-col gap-1 pt-3"}>
                                     <button
                                         onClick={() => {
                                             localStorage.removeItem('userSession');
