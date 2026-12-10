@@ -5,7 +5,7 @@
 // in localStorage like the old flow, so tasbih/zikr keep working.
 import { useEffect, useRef, useState } from "react";
 import { FcGoogle } from "react-icons/fc";
-import { FaApple } from "react-icons/fa";
+import { SiApple } from "react-icons/si"; // official Apple mark
 import { Phone, Lock, Mail, KeyRound, ArrowLeft, Eye, EyeOff, User, MapPin, Landmark } from "lucide-react";
 import apiClient from "../lib/apiClient";
 import RhLoader from "./RhLoader.client";
@@ -425,7 +425,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
                 {!isAndroid && (
                     <button type="button" onClick={() => startSocial("apple")}
                         className="btn btn-outline btn-primary h-12 rounded-xl gap-2 font-semibold">
-                        <FaApple className="w-5 h-5" /> Apple
+                        <SiApple className="w-[18px] h-[18px] -mt-0.5 text-base-content" /> Apple
                     </button>
                 )}
             </div>
