@@ -11,7 +11,7 @@
 // Env (.env): OTA_BASE_URL (public R2 URL, also set on Vercel),
 //   CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN + OTA_R2_BUCKET (upload),
 //   optional OTA_SIGNING_KEY (default ~/.raahe-ota/hot-update.key),
-//   optional OTA_MIN_SHELL (default: version in src-tauri/tauri.conf.json).
+//   optional OTA_MIN_SHELL (default: MIN_SHELL below).
 // One-time tools: `brew install minisign`,
 //   `cargo install tauri-plugin-hot-update --version 0.1.1 --features cli --locked`.
 const { spawnSync } = require("node:child_process");
@@ -21,6 +21,9 @@ const path = require("node:path");
 const { semverCmp, bumpPatch, otaFileFilter } = require("./ota-lib");
 
 const root = path.join(__dirname, "..");
+// Oldest installed app that gets OTA updates. RAISE THIS when the frontend starts to need a new
+// native plugin or permission without a fallback, or older apps will break.
+const MIN_SHELL = "9.2.0";
 for (const f of [".env", ".env.local"]) {
     try { process.loadEnvFile(path.join(root, f)); } catch { /* optional */ }
 }
@@ -71,7 +74,7 @@ async function main() {
     if (!fs.existsSync(key)) throw new Error(`Signing key not found: ${key}`);
 
     const shell = JSON.parse(fs.readFileSync(path.join(root, "src-tauri/tauri.conf.json"), "utf8")).version;
-    const minShell = process.env.OTA_MIN_SHELL || shell;
+    const minShell = process.env.OTA_MIN_SHELL || MIN_SHELL;
     const current = await publishedVersion(base);
     // Must be strictly newer than both the store build and the last OTA.
     const version = bumpPatch(current && semverCmp(current, shell) > 0 ? current : shell);

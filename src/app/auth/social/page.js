@@ -7,7 +7,7 @@
 // screen names our domain instead of <project>.supabase.co. That needs <origin>/auth/social as an
 // authorised redirect URI on the Google web client.
 // Apple (and Google without the env) goes through Supabase and returns #access_token=….
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import apiClient from "@/lib/apiClient";
@@ -25,8 +25,13 @@ function SocialAuth() {
     const [msg, setMsg] = useState("Please wait…");
     const [done, setDone] = useState(false);
     const [backToApp, setBackToApp] = useState(false);
+    const ran = useRef(false);
 
     useEffect(() => {
+        // Once only: dropping the token from the URL below updates `sp`, and a second run
+        // finds no token or provider and shows "Invalid login link".
+        if (ran.current) return;
+        ran.current = true;
         (async () => {
             const hash = new URLSearchParams(window.location.hash.slice(1));
             const idToken = hash.get("id_token");
