@@ -76,9 +76,14 @@ export default function MyProfilePage() {
         setGender(u?.gender || '');
     }
 
-    function goBack() {
-        try { router.push(returnTo || '/'); } catch (e) { window.location.href = returnTo || '/'; }
-    }
+    // Leave the page only after the loader has been seen, so login doesn't jump abruptly.
+    const [redirecting, setRedirecting] = useState(false);
+    useEffect(() => {
+        if (!redirecting) return;
+        const t = setTimeout(() => router.push(returnTo || '/'), 1200);
+        return () => clearTimeout(t);
+    }, [redirecting, returnTo, router]);
+    const goBack = () => setRedirecting(true);
 
     // AuthPanel already saved userData; new accounts stay here to fill CompleteProfile.
     function handleLoggedIn(user) {
@@ -292,6 +297,7 @@ export default function MyProfilePage() {
                     )}
                 </div>
             </div>
+            {redirecting && <RhLoader message="Logged in! Taking you in..." />}
             {/* The new Error Popup component */}
             <ErrorPopup error={apiErrorPopup} onClose={() => setApiErrorPopup(null)} />
 
