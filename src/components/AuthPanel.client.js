@@ -21,6 +21,9 @@ export function saveLoggedInUser(user) {
     } catch { /* storage full / private mode */ }
 }
 
+// Every account must give an address and area masjid before using the profile.
+export const needsSetup = (u) => !u?.fullName || !u.address || !u.areaMasjid;
+
 // Counts down `seconds` to 0; returns [left, restart(n)].
 function useCountdown() {
     const [left, setLeft] = useState(0);
@@ -457,14 +460,16 @@ export function CompleteProfile({ user, onDone }) {
     async function save(e) {
         e.preventDefault();
         if (!fullName.trim()) return setError("Please enter your full name.");
-        if (mobile && mobile.length !== 10) return setError("Mobile number must be 10 digits.");
+        if (!areaMasjid) return setError("Please select your area masjid.");
+        if (!address.trim()) return setError("Please enter your address.");
+        if (!user.phone && mobile && mobile.length !== 10) return setError("Mobile number must be 10 digits.");
         setBusy(true); setError(null);
         try {
             const { data } = await apiClient.patch("/api/auth/register", {
-                id: user.id, fullName: fullName.trim(), gender, areaMasjid: areaMasjid.trim() || null, address: address.trim() || null, mobile: mobile || null,
+                id: user.id, fullName: fullName.trim(), gender, areaMasjid, address: address.trim(),
+                ...(!user.phone && { mobile: mobile || null }), // phone logins already have their number
             });
             saveLoggedInUser(data.user);
-            try { localStorage.setItem("profileSetupDone", "1"); } catch (e) { }
             onDone?.(data.user);
         } catch (err) {
             setError(apiError(err));
@@ -484,22 +489,17 @@ export function CompleteProfile({ user, onDone }) {
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
             </select>
-            <Field icon={Phone}>
+            {!user.phone && <Field icon={Phone}>
                 <input type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="Mobile number (optional)" className={`${inputCls} pl-11`} value={mobile} onChange={(e) => { const v = e.target.value; if (/^\d*$/.test(v) && v.length <= 10) setMobile(v); }} />
-            </Field>
+            </Field>}
             <AreaMasjidSelect value={areaMasjid} onChange={setAreaMasjid} />
             <Field icon={MapPin}>
-                <input type="text" autoComplete="street-address" placeholder="Colony, Area, City (optional)" className={`${inputCls} pl-11`} value={address} onChange={(e) => setAddress(e.target.value)} />
+                <input type="text" autoComplete="street-address" placeholder="Colony, Area, City *" className={`${inputCls} pl-11`} value={address} onChange={(e) => setAddress(e.target.value)} />
             </Field>
             <Msg error={error} />
             <button type="submit" disabled={busy} className="btn btn-primary w-full h-12 rounded-xl text-base">
                 {busy ? <span className="loading loading-spinner loading-sm" /> : "Save & Continue"}
             </button>
-            {user?.fullName && (
-                <button type="button" className="btn btn-ghost w-full rounded-xl text-base-content/70" onClick={() => { try { localStorage.setItem("profileSetupDone", "1"); } catch (e) { } onDone?.(user); }}>
-                    Skip for now
-                </button>
-            )}
         </form>
     );
 }

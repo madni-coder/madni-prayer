@@ -11,7 +11,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import apiClient from "@/lib/apiClient";
-import { saveLoggedInUser } from "@/components/AuthPanel.client";
+import { saveLoggedInUser, needsSetup } from "@/components/AuthPanel.client";
 import RhLoader from "@/components/RhLoader.client";
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -93,7 +93,7 @@ function SocialAuth() {
                 return setMsg("Login successful! Now go back to the Raahe Hidayat app.");
             }
             saveLoggedInUser(data.user);
-            window.location.replace(data.needsProfile ? `/myProfile?returnTo=${encodeURIComponent(returnTo)}` : returnTo);
+            window.location.replace(needsSetup(data.user) ? `/myProfile?returnTo=${encodeURIComponent(returnTo)}` : returnTo);
         })().catch((e) => setMsg(e?.response?.data?.error || e?.message || "Login failed. Please try again."));
     }, [sp]);
 

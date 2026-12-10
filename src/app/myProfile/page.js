@@ -3,18 +3,11 @@ import React, { useState, useEffect } from "react";
 import PageHeader from "../../components/PageHeader.client";
 import { FaUser, FaEnvelope, FaMapMarkerAlt, FaMosque, FaPhone, FaSignOutAlt, FaTrashAlt, FaPencilAlt, FaCheck, FaTimes } from "react-icons/fa";
 import apiClient from "../../lib/apiClient";
-import AuthPanel, { CompleteProfile } from "../../components/AuthPanel.client";
+import AuthPanel, { CompleteProfile, needsSetup } from "../../components/AuthPanel.client";
 import RhLoader from "../../components/RhLoader.client";
 import AreaMasjidSelect from "../../components/AreaMasjidSelect.client";
 import ErrorPopup from "../../components/ErrorPopup";
 import { useRouter } from "next/navigation";
-
-// New account (no name) or social/OTP signup that hasn't filled or skipped the extra details yet.
-function needsSetup(u) {
-    if (!u.fullName) return true;
-    if (u.mobile || u.address || u.areaMasjid) return false;
-    try { return !localStorage.getItem("profileSetupDone"); } catch (e) { return false; }
-}
 
 export default function MyProfilePage() {
     const router = useRouter();
@@ -105,6 +98,8 @@ export default function MyProfilePage() {
         const name = draft.fullName.trim();
         const mobile = draft.mobile;
         if (!name) return setApiErrorPopup('Please enter your full name.');
+        if (!draft.areaMasjid) return setApiErrorPopup('Please select your area masjid.');
+        if (!draft.address.trim()) return setApiErrorPopup('Please enter your address.');
         // an older saved number that isn't 10 digits must not block editing the other fields
         if (mobile && mobile !== mobileValue && mobile.length !== 10) return setApiErrorPopup('Mobile number must be 10 digits.');
         setLoading(true);
@@ -113,8 +108,8 @@ export default function MyProfilePage() {
             const { data } = await apiClient.patch('/api/auth/register', {
                 id: profileUser.id,
                 fullName: name,
-                address: draft.address.trim() || null,
-                areaMasjid: draft.areaMasjid || null,
+                address: draft.address.trim(),
+                areaMasjid: draft.areaMasjid,
                 mobile: mobile || null,
             });
             applyUser(data.user);
@@ -165,23 +160,29 @@ export default function MyProfilePage() {
                         ) : (
                             <div className="w-full max-w-2xl mx-auto">
                                 {/* Identity header */}
-                                <div className="flex items-center gap-4 pb-5 border-b border-base-content/10">
-                                    <div className="w-16 h-16 rounded-full bg-primary text-primary-content flex items-center justify-center text-2xl font-bold shrink-0">
-                                        {getInitials(fullName || profileUser?.fullName)}
+                                <div className="flex flex-col items-center text-center pt-2">
+                                    <div className="rh-gold-rim p-[3px]">
+                                        <div className="w-20 h-20 rounded-full bg-base-100 flex items-center justify-center text-2xl font-bold font-serif text-yellow-400 light:text-yellow-600">
+                                            {getInitials(fullName || profileUser?.fullName)}
+                                        </div>
                                     </div>
-                                    <div className="min-w-0 flex-1">
-                                        <div className="text-xs uppercase tracking-wider text-base-content/60">Welcome</div>
-                                        <div className="text-xl font-bold text-base-content truncate">{fullName || profileUser?.fullName || 'User'}</div>
-                                    </div>
+                                    <div className="mt-3 text-xl font-bold font-serif text-base-content break-words max-w-full">{fullName || profileUser?.fullName || 'User'}</div>
                                     {!draft && (
-                                        <button type="button" onClick={startEdit} className="btn btn-primary btn-sm rounded-full shrink-0">
-                                            <FaPencilAlt /> Edit
+                                        <button type="button" onClick={startEdit} className="btn btn-sm btn-ghost mt-2 rounded-full border border-yellow-400/40 text-yellow-400 light:text-yellow-700">
+                                            <FaPencilAlt /> Edit profile
                                         </button>
                                     )}
                                 </div>
 
+                                {/* Gold divider with a small diamond */}
+                                <div aria-hidden="true" className="flex items-center gap-3 mt-5 mb-1">
+                                    <span className="h-px flex-1 bg-gradient-to-r from-transparent to-yellow-400/40" />
+                                    <span className="w-1.5 h-1.5 rotate-45 bg-yellow-400" />
+                                    <span className="h-px flex-1 bg-gradient-to-l from-transparent to-yellow-400/40" />
+                                </div>
+
                                 <form onSubmit={saveProfile}>
-                                    <div className="divide-y divide-base-content/10">
+                                    <div className="divide-y divide-yellow-400/10 light:divide-base-300">
                                         {[
                                             { field: 'fullName', label: 'Full Name', Icon: FaUser, value: fullName || profileUser?.fullName },
                                             { label: 'Email', Icon: FaEnvelope, value: email || profileUser?.email, hide: !(email || profileUser?.email) },
@@ -190,13 +191,13 @@ export default function MyProfilePage() {
                                             { field: 'mobile', label: 'Mobile Number', Icon: FaPhone, value: mobileValue || profileUser?.mobile, digits: true },
                                         ].filter(r => !r.hide).map(({ field, label, Icon, value, digits }) => (
                                             <div key={label} className="flex items-center gap-4 py-4">
-                                                <div className="w-10 h-10 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                                                <div className="w-8 flex justify-center text-yellow-400 light:text-yellow-600 shrink-0">
                                                     <Icon className="text-base" />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
-                                                    <div className="text-xs text-base-content/60">{label}</div>
+                                                    <div className="text-[10px] uppercase tracking-[0.15em] text-yellow-400/80 light:text-yellow-700">{label}</div>
                                                     {!draft || !field ? (
-                                                        <div className={`text-sm font-semibold truncate ${value ? 'text-base-content' : 'text-base-content/45 font-normal'}`}>{value || 'Not provided'}</div>
+                                                        <div className={`text-sm font-semibold break-words mt-0.5 ${value ? 'text-base-content' : 'text-base-content/45 font-normal'}`}>{value || 'Not provided'}</div>
                                                     ) : field === 'areaMasjid' ? (
                                                         <div className="mt-1">
                                                             <AreaMasjidSelect value={draft.areaMasjid} onChange={(v) => setDraft((d) => ({ ...d, areaMasjid: v }))} />
@@ -234,14 +235,14 @@ export default function MyProfilePage() {
                                     <button
                                         onClick={() => {
                                             localStorage.removeItem('userSession');
-                                            localStorage.removeItem('userData'); localStorage.removeItem('profileSetupDone');
+                                            localStorage.removeItem('userData');
                                             setIsAuthenticated(false);
                                             setProfileUser(null);
                                             setSuccessMessage("Logged out successfully!");
                                             setShowSuccessToast(true);
                                             setTimeout(() => setShowSuccessToast(false), 3000);
                                         }}
-                                        className="btn btn-primary rounded-full w-full"
+                                        className="btn btn-ghost rounded-full w-full border border-yellow-400/40 text-yellow-400 light:text-yellow-700"
                                     >
                                         <FaSignOutAlt /> Log Out
                                     </button>
@@ -269,7 +270,7 @@ export default function MyProfilePage() {
                                                         try {
                                                             await apiClient.delete('/api/auth/delete', { data: { id: profileUser?.id, email: profileUser?.email } });
                                                             try { localStorage.removeItem('userSession'); } catch (e) { }
-                                                            try { localStorage.removeItem('userData'); localStorage.removeItem('profileSetupDone'); } catch (e) { }
+                                                            try { localStorage.removeItem('userData'); } catch (e) { }
                                                             setShowDeleteModal(false);
                                                             setIsAuthenticated(false);
                                                             setProfileUser(null);

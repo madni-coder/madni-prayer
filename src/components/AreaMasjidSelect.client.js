@@ -50,7 +50,7 @@ export default function AreaMasjidSelect({ value, onChange }) {
             <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
                 className="flex items-center gap-3 w-full min-h-12 px-4 py-2 rounded-xl border border-primary/40 text-left text-sm">
                 <Landmark className="w-4 h-4 shrink-0 text-base-content/50" />
-                <span className={`flex-1 min-w-0 truncate ${value ? "text-base-content" : "text-base-content/50"}`}>{value || "Select area masjid (optional)"}</span>
+                <span className={`flex-1 min-w-0 truncate ${value ? "text-base-content" : "text-base-content/50"}`}>{value || "Select area masjid *"}</span>
                 {loading ? <span className="loading loading-spinner loading-xs text-primary" /> : <ChevronDown className={`w-4 h-4 shrink-0 text-base-content/50 ${open ? "rotate-180" : ""}`} />}
             </button>
 
