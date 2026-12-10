@@ -5,6 +5,7 @@ import { FaUser, FaEnvelope, FaMapMarkerAlt, FaMosque, FaPhone, FaSignOutAlt, Fa
 import apiClient from "../../lib/apiClient";
 import AuthPanel, { CompleteProfile } from "../../components/AuthPanel.client";
 import RhLoader from "../../components/RhLoader.client";
+import AreaMasjidSelect from "../../components/AreaMasjidSelect.client";
 import ErrorPopup from "../../components/ErrorPopup";
 import { useRouter } from "next/navigation";
 
@@ -43,8 +44,7 @@ export default function MyProfilePage() {
     const [successMessage, setSuccessMessage] = useState("");
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [profileUser, setProfileUser] = useState(null);
-    const [editField, setEditField] = useState(null);
-    const [tempValue, setTempValue] = useState('');
+    const [draft, setDraft] = useState(null); // non-null = editing
     const [initializing, setInitializing] = useState(true);
     const [apiErrorPopup, setApiErrorPopup] = useState(null);
 
@@ -91,51 +91,38 @@ export default function MyProfilePage() {
     }
 
 
-    function handleEditClick(field) {
-        setEditField(field);
-        if (field === 'fullName') setTempValue(fullName || profileUser?.fullName || '');
-        else if (field === 'address') setTempValue(address || profileUser?.address || '');
-        else if (field === 'areaMasjid') setTempValue(areaMasjid || profileUser?.areaMasjid || '');
-        else if (field === 'mobile') setTempValue(mobileValue || profileUser?.mobile || '');
-        else setTempValue('');
+    function startEdit() {
+        setDraft({ fullName, address, areaMasjid, mobile: mobileValue });
     }
 
-    async function saveField(field) {
-        if (!profileUser) {
-            setError('No user to update');
-            return;
-        }
+    async function saveProfile(e) {
+        e.preventDefault();
+        const name = draft.fullName.trim();
+        const mobile = draft.mobile;
+        if (!name) return setApiErrorPopup('Please enter your full name.');
+        // an older saved number that isn't 10 digits must not block editing the other fields
+        if (mobile && mobile !== mobileValue && mobile.length !== 10) return setApiErrorPopup('Mobile number must be 10 digits.');
         setLoading(true);
         try {
-            const payload = { id: profileUser.id };
-            // treat empty string as null for optional fields
-            payload[field] = tempValue === '' ? null : tempValue;
-
-            const res = await apiClient.patch('/api/auth/register', payload);
-            const data = res?.data;
-            if (data?.user) {
-                const user = data.user;
-                setProfileUser(user);
-                setFullName(user.fullName || '');
-                setAddress(user.address || '');
-                setAreaMasjid(user.areaMasjid || '');
-                setMobileValue(user.mobile || '');
-                try { localStorage.setItem('userData', JSON.stringify(user)); } catch (e) { }
-                setSuccessMessage('Profile updated');
-                setShowSuccessToast(true);
-                setTimeout(() => setShowSuccessToast(false), 2000);
-            } else {
-                setError(data?.error || 'Failed to update');
-            }
+            // empty optional fields are saved as null
+            const { data } = await apiClient.patch('/api/auth/register', {
+                id: profileUser.id,
+                fullName: name,
+                address: draft.address.trim() || null,
+                areaMasjid: draft.areaMasjid || null,
+                mobile: mobile || null,
+            });
+            applyUser(data.user);
+            try { localStorage.setItem('userData', JSON.stringify(data.user)); } catch (e) { }
+            setDraft(null); // stays in edit mode on failure so nothing typed is lost
+            setSuccessMessage('Profile updated');
+            setShowSuccessToast(true);
+            setTimeout(() => setShowSuccessToast(false), 2000);
         } catch (err) {
             console.error('Update error', err);
-            const msg = err?.response?.data?.error || err?.message || 'Update failed';
-            setError(msg);
-            const errDetails = err.response?.data ? JSON.stringify(err.response.data, null, 2) : (err.message + (err.config ? `\\nTarget: ${err.config.baseURL || ''}${err.config.url}\\nMethod: ${err.config.method}` : ''));
-            setApiErrorPopup(errDetails);
+            setApiErrorPopup(err?.response?.data ? JSON.stringify(err.response.data, null, 2) : String(err?.message || err));
         } finally {
             setLoading(false);
-            setEditField(null);
         }
     }
 
@@ -177,55 +164,68 @@ export default function MyProfilePage() {
                                     <div className="w-16 h-16 rounded-full bg-primary text-primary-content flex items-center justify-center text-2xl font-bold shrink-0">
                                         {getInitials(fullName || profileUser?.fullName)}
                                     </div>
-                                    <div className="min-w-0">
+                                    <div className="min-w-0 flex-1">
                                         <div className="text-xs uppercase tracking-wider text-base-content/60">Welcome</div>
                                         <div className="text-xl font-bold text-base-content truncate">{fullName || profileUser?.fullName || 'User'}</div>
                                     </div>
+                                    {!draft && (
+                                        <button type="button" onClick={startEdit} className="btn btn-primary btn-sm rounded-full shrink-0">
+                                            <FaPencilAlt /> Edit
+                                        </button>
+                                    )}
                                 </div>
 
-                                <div className="divide-y divide-base-content/10">
-                                    {[
-                                        { field: 'fullName', label: 'Full Name', Icon: FaUser, value: fullName || profileUser?.fullName },
-                                        { label: 'Email', Icon: FaEnvelope, value: email || profileUser?.email, readOnly: true, hide: !(email || profileUser?.email) },
-                                        { field: 'address', label: 'Saved Address', Icon: FaMapMarkerAlt, value: address || profileUser?.address },
-                                        { field: 'areaMasjid', label: 'Area Masjid', Icon: FaMosque, value: areaMasjid || profileUser?.areaMasjid },
-                                        { field: 'mobile', label: 'Mobile Number', Icon: FaPhone, value: mobileValue || profileUser?.mobile, digits: true },
-                                    ].filter(r => !r.hide).map(({ field, label, Icon, value, readOnly, digits }) => (
-                                        <div key={label} className="flex items-center gap-4 py-4">
-                                            <div className="w-10 h-10 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
-                                                <Icon className="text-base" />
-                                            </div>
-                                            <div className="flex-1 min-w-0">
-                                                <div className="text-xs text-base-content/60">{label}</div>
-                                                {editField === field ? (
-                                                    <div className="flex items-center gap-2 mt-1">
+                                <form onSubmit={saveProfile}>
+                                    <div className="divide-y divide-base-content/10">
+                                        {[
+                                            { field: 'fullName', label: 'Full Name', Icon: FaUser, value: fullName || profileUser?.fullName },
+                                            { label: 'Email', Icon: FaEnvelope, value: email || profileUser?.email, hide: !(email || profileUser?.email) },
+                                            { field: 'address', label: 'Saved Address', Icon: FaMapMarkerAlt, value: address || profileUser?.address },
+                                            { field: 'areaMasjid', label: 'Area Masjid', Icon: FaMosque, value: areaMasjid || profileUser?.areaMasjid },
+                                            { field: 'mobile', label: 'Mobile Number', Icon: FaPhone, value: mobileValue || profileUser?.mobile, digits: true },
+                                        ].filter(r => !r.hide).map(({ field, label, Icon, value, digits }) => (
+                                            <div key={label} className="flex items-center gap-4 py-4">
+                                                <div className="w-10 h-10 rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                                                    <Icon className="text-base" />
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <div className="text-xs text-base-content/60">{label}</div>
+                                                    {!draft || !field ? (
+                                                        <div className={`text-sm font-semibold truncate ${value ? 'text-base-content' : 'text-base-content/45 font-normal'}`}>{value || 'Not provided'}</div>
+                                                    ) : field === 'areaMasjid' ? (
+                                                        <div className="mt-1">
+                                                            <AreaMasjidSelect value={draft.areaMasjid} onChange={(v) => setDraft((d) => ({ ...d, areaMasjid: v }))} />
+                                                        </div>
+                                                    ) : (
                                                         <input
-                                                            className="input input-bordered border-primary/40 rounded-full w-full h-9 text-sm"
-                                                            value={tempValue}
+                                                            aria-label={label}
+                                                            className="input input-bordered border-primary/40 rounded-full w-full h-10 text-sm mt-1"
+                                                            value={draft[field]}
                                                             inputMode={digits ? 'numeric' : undefined}
                                                             onChange={(e) => {
                                                                 const v = e.target.value;
-                                                                if (!digits || (/^\d*$/.test(v) && v.length <= 10)) setTempValue(v);
+                                                                if (!digits || (/^\d*$/.test(v) && v.length <= 10)) setDraft((d) => ({ ...d, [field]: v }));
                                                             }}
-                                                            autoFocus
                                                         />
-                                                        <button aria-label={`Save ${label}`} className="btn btn-sm btn-circle btn-primary" onClick={() => saveField(field)} disabled={loading}><FaCheck /></button>
-                                                        <button aria-label={`Cancel ${label} edit`} className="btn btn-sm btn-circle btn-ghost" onClick={() => setEditField(null)} disabled={loading}><FaTimes /></button>
-                                                    </div>
-                                                ) : (
-                                                    <div className={`text-sm font-semibold truncate ${value ? 'text-base-content' : 'text-base-content/45 font-normal'}`}>{value || 'Not provided'}</div>
-                                                )}
+                                                    )}
+                                                </div>
                                             </div>
-                                            {!readOnly && editField !== field && (
-                                                <button aria-label={`Edit ${label}`} onClick={() => handleEditClick(field)} className="btn btn-sm btn-circle btn-ghost text-primary">
-                                                    <FaPencilAlt />
-                                                </button>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
+                                        ))}
+                                    </div>
 
-                                <div className="flex flex-col gap-3 pt-6">
+                                    {draft && (
+                                        <div className="flex gap-3 pt-4">
+                                            <button type="button" className="btn btn-ghost rounded-full flex-1" onClick={() => setDraft(null)} disabled={loading}>
+                                                <FaTimes /> Cancel
+                                            </button>
+                                            <button type="submit" className="btn btn-primary rounded-full flex-1" disabled={loading}>
+                                                {loading ? <span className="loading loading-spinner loading-sm" /> : <><FaCheck /> Save</>}
+                                            </button>
+                                        </div>
+                                    )}
+                                </form>
+
+                                <div className={draft ? "hidden" : "flex flex-col gap-3 pt-6"}>
                                     <button
                                         onClick={() => {
                                             localStorage.removeItem('userSession');

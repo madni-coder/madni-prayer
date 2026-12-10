@@ -6,9 +6,10 @@
 import { useEffect, useRef, useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { SiApple } from "react-icons/si"; // official Apple mark
-import { Phone, Lock, Mail, KeyRound, ArrowLeft, Eye, EyeOff, User, MapPin, Landmark } from "lucide-react";
+import { Phone, Lock, Mail, KeyRound, ArrowLeft, Eye, EyeOff, User, MapPin } from "lucide-react";
 import apiClient from "../lib/apiClient";
 import RhLoader from "./RhLoader.client";
+import AreaMasjidSelect from "./AreaMasjidSelect.client";
 
 const WEB_BASE = process.env.NEXT_PUBLIC_API_BASE_URL?.trim() || "https://raahehidayat.vercel.app";
 const apiError = (e) => e?.response?.data?.error || e?.message || "Something went wrong. Please try again.";
@@ -486,9 +487,7 @@ export function CompleteProfile({ user, onDone }) {
             <Field icon={Phone}>
                 <input type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="Mobile number (optional)" className={`${inputCls} pl-11`} value={mobile} onChange={(e) => { const v = e.target.value; if (/^\d*$/.test(v) && v.length <= 10) setMobile(v); }} />
             </Field>
-            <Field icon={Landmark}>
-                <input type="text" placeholder="Area masjid (optional)" className={`${inputCls} pl-11`} value={areaMasjid} onChange={(e) => setAreaMasjid(e.target.value)} />
-            </Field>
+            <AreaMasjidSelect value={areaMasjid} onChange={setAreaMasjid} />
             <Field icon={MapPin}>
                 <input type="text" autoComplete="street-address" placeholder="Colony, Area, City (optional)" className={`${inputCls} pl-11`} value={address} onChange={(e) => setAddress(e.target.value)} />
             </Field>
