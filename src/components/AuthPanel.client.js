@@ -234,6 +234,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
         // Native popups: Android 9.6.0+ Google account chooser; iOS 9.7.0+ Apple sheet and Google sign-in sheet.
         // Binaries without the plugin (or a phone without Google Play services) fall through to the in-app browser below.
         const googleClientId = isAndroid ? process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID : process.env.NEXT_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+        let nativeErr = null;
         if (provider === "apple" ? !isAndroid : !!googleClientId) {
             let idToken;
             try {
@@ -246,6 +247,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
                 }
             } catch (e) {
                 if (/cancel|error 1001/i.test(String(e?.message || e))) return; // user closed the popup
+                nativeErr = String(e?.message || e); // shown on the fallback screen so it can be reported
             }
             if (idToken) {
                 setBusy(true);
@@ -280,6 +282,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
         }
         setSocial({ provider, nonce, url });
         setStep("social");
+        if (nativeErr) setError(`Google popup failed: ${nativeErr}`);
     }
 
     useEffect(() => {
