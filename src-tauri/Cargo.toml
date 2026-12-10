@@ -34,6 +34,10 @@ tauri-plugin-stt = "=0.2.2"
 tauri-plugin-hot-update = "=0.1.1"
 tauri-plugin-google-auth = "=0.5.1"
 
+# Native Sign in with Apple sheet (iOS only, see lib.rs).
+[target.'cfg(target_os = "ios")'.dependencies]
+tauri-plugin-sign-in-with-apple = "=1.0.2"
+
 # Smaller release binary (Tauri's recommended size settings)
 [profile.release]
 codegen-units = 1

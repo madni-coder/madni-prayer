@@ -15,9 +15,18 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>9.0.9</string>
+	<string>9.7.0</string>
 	<key>CFBundleVersion</key>
-	<string>9.0.9</string>
+	<string>9.7.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.560164486365-11gtnrirqbu1ko8r0ga9nm88a59ljbhc</string>
+			</array>
+		</dict>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
@@ -27,7 +36,7 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>The Zikr Bolo game uses speech recognition to detect SubhanAllah, Alhamdulillah and Allahu Akbar.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>We need access to the device's motion sensors to show the Qibla direction accurately.</string>
+	<string>We need access to the device&apos;s motion sensors to show the Qibla direction accurately.</string>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>We need permission to send you timely notifications for Sehri and Iftari.</string>
 	<key>UIBackgroundModes</key>

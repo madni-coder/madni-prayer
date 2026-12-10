@@ -202,16 +202,16 @@ export default function TopNav() {
                 <Link href="/" className="flex items-center gap-2 flex-shrink-0">
                     <img
                         src="/logo-sm.webp"
-                        alt="Raah-e-Hidayat Logo"
+                        alt="Raahe Hidayat Logo"
                         className="w-24 h-auto md:w-10 md:h-10 object-contain light:hidden"
                     />
                     <img
                         src="/logo-light-sm.webp"
-                        alt="Raah-e-Hidayat Logo"
+                        alt="Raahe Hidayat Logo"
                         className="hidden light:block w-24 h-auto md:w-10 md:h-10 object-contain"
                     />
                     <span className="hidden xl:inline text-sm font-semibold tracking-wide text-base-content whitespace-nowrap">
-                        Raah-e-Hidayat
+                        Raahe Hidayat
                     </span>
                 </Link>
 

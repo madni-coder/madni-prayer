@@ -128,6 +128,21 @@ Committee event PDFs (`CommitteeEvent.pdfAttachments`, bucket `committee`) are *
   - `POST /api/auth/otp/send` `{ phone|email, purpose: login|reset }` and `/otp/verify` (`+ code`, `newPassword` for reset) → `{ user, needsProfile }`. OTPs are HMAC-hashed (`AUTH_SECRET`) in `auth_codes`: 5 min TTL, 5 wrong tries, 60 s resend cooldown, 5/hour + 10/day per number, 20/hour per IP. SMS via MSG91, email via Resend; without keys in dev the OTP is printed to the server log. `AUTH_TEST_PHONE`/`AUTH_TEST_OTP` is the store-review login.
   - `/api/auth/login` takes `{ email|phone|identifier, password }`. `User.passwordHash` (scrypt) wins; old email accounts without it fall back to Supabase Auth. 8 wrong passwords / 15 min per identifier → 429. `password` (plaintext) is legacy and no longer written.
   - Google/Apple = Supabase OAuth on the web page `/auth/social`, which posts the token to `/api/auth/oauth`. In the app, `AuthPanel` opens that page in the **system browser** (Google blocks WebView sign-in) with a random `nonce` and polls `POST /api/auth/oauth { poll }` until it's done. No deep-link plugin, so it ships via OTA.
+  - **Native sign-in (no browser):**
+    - Android Google already uses `tauri-plugin-google-auth` (store build 9.6.0+). `AuthPanel` gets an `idToken`, calls Supabase `signInWithIdToken` and then `/api/auth/oauth { access_token }`. On any error it falls back to the browser flow.
+    - iOS (store build 9.7.0+):
+      - Apple uses `tauri-plugin-sign-in-with-apple`. It is iOS-only: a target dep in Cargo.toml, registered in `setup` behind `cfg(ios)`, with the permission in `capabilities/ios.json` (`platforms: ["iOS"]`).
+      - Google uses the same google-auth plugin with `NEXT_PUBLIC_GOOGLE_IOS_CLIENT_ID`. It needs the reversed-client-ID URL scheme in `Info.plist`.
+      - The iOS Google token carries a random nonce, so Supabase Google needs **Skip nonce checks** on.
+    - Console setup is all **done** (Dec 2026), all in GCP project `raahe-hidayat-prod`:
+      - Web client `560164486365-11p32rssthuprpe0asebbno4q56ag3f5` (`NEXT_PUBLIC_GOOGLE_CLIENT_ID`).
+      - Android clients for the upload key and the Play key (`com.prayer.madni`).
+      - iOS client `560164486365-11gtnrirqbu1ko8r0ga9nm88a59ljbhc` (`com.prayer.raahe`).
+      - Supabase Google Client IDs = web + iOS. Supabase Apple Client IDs = `com.prayer.raahe.service,com.prayer.raahe`.
+      - Sign In with Apple is enabled on the App ID.
+      - Team `R8953SWC87`, App Store ID `6758713059`.
+    - The iOS entitlements (both files) carry `com.apple.developer.applesignin`. Signing is Automatic.
+    - The Apple OAuth secret (web flow) expires every 6 months.
   - New accounts have `fullName: ""` → `/myProfile` shows `CompleteProfile` first. Phone-only accounts have no email: identify users by `id` (delete and PATCH accept it).
   - Old app versions still call `/api/auth/register` and `/api/auth/login` `{ email, password }`; keep both working.
 

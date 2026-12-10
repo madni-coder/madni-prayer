@@ -231,15 +231,21 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
             window.location.href = `/auth/social?provider=${provider}&returnTo=${encodeURIComponent(back)}`;
             return;
         }
-        // Android 9.6.0+: Google's native account chooser popup. Binaries without the plugin
-        // (or a phone without Google Play services) fall through to the in-app browser below.
-        if (isAndroid && provider === "google" && process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) {
+        // Native popups: Android 9.6.0+ Google account chooser; iOS 9.7.0+ Apple sheet and Google sign-in sheet.
+        // Binaries without the plugin (or a phone without Google Play services) fall through to the in-app browser below.
+        const googleClientId = isAndroid ? process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID : process.env.NEXT_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+        if (provider === "apple" ? !isAndroid : !!googleClientId) {
             let idToken;
             try {
-                const { signIn } = await import("@choochmeque/tauri-plugin-google-auth-api");
-                ({ idToken } = await signIn({ clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID, scopes: ["openid", "email", "profile"] }));
+                if (provider === "apple") {
+                    const { invoke } = await import("@tauri-apps/api/core");
+                    ({ identityToken: idToken } = await invoke("plugin:sign-in-with-apple|get_apple_id_credential", { payload: { scope: ["email", "fullName"] } }));
+                } else {
+                    const { signIn } = await import("@choochmeque/tauri-plugin-google-auth-api");
+                    ({ idToken } = await signIn({ clientId: googleClientId, scopes: ["openid", "email", "profile"] }));
+                }
             } catch (e) {
-                if (/cancel/i.test(String(e?.message || e))) return; // user closed the popup
+                if (/cancel|error 1001/i.test(String(e?.message || e))) return; // user closed the popup
             }
             if (idToken) {
                 setBusy(true);
@@ -248,7 +254,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
                     const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
                         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
                     });
-                    const { data: s, error: sErr } = await supabase.auth.signInWithIdToken({ provider: "google", token: idToken });
+                    const { data: s, error: sErr } = await supabase.auth.signInWithIdToken({ provider, token: idToken });
                     if (sErr) throw sErr;
                     const { data } = await apiClient.post("/api/auth/oauth", { access_token: s.session.access_token });
                     finish(data);
@@ -292,7 +298,16 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
             } catch { /* offline for a moment — keep polling */ }
         };
         const timer = setInterval(poll, 2500);
-        const onVisible = () => document.visibilityState === "visible" && poll();
+        // Back in the app: either the login finished or the user closed/cancelled the sign-in page.
+        // Poll now and once more after a short grace (server may lag the redirect); still no user → cancelled.
+        const onVisible = async () => {
+            if (document.visibilityState !== "visible" || stopped) return;
+            await poll();
+            if (stopped) return;
+            await new Promise((r) => setTimeout(r, 4000));
+            await poll();
+            if (!stopped && document.visibilityState === "visible") { stopped = true; setSocial(null); go("start"); }
+        };
         document.addEventListener("visibilitychange", onVisible);
         return () => { stopped = true; clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
         // eslint-disable-next-line react-hooks/exhaustive-deps

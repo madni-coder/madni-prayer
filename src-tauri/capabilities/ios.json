@@ -1,0 +1,7 @@
+{
+    "identifier": "ios",
+    "description": "iOS-only plugins",
+    "windows": ["main"],
+    "platforms": ["iOS"],
+    "permissions": ["sign-in-with-apple:default"]
+}

@@ -11,5 +11,9 @@
 	     entitlement string found for application" and no token is ever issued. -->
 	<key>aps-environment</key>
 	<string>production</string>
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
 </dict>
 </plist>

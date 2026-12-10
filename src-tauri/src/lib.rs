@@ -24,6 +24,9 @@ pub fn run() {
     // Native Google account chooser (Android Credential Manager) for sign-in.
     .plugin(tauri_plugin_google_auth::init())
     .setup(|app| {
+      // Native "Sign in with Apple" sheet. iOS only: on Android this crate registers a Kotlin class it doesn't ship.
+      #[cfg(target_os = "ios")]
+      app.handle().plugin(tauri_plugin_sign_in_with_apple::init())?;
       if cfg!(debug_assertions) {
         app.handle().plugin(
           tauri_plugin_log::Builder::default()
