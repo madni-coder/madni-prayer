@@ -70,7 +70,7 @@ const sections = [
     {
         title: "8. Keeping and deleting your data",
         content: [
-            "We keep your account data while your account exists. You can delete your account at any time from My Profile → "Delete my account" in the app or on the website; this deletes your account and profile. You can also email us to request a copy, correction or deletion of your data, and we will respond within 30 days.",
+            "We keep your account data while your account exists. You can delete your account at any time from My Profile → \"Delete my account\" in the app or on the website; this deletes your account and profile. You can also email us to request a copy, correction or deletion of your data, and we will respond within 30 days.",
             "You can remove Raahe Hidayat's access from your Google Account (Security → Third-party apps & services) or your Apple ID (Sign in with Apple) at any time.",
         ],
     },

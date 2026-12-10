@@ -24,6 +24,7 @@ const cinzel = localFont({
 
 export const metadata = {
     title: "Raahe Hidayat",
+    verification: { google: "C9lPC-E1H6dMXqU9BYrz5ZlMWguu9YpHAn5Jj5qmKvk" }, // Search Console ownership (Google OAuth branding)
     description: "Raahe Hidayat: Islamic community app for Bilaspur with masjid jama'at times, prayer times, Qibla, Quran Sharif, tasbih and durood counters, notices, events and local services.",
 };
 
