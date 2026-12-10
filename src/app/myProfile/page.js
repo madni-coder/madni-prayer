@@ -160,22 +160,22 @@ export default function MyProfilePage() {
                         ) : (
                             <div className="w-full max-w-2xl mx-auto">
                                 {/* Identity header */}
-                                <div className="flex items-center gap-3">
-                                    <div className="rh-gold-rim p-[2px] shrink-0">
-                                        <div className="w-12 h-12 rounded-full bg-base-100 flex items-center justify-center text-base font-bold font-serif text-yellow-400 light:text-yellow-600">
+                                <div className="flex items-center gap-4 py-1">
+                                    <div className="rh-gold-rim p-[3px] shrink-0">
+                                        <div className="w-16 h-16 rounded-full bg-base-100 flex items-center justify-center text-xl font-bold font-serif text-yellow-400 light:text-yellow-600">
                                             {getInitials(fullName || profileUser?.fullName)}
                                         </div>
                                     </div>
                                     <div className="min-w-0 flex-1 text-lg leading-tight font-bold font-serif text-base-content break-words">{fullName || profileUser?.fullName || 'User'}</div>
                                     {!draft && (
-                                        <button type="button" onClick={startEdit} className="btn btn-sm btn-ghost shrink-0 rounded-full border border-yellow-400/40 text-yellow-400 light:text-yellow-700">
+                                        <button type="button" onClick={startEdit} className="btn btn-ghost h-10 min-h-10 px-4 shrink-0 rounded-full border border-yellow-400/40 bg-yellow-400/10 text-yellow-400 light:text-yellow-700">
                                             <FaPencilAlt /> Edit
                                         </button>
                                     )}
                                 </div>
 
                                 {/* Gold divider with a small diamond */}
-                                <div aria-hidden="true" className="flex items-center gap-3 mt-3">
+                                <div aria-hidden="true" className="flex items-center gap-3 mt-4 mb-1">
                                     <span className="h-px flex-1 bg-gradient-to-r from-transparent to-yellow-400/40" />
                                     <span className="w-1.5 h-1.5 rotate-45 bg-yellow-400" />
                                     <span className="h-px flex-1 bg-gradient-to-l from-transparent to-yellow-400/40" />
@@ -184,20 +184,20 @@ export default function MyProfilePage() {
                                 <form onSubmit={saveProfile}>
                                     <div className="divide-y divide-yellow-400/10 light:divide-base-300">
                                         {[
-                                            { field: 'fullName', label: 'Full Name', Icon: FaUser, value: fullName || profileUser?.fullName },
+                                            { field: 'fullName', label: 'Full Name', Icon: FaUser, value: fullName || profileUser?.fullName, hide: !draft }, // the header already shows the name
                                             { label: 'Email', Icon: FaEnvelope, value: email || profileUser?.email, hide: !(email || profileUser?.email) },
                                             { field: 'address', label: 'Saved Address', Icon: FaMapMarkerAlt, value: address || profileUser?.address },
                                             { field: 'areaMasjid', label: 'Area Masjid', Icon: FaMosque, value: areaMasjid || profileUser?.areaMasjid },
                                             { field: 'mobile', label: 'Mobile Number', Icon: FaPhone, value: mobileValue || profileUser?.mobile, digits: true },
                                         ].filter(r => !r.hide).map(({ field, label, Icon, value, digits }) => (
-                                            <div key={label} className="flex items-center gap-3 py-2">
-                                                <div className="w-8 flex justify-center text-yellow-400 light:text-yellow-600 shrink-0">
-                                                    <Icon className="text-base" />
+                                            <div key={label} className="flex items-center gap-4 py-3.5">
+                                                <div className="w-11 h-11 rounded-2xl bg-yellow-400/10 border border-yellow-400/20 flex items-center justify-center text-yellow-400 light:text-yellow-600 shrink-0">
+                                                    <Icon className="text-lg" />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
-                                                    <div className="text-[10px] uppercase tracking-[0.15em] text-yellow-400/80 light:text-yellow-700">{label}</div>
+                                                    <div className="text-[11px] uppercase tracking-[0.15em] text-yellow-400/80 light:text-yellow-700">{label}</div>
                                                     {!draft || !field ? (
-                                                        <div className={`text-sm font-semibold break-words mt-0.5 ${value ? 'text-base-content' : 'text-base-content/45 font-normal'}`}>{value || 'Not provided'}</div>
+                                                        <div className={`text-base font-semibold break-words mt-0.5 ${value ? 'text-base-content' : 'text-base-content/45 font-normal'}`}>{value || 'Not provided'}</div>
                                                     ) : field === 'areaMasjid' ? (
                                                         <div className="mt-1">
                                                             <AreaMasjidSelect value={draft.areaMasjid} onChange={(v) => setDraft((d) => ({ ...d, areaMasjid: v }))} />
@@ -205,7 +205,7 @@ export default function MyProfilePage() {
                                                     ) : (
                                                         <input
                                                             aria-label={label}
-                                                            className="input input-bordered border-primary/40 rounded-full w-full h-10 text-sm mt-1"
+                                                            className="input input-bordered border-primary/40 rounded-full w-full h-11 text-base mt-1"
                                                             value={draft[field]}
                                                             inputMode={digits ? 'numeric' : undefined}
                                                             onChange={(e) => {
@@ -231,7 +231,7 @@ export default function MyProfilePage() {
                                     )}
                                 </form>
 
-                                <div className={draft ? "hidden" : "flex flex-col gap-1 pt-3"}>
+                                <div className={draft ? "hidden" : "flex flex-col gap-2 pt-5"}>
                                     <button
                                         onClick={() => {
                                             localStorage.removeItem('userSession');
@@ -242,7 +242,7 @@ export default function MyProfilePage() {
                                             setShowSuccessToast(true);
                                             setTimeout(() => setShowSuccessToast(false), 3000);
                                         }}
-                                        className="btn btn-ghost rounded-full w-full border border-yellow-400/40 text-yellow-400 light:text-yellow-700"
+                                        className="btn btn-ghost h-12 rounded-full w-full text-base border border-yellow-400/40 bg-yellow-400/10 text-yellow-400 light:text-yellow-700"
                                     >
                                         <FaSignOutAlt /> Log Out
                                     </button>
