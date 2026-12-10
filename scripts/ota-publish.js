@@ -112,9 +112,19 @@ async function main() {
         console.log("[ota] R2 credentials not set — upload the files above to the bucket root yourself (archive first, manifest.json last).");
         return;
     }
-    const put = (file, type, cache) =>
-        run("npx", ["--yes", "wrangler@4", "r2", "object", "put", `${OTA_R2_BUCKET}/${file}`,
-            "--file", path.join(release, file), "--remote", "--content-type", type, "--cache-control", cache]);
+    // Retries: the 11 MB archive upload sometimes times out on a slow connection.
+    const put = (file, type, cache) => {
+        for (let attempt = 1; ; attempt++) {
+            try {
+                return run("npx", ["--yes", "wrangler@4", "r2", "object", "put", `${OTA_R2_BUCKET}/${file}`,
+                    "--file", path.join(release, file), "--remote", "--content-type", type, "--cache-control", cache]);
+            } catch (e) {
+                if (attempt >= 4) throw e;
+                console.log(`[ota] upload of ${file} failed, retry ${attempt}/3 in ${attempt * 10}s…`);
+                spawnSync("sleep", [String(attempt * 10)]);
+            }
+        }
+    };
     // Archive first, manifest last, so no app ever sees a manifest pointing at a missing file.
     put(archive, "application/gzip", "public, max-age=31536000, immutable");
     put("manifest.json.minisig", "text/plain", "no-cache");
