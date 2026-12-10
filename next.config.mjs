@@ -47,7 +47,8 @@ const nextConfig = {
                         request &&
                         (request.startsWith("@tauri-apps/") ||
                             request.startsWith("@choochmeque/tauri-plugin-notifications-api") ||
-                            request.startsWith("tauri-plugin-stt-api"))
+                            request.startsWith("tauri-plugin-stt-api") ||
+                            request.startsWith("@choochmeque/tauri-plugin-google-auth-api"))
                     ) {
                         // Redirect to our stub instead of the real (browser-only) package
                         return callback(null, `commonjs ${tauriStub}`);
@@ -75,6 +76,7 @@ const nextConfig = {
             "@tauri-apps/api":                 { node: "./src/lib/tauri-stubs.js" },
             "@choochmeque/tauri-plugin-notifications-api": { node: "./src/lib/tauri-stubs.js" },
             "tauri-plugin-stt-api":            { node: "./src/lib/tauri-stubs.js" },
+            "@choochmeque/tauri-plugin-google-auth-api": { node: "./src/lib/tauri-stubs.js" },
         },
     },
 

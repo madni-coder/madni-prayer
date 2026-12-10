@@ -21,6 +21,8 @@ pub fn run() {
     .plugin(tauri_plugin_notifications::init())
     // Speech-to-text for the Zikr Bolo game (Android WebView has no Web Speech API).
     .plugin(tauri_plugin_stt::init())
+    // Native Google account chooser (Android Credential Manager) for sign-in.
+    .plugin(tauri_plugin_google_auth::init())
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(

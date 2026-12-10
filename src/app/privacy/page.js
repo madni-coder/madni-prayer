@@ -1,132 +1,124 @@
 'use client'
 import PageHeader from "../../components/PageHeader.client";
 
+const EMAIL = "raahehidayatindia@gmail.com";
+
+const sections = [
+    {
+        title: "1. Who we are",
+        content: [
+            "Raahe Hidayat (\"we\", \"us\") is a free Islamic community app for Bilaspur, Chhattisgarh, India. It is available on the web at raahehidayat.vercel.app and as an app on Android and iOS. It shows masjid jama'at times, prayer times, Qibla direction, the Quran Sharif, tasbih, zikr and durood counters with weekly rewards, community notices, events, a local store directory and a job portal.",
+            `This policy explains what personal data we collect, why, who we share it with, how long we keep it and how you can delete it. Questions: ${EMAIL}.`,
+        ],
+    },
+    {
+        title: "2. Using Raahe Hidayat without an account",
+        content: [
+            "Most of Raahe Hidayat works without signing in: jama'at times, prayer times, Qibla, Quran, notices, events, local stores and job listings. An account is only needed to save your tasbih, durood and zikr counts, take part in weekly rewards, and keep a profile.",
+        ],
+    },
+    {
+        title: "3. Information we collect",
+        items: [
+            "Account details: your name, and the email address and/or mobile number you sign in with. If you set a password it is stored only as a one-way hash, never in plain text.",
+            "Google Sign-In: with your permission Google shares your name, email address and profile picture, and a unique Google account ID. We do not receive your Google password and we do not request access to your Gmail, contacts, Drive or any other Google data.",
+            "Sign in with Apple: your name and email address if you choose to share them (or Apple's private relay address if you use \"Hide My Email\"), and a unique Apple account ID. We do not receive your Apple ID password.",
+            "Phone or email OTP: your mobile number or email address, used to send you a one-time login code.",
+            "Profile details you enter: such as your area, address and masjid, used to identify you for weekly rewards.",
+            "Counts: your tasbih, durood and zikr counts and weekly history, linked to your account.",
+            "Forms you submit: event registrations, job seeker profiles, job posts and store listings contain only what you type into them.",
+            "Location: only if you allow it, to calculate prayer times and the Qibla direction. This is calculated on your device; we do not store your location. If you search for a city, the search text may be sent to OpenStreetMap (Nominatim).",
+            "Notifications: if you allow notifications, your device is subscribed to notice, event, reward and masjid topics through Firebase Cloud Messaging. We do not keep a list of device tokens.",
+            "On your device: your selected masjid, theme and recently loaded content are stored on your device (local storage) so the app works offline. They are not sent to us.",
+        ],
+    },
+    {
+        title: "4. How we use your information",
+        items: [
+            "To create your account, sign you in and keep it secure (including limiting repeated wrong OTP or password attempts).",
+            "To save your counts, show reward lists and contact winners to deliver rewards.",
+            "To show prayer times and Qibla for your location.",
+            "To send notifications you subscribed to (new notices, events, rewards, jama'at time changes).",
+            "To process event registrations, job portal entries and store listings you submit.",
+            "We do not use your data for advertising, we do not sell it, and we do not use it to train AI models.",
+        ],
+    },
+    {
+        title: "5. Google user data",
+        content: [
+            "Raahe Hidayat's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. We only use the basic profile information (name, email address, profile picture) to create and identify your account. It is not shared with anyone except the service providers listed below that run the app, and it is never used for advertising.",
+        ],
+    },
+    {
+        title: "6. Who we share data with",
+        content: ["We do not sell or rent your personal data. We share it only with service providers that run Raahe Hidayat for us, or when required by law:"],
+        items: [
+            "Supabase: database, sign-in and file storage.",
+            "Vercel: website and API hosting.",
+            "Google Firebase: push notifications. Google and Apple: sign-in.",
+            "MSG91: sends SMS login codes. Resend: sends email login codes.",
+            "Cloudflare: delivers app updates (no personal data).",
+            "Names of weekly reward winners may be shown inside the app.",
+        ],
+    },
+    {
+        title: "7. Security",
+        content: [
+            "All data is sent over HTTPS and stored with providers that encrypt it at rest. Passwords are stored only as hashes, login codes expire after 5 minutes, and access to stored data is limited to authorised administrators. No system is 100% secure, but we work to prevent unauthorised access, loss or misuse.",
+        ],
+    },
+    {
+        title: "8. Keeping and deleting your data",
+        content: [
+            "We keep your account data while your account exists. You can delete your account at any time from My Profile → "Delete my account" in the app or on the website; this deletes your account and profile. You can also email us to request a copy, correction or deletion of your data, and we will respond within 30 days.",
+            "You can remove Raahe Hidayat's access from your Google Account (Security → Third-party apps & services) or your Apple ID (Sign in with Apple) at any time.",
+        ],
+    },
+    {
+        title: "9. Children",
+        content: [
+            "Raahe Hidayat is meant for a general audience and is not directed at children under 13. We do not knowingly collect personal data from children under 13; if you believe a child has given us data, contact us and we will delete it.",
+        ],
+    },
+    {
+        title: "10. Rewards",
+        content: [
+            "Weekly or monthly rewards are given to the users with the highest durood sharif counts, as announced in the app. By taking part you agree to your name being shown on the reward list.",
+        ],
+    },
+    {
+        title: "11. Changes to this policy",
+        content: ["If we change this policy we will post the new version on this page with a new effective date."],
+    },
+];
+
 export default function PrivacyPolicy() {
-    const sections = [
-        {
-            title: "1. Introduction",
-            content: "Raah-e-Hidayat respects your privacy. This policy explains what information we collect, how we collect it, how we protect it, and how Apple and Google sign in work on our website raahehidayat.vercel.app."
-        },
-        {
-            title: "2. Sign In with Apple and Google",
-            content: "You can create an account and sign in using Sign in with Apple or Sign in with Google. Authentication is handled through Firebase Authentication and the sign-in providers themselves:",
-            items: [
-                "Google Sign In: You authenticate on Google's own page. We receive only your name, email address, and profile picture, as permitted by you. We never see or store your Google password.",
-                "Apple Sign In: You authenticate with Apple. We receive your name and email address if you choose to share them. If you select \"Hide My Email\", we receive only Apple's private relay address. We never see or store your Apple ID password.",
-                "We use this information only to create and identify your account, and to show your name in the app and on reward lists.",
-                "You can revoke access at any time from your Google Account settings or your Apple ID settings (Sign in with Apple)."
-            ]
-        },
-        {
-            title: "3. Information We Collect",
-            content: "We collect limited information, directly from you or through your device:",
-            items: [
-                "Account information: your name, email address, and unique account ID received from Apple or Google sign in.",
-                "Registration details: details you voluntarily provide such as name, address, area, and masjid. These are used to identify you and deliver rewards for Durood Sharif / Tasbih counts.",
-                "Durood / Tasbih counts: how much Durood Sharif you recite, linked to your account.",
-                "Location information: approximate location, only with your permission, for features like Qibla direction, prayer times, and nearby Masjid.",
-                "Technical data: basic usage and device information, and cookies, to keep the site working and improve performance."
-            ]
-        },
-        {
-            title: "4. How We Use Information",
-            content: "We use your information to:",
-            items: [
-                "Authenticate you and keep your account secure.",
-                "Record weekly and monthly Durood Sharif counts and determine reward winners.",
-                "Contact you or deliver rewards using the details you provided.",
-                "Provide location-based features and improve the website."
-            ]
-        },
-        {
-            title: "5. How Your Data Is Kept Safe",
-            content: "We take reasonable steps to protect your information:",
-            items: [
-                "Passwordless sign in: because we use Apple and Google, we never receive or store your passwords.",
-                "Encryption: data is transmitted over HTTPS and stored with trusted cloud providers that encrypt data in transit and at rest.",
-                "Access control: access to stored data is restricted by security rules and limited to authorised administrators.",
-                "Minimal collection: we only ask for what is needed for the features described here.",
-                "No system is 100% secure, but we work to prevent unauthorised access, loss, or misuse."
-            ]
-        },
-        {
-            title: "6. Sharing of Information",
-            content: "We do not sell your information. We share data only with trusted service providers that help us run the service (authentication, hosting, database, and analytics, such as Google/Firebase, Apple, and Vercel), or if required by law."
-        },
-        {
-            title: "7. Cookies",
-            content: "We use cookies and similar technologies to keep you signed in and improve site performance. You may disable cookies in your browser, but some features may not work correctly."
-        },
-        {
-            title: "8. Data Retention and Your Rights",
-            content: "We keep your account and count information while your account is active, and usage data for a reasonable time to improve the website. You may request access, correction, or deletion of your account and personal data at any time by emailing us at the address below."
-        },
-        {
-            title: "9. Children's Privacy",
-            content: "We do not knowingly collect personal data from children. If you believe a child has provided us data, contact us and we will delete it."
-        },
-        {
-            title: "10. External Links",
-            content: "Our site may contain links to third-party websites. We are not responsible for their privacy practices. Apple and Google process sign in under their own privacy policies."
-        },
-        {
-            title: "11. Changes to This Policy",
-            content: "We may update this policy anytime. Changes will be posted here with a new \"Effective Date\"."
-        },
-        {
-            title: "12. Doing Check in Terms & Conditions",
-            content: "By agreeing (check) to the Terms and Conditions, the user accepts all rules and regulations governing the app and its features."
-        },
-        {
-            title: "13. Rewards for Durood Sharif",
-            content: "Rewards/Gifts will be given to a user once in a month to who has recited highest number of durood sharif."
-        }
-    ]
-
     return (
-        <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
-            <div className="container mx-auto px-4 py-12 max-w-4xl">
-                <PageHeader title="Privacy Policy" className="mb-12" />
+        <div className="min-h-screen">
+            <div className="container mx-auto px-4 py-12 max-w-3xl">
+                <PageHeader title="Privacy Policy" className="mb-4" />
+                <p className="text-sm opacity-70 mb-10">Effective date: 10 December 2026</p>
 
-                <div className="space-y-6">
-                    {sections.map((section, index) => (
-                        <div key={index} className="rounded-lg bg-card text-card-foreground shadow-sm hover:shadow-md transition-shadow duration-300">
-                            <div className="p-6">
-                                <h2 className="text-xl md:text-2xl font-semibold text-primary mb-4">
-                                    {section.title}
-                                </h2>
-                                <div className="space-y-3">
-                                    {section.content && (
-                                        <p className="text-muted-foreground leading-relaxed">
-                                            {section.content}
-                                        </p>
-                                    )}
-                                    {section.items && (
-                                        <ul className="space-y-2 ml-4">
-                                            {section.items.map((item, itemIndex) => (
-                                                <li key={itemIndex} className="text-muted-foreground leading-relaxed flex items-start">
-                                                    <span className="text-primary mr-2 mt-1">•</span>
-                                                    <span>{item}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
+                <div className="space-y-8">
+                    {sections.map((section) => (
+                        <section key={section.title} className="space-y-3">
+                            <h2 className="text-xl font-semibold text-primary">{section.title}</h2>
+                            {section.content?.map((p, i) => (
+                                <p key={i} className="leading-relaxed opacity-90">{p}</p>
+                            ))}
+                            {section.items && (
+                                <ul className="list-disc ml-5 space-y-2 leading-relaxed opacity-90">
+                                    {section.items.map((item, i) => <li key={i}>{item}</li>)}
+                                </ul>
+                            )}
+                        </section>
                     ))}
                 </div>
 
-                <div className="my-8" />
-
-                <div className="rounded-lg bg-muted/30 text-card-foreground shadow-sm">
-                    <div className="p-6">
-                        <p className="text-center text-muted-foreground">
-                            If you have any questions about this Privacy Policy, please contact us through our email - raahehidayatindia@gmail.com.
-                        </p>
-                    </div>
-                </div>
+                <p className="mt-12 text-center opacity-80">
+                    Contact: <a href={`mailto:${EMAIL}`} className="link">{EMAIL}</a>
+                </p>
             </div>
         </div>
-    )
+    );
 }

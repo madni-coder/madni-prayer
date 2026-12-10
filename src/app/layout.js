@@ -23,8 +23,8 @@ const cinzel = localFont({
 });
 
 export const metadata = {
-    title: "Raahe Hidayat Web",
-    description: "Raahe Hidayat Bsp",
+    title: "Raahe Hidayat",
+    description: "Raahe Hidayat: Islamic community app for Bilaspur with masjid jama'at times, prayer times, Qibla, Quran Sharif, tasbih and durood counters, notices, events and local services.",
 };
 
 export default function RootLayout({ children }) {

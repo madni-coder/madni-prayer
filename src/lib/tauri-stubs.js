@@ -31,6 +31,9 @@ export const isAvailable = async () => ({ available: false });
 export const startListening = async () => {};
 export const stopListening = async () => {};
 
+// Google sign-in (@choochmeque/tauri-plugin-google-auth-api)
+export const signIn = async () => { throw new Error('Google sign-in unavailable outside Tauri'); };
+
 // @tauri-apps/api/core (OTA updater)
 export const invoke = async () => { throw new Error('Tauri IPC unavailable outside Tauri'); };
 

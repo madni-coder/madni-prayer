@@ -231,6 +231,35 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
             window.location.href = `/auth/social?provider=${provider}&returnTo=${encodeURIComponent(back)}`;
             return;
         }
+        // Android 9.6.0+: Google's native account chooser popup. Binaries without the plugin
+        // (or a phone without Google Play services) fall through to the in-app browser below.
+        if (isAndroid && provider === "google" && process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) {
+            let idToken;
+            try {
+                const { signIn } = await import("@choochmeque/tauri-plugin-google-auth-api");
+                ({ idToken } = await signIn({ clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID, scopes: ["openid", "email", "profile"] }));
+            } catch (e) {
+                if (/cancel/i.test(String(e?.message || e))) return; // user closed the popup
+            }
+            if (idToken) {
+                setBusy(true);
+                try {
+                    const { createClient } = await import("@supabase/supabase-js");
+                    const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+                        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+                    });
+                    const { data: s, error: sErr } = await supabase.auth.signInWithIdToken({ provider: "google", token: idToken });
+                    if (sErr) throw sErr;
+                    const { data } = await apiClient.post("/api/auth/oauth", { access_token: s.session.access_token });
+                    finish(data);
+                } catch (e) {
+                    setError(apiError(e));
+                } finally {
+                    setBusy(false);
+                }
+                return;
+            }
+        }
         // In the app: Google/Apple block sign-in inside WebViews, so open the in-app browser
         // (Custom Tab / Safari sheet; system browser on older binaries) and poll the API with a random nonce until that login completes.
         const nonce = randomHex(24);

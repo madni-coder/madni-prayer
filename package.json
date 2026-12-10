@@ -28,12 +28,13 @@
         "ios:check-push": "./scripts/check-ios-push-profiles.sh"
     },
     "dependencies": {
+        "@choochmeque/tauri-plugin-google-auth-api": "0.5.1",
         "@choochmeque/tauri-plugin-notifications-api": "^0.4.6",
         "@gsap/react": "^2.1.2",
         "@prisma/adapter-pg": "^7.4.2",
         "@prisma/client": "^6.16.2",
         "@supabase/supabase-js": "^2.93.2",
-        "@tauri-apps/api": "^2.10.1",
+        "@tauri-apps/api": "~2.10.1",
         "@tauri-apps/plugin-geolocation": "^2.3.2",
         "@tauri-apps/plugin-haptics": "^2.0.0",
         "@tauri-apps/plugin-notification": "^2.3.3",
