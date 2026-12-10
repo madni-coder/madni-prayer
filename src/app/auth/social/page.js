@@ -3,7 +3,10 @@
 //   /auth/social?provider=google&returnTo=/tasbih   (web)  → logs in, redirects back
 //   /auth/social?provider=apple&nonce=<hex>         (app)  → opened in the system browser by
 //     AuthPanel; the result is parked under the nonce and the app picks it up by polling.
-// Supabase sends the user back here with #access_token=… (implicit flow).
+// Google: with NEXT_PUBLIC_GOOGLE_CLIENT_ID set we go to Google ourselves (#id_token=…), so its
+// screen names our domain instead of <project>.supabase.co. That needs <origin>/auth/social as an
+// authorised redirect URI on the Google web client.
+// Apple (and Google without the env) goes through Supabase and returns #access_token=….
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
@@ -11,31 +14,57 @@ import apiClient from "@/lib/apiClient";
 import { saveLoggedInUser } from "@/components/AuthPanel.client";
 import RhLoader from "@/components/RhLoader.client";
 
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+const randomHex = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+const sha256 = async (s) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))), (b) => b.toString(16).padStart(2, "0")).join("");
+
 const safePath = (p) => (p && p.startsWith("/") && !p.startsWith("//") ? p : "/");
 
 function SocialAuth() {
     const sp = useSearchParams();
     const [msg, setMsg] = useState("Please wait…");
     const [done, setDone] = useState(false);
+    const [backToApp, setBackToApp] = useState(false);
 
     useEffect(() => {
-        const provider = sp.get("provider");
-        const nonce = sp.get("nonce") || "";
-        const returnTo = safePath(sp.get("returnTo"));
-
         (async () => {
             const hash = new URLSearchParams(window.location.hash.slice(1));
-            const oauthError = hash.get("error_description") || sp.get("error_description");
+            const idToken = hash.get("id_token");
+            // Google only returns to the bare /auth/social, so what we were doing is kept in sessionStorage.
+            const google = idToken ? JSON.parse(sessionStorage.getItem("googleAuth") || "null") : null;
+            if (idToken && (!google || google.state !== hash.get("state"))) return setMsg("Login session expired. Please try again.");
+
+            const params = google ? new URLSearchParams(google.query) : sp;
+            const provider = params.get("provider");
+            const nonce = params.get("nonce") || "";
+            const returnTo = safePath(params.get("returnTo"));
+
+            const oauthError = hash.get("error_description") || hash.get("error") || sp.get("error_description");
             if (oauthError) return setMsg(oauthError);
 
-            const accessToken = hash.get("access_token");
-            if (!accessToken) {
+            let accessToken = hash.get("access_token");
+            const supabase = () => createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+                auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+            });
+
+            if (!accessToken && !idToken) {
                 if (!["google", "apple"].includes(provider)) return setMsg("Invalid login link.");
-                const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
-                    auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-                });
-                const back = new URLSearchParams(nonce ? { nonce } : { returnTo });
-                const { error } = await supabase.auth.signInWithOAuth({
+                if (provider === "google" && GOOGLE_CLIENT_ID) {
+                    const state = randomHex(), raw = randomHex();
+                    sessionStorage.setItem("googleAuth", JSON.stringify({ state, raw, query: window.location.search }));
+                    window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
+                        client_id: GOOGLE_CLIENT_ID,
+                        redirect_uri: `${window.location.origin}/auth/social`,
+                        response_type: "id_token",
+                        scope: "openid email profile",
+                        prompt: "select_account",
+                        nonce: await sha256(raw),
+                        state,
+                    })}`;
+                    return;
+                }
+                const back = new URLSearchParams(nonce ? { nonce, ...(params.get("back") && { back: "1" }) } : { returnTo });
+                const { error } = await supabase().auth.signInWithOAuth({
                     provider,
                     options: { redirectTo: `${window.location.origin}/auth/social?${back}` },
                 });
@@ -44,9 +73,18 @@ function SocialAuth() {
             }
 
             window.history.replaceState(null, "", window.location.pathname + window.location.search); // drop the token from the URL
+            if (idToken) {
+                const { data, error } = await supabase().auth.signInWithIdToken({ provider: "google", token: idToken, nonce: google.raw });
+                if (error) return setMsg(error.message);
+                accessToken = data.session.access_token;
+            }
             const { data } = await apiClient.post("/api/auth/oauth", { access_token: accessToken, nonce: nonce || undefined });
             if (nonce) {
                 setDone(true);
+                if (params.get("back")) {
+                    setBackToApp(true);
+                    window.location.href = "raahehidayat://login"; // browsers may ignore this without a tap; the button covers it
+                }
                 return setMsg("Login successful! Now go back to the Raahe Hidayat app.");
             }
             saveLoggedInUser(data.user);
@@ -63,7 +101,9 @@ function SocialAuth() {
                 <img src="/logo-sm.webp" alt="Raahe Hidayat" className="w-52 mx-auto light:hidden" />
                 <img src="/logo-light-sm.webp" alt="Raahe Hidayat" className="w-52 mx-auto hidden light:block" />
                 <p className={`text-base ${done ? "text-primary font-semibold" : "text-base-content"}`}>{msg}</p>
-                {done && <p className="text-sm text-base-content/60">You can close this tab.</p>}
+                {done && (backToApp
+                    ? <a href="raahehidayat://login" className="btn btn-primary w-full rounded-xl">Back to Raahe Hidayat</a>
+                    : <p className="text-sm text-base-content/60">Close this page (Done / ✕) to return.</p>)}
             </div>
         </div>
     );

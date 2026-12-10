@@ -30,7 +30,8 @@
                 { "url": "geo:*" },
                 { "url": "google.navigation:*" },
                 { "url": "https://*" },
-                { "url": "http://*" }
+                { "url": "http://*" },
+                { "url": "https://*", "app": "inAppBrowser" }
             ]
         }
     ]

@@ -146,6 +146,8 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
     const [resendLeft, setResendLeft] = useCountdown();
     const [social, setSocial] = useState(null); // { provider, nonce, url }
     const verifying = useRef(false);
+    const [isAndroid, setIsAndroid] = useState(false); // no Apple login on Android
+    useEffect(() => setIsAndroid(/Android/i.test(navigator.userAgent)), []);
 
     const go = (s) => { setError(null); setInfo(null); setCode(""); setStep(s); };
 
@@ -229,13 +231,15 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
             window.location.href = `/auth/social?provider=${provider}&returnTo=${encodeURIComponent(back)}`;
             return;
         }
-        // In the app: Google/Apple block sign-in inside WebViews, so open the system
-        // browser and poll the API with a random nonce until that login completes.
+        // In the app: Google/Apple block sign-in inside WebViews, so open the in-app browser
+        // (Custom Tab / Safari sheet; system browser on older binaries) and poll the API with a random nonce until that login completes.
         const nonce = randomHex(24);
         const url = `${WEB_BASE}/auth/social?provider=${provider}&nonce=${nonce}`;
         try {
-            const { openUrl } = await import("@tauri-apps" + "/plugin-opener");
-            await openUrl(url);
+            const { openUrl } = await import("@tauri-apps/plugin-opener");
+            // back=1: this binary has the raahehidayat:// link, so the page can offer "Back to app".
+            try { await openUrl(isAndroid ? `${url}&back=1` : url, "inAppBrowser"); }
+            catch { await openUrl(url); } // binaries up to 9.4.0 don't permit inAppBrowser
         } catch {
             window.open(url, "_blank");
         }
@@ -278,11 +282,11 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
         return (
             <div className={`${card} text-center`}>
                 <RhLoader overlay={false} message="" />
-                <Title sub={`Complete the ${name} sign-in in your browser, then come back to the app. We'll log you in automatically.`}>
+                <Title sub={`Complete the ${name} sign-in and we'll log you in automatically. If the sign-in page stays open after success, close it.`}>
                     Waiting for {name}…
                 </Title>
                 <Msg error={error} />
-                <button type="button" className="btn btn-primary w-full rounded-xl" onClick={() => startSocial(social.provider)}>Open browser again</button>
+                <button type="button" className="btn btn-primary w-full rounded-xl" onClick={() => startSocial(social.provider)}>Open sign-in again</button>
                 <button type="button" className="btn btn-secondary w-full rounded-xl" onClick={() => { setSocial(null); go("start"); }}>Cancel</button>
             </div>
         );
@@ -370,10 +374,12 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
                 className="btn btn-outline btn-primary w-full h-12 rounded-xl gap-3 font-semibold">
                 <FcGoogle className="w-5 h-5" /> Continue with Google
             </button>
-            <button type="button" onClick={() => startSocial("apple")}
-                className="btn btn-outline btn-primary w-full h-12 rounded-xl gap-3 font-semibold">
-                <FaApple className="w-5 h-5" /> Continue with Apple
-            </button>
+            {!isAndroid && (
+                <button type="button" onClick={() => startSocial("apple")}
+                    className="btn btn-outline btn-primary w-full h-12 rounded-xl gap-3 font-semibold">
+                    <FaApple className="w-5 h-5" /> Continue with Apple
+                </button>
+            )}
             <button type="button" onClick={() => go("password")} className="btn btn-secondary w-full h-12 rounded-xl gap-2">
                 <Lock className="w-4 h-4" /> Login with password
             </button>
