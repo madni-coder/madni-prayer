@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { haptic } from "../../lib/haptics";
 import GameShell, { AR_FONT, rand } from "./GameShell";
+import { starSound } from "./sounds";
 
 const ZIKR = [
     { ar: "أَسْتَغْفِرُ اللَّهَ", en: "Astaghfirullah" },
@@ -90,6 +91,7 @@ export default function StarGame({ onDone, onExit }) {
         setCounts((c) => c.map((n, i) => (i === star.z ? n + 1 : n)));
         setStreak((n) => n + 1);
         haptic("light");
+        starSound();
     };
 
     const stats = [...ZIKR.map((z, i) => ({ label: z.en, value: counts[i] })), { label: "Best streak", value: bestStreak }];
@@ -97,6 +99,7 @@ export default function StarGame({ onDone, onExit }) {
     return (
         <GameShell
             title="Sitaron ki Raat"
+            hasSound
             hint="Girte sitare ko tap karein aur zikr padhein"
             total={total}
             stats={stats}

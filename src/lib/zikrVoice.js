@@ -29,21 +29,57 @@ export function matchZikr(text) {
 }
 
 // Recognizers re-send the growing transcript of the current utterance ("subhanallah",
-// "subhanallah subhanallah", ...). Count only what's new per utterance key; a later
-// partial that shrinks (revision) never subtracts.
+// "subhanallah subhanallah", ...). Count only what's new per utterance key, tracked per kind:
+// a revision that inserts or drops an earlier word must not re-send the ones after it.
 export function createCounter(onZikr) {
     const seen = new Map();
     return {
         feed(key, text) {
             const kinds = matchZikr(text);
-            const prev = seen.get(key) || 0;
-            if (kinds.length > prev) {
-                seen.set(key, kinds.length);
-                kinds.slice(prev).forEach(onZikr);
-            }
+            const done = seen.get(key) || [0, 0, 0];
+            const now = [0, 0, 0];
+            kinds.forEach((k) => {
+                if (++now[k] > done[k]) {
+                    done[k] = now[k];
+                    onZikr(k);
+                }
+            });
+            seen.set(key, done);
             return kinds.length;
         },
         reset: () => seen.clear(),
+    };
+}
+
+// "Zikr ki ladi": all three zikr in a random order, said in one breath, so the recognizer
+// restarts once per ladi instead of once per zikr.
+// The previous ladi's last zikr never opens the next one: a late echo of it would tick the new top.
+export const newChain = (last) => {
+    const c = [0, 1, 2].sort(() => Math.random() - 0.5);
+    if (c[0] === last) c.push(c.shift());
+    return c;
+};
+
+export const HIT = 10; // next zikr of the ladi: 10 × combo (x2 after 5 in a row, x3 after 10)
+export const WRONG = -5;
+export const CHAIN_BONUS = 20; // × combo, for finishing a ladi
+
+/**
+ * Apply one spoken zikr to { chain, pos, streak } → { chain, pos, streak, hit, done, pts }.
+ * null = it's already green in this ladi (the recognizer or the user repeated it): no penalty.
+ */
+export function stepChain({ chain, pos, streak }, kind) {
+    if (chain.slice(0, pos).includes(kind)) return null;
+    if (kind !== chain[pos]) return { chain, pos, streak: 0, hit: false, done: false, pts: WRONG };
+    const mult = Math.min(3, 1 + Math.floor(streak / 5));
+    const done = pos === chain.length - 1;
+    return {
+        chain: done ? newChain(kind) : chain,
+        pos: done ? 0 : pos + 1,
+        streak: streak + 1,
+        hit: true,
+        done,
+        pts: (HIT + (done ? CHAIN_BONUS : 0)) * mult,
     };
 }
 
@@ -53,18 +89,21 @@ export const voiceSupported = () =>
 /**
  * Start continuous listening. onZikr(kind) per detected zikr; onText(text) shows speech that
  * wasn't recognised as zikr yet ("" once it was, so an old zikr never lingers on screen).
- * Resolves to stop(). Throws { message } if the mic/permission/engine isn't available.
+ * onMic(bool) says whether the recognizer is hearing right now or restarting.
+ * Resolves to stop(). stop.cut() switches the mic off and back on, dropping everything from the
+ * old utterance, so a late echo can't count towards the next ladi. Throws { message } if the mic/permission/engine isn't available.
  */
 // One recognizer language for everyone: Arabic transcribes these Arabic phrases most reliably,
 // and the matcher also accepts Latin/Urdu/Hindi spellings. Change here if a device hears badly.
 const LANG = "ar-SA";
 
-export async function startListening({ lang = LANG, onZikr, onText }) {
-    const counter = createCounter(onZikr);
-    return window.__TAURI_INTERNALS__ ? startNative(lang, counter, onText) : startWeb(lang, counter, onText);
+export async function startListening({ lang = LANG, onZikr, onText, onMic }) {
+    const gate = { deaf: false }; // true from cut() until the fresh recognizer session
+    const counter = createCounter((k) => !gate.deaf && onZikr(k));
+    return window.__TAURI_INTERNALS__ ? startNative(lang, counter, onText, onMic, gate) : startWeb(lang, counter, onText, onMic, gate);
 }
 
-async function startNative(lang, counter, onText) {
+async function startNative(lang, counter, onText, onMic, gate) {
     let stt;
     try {
         stt = await import("tauri-plugin-stt-api");
@@ -81,31 +120,49 @@ async function startNative(lang, counter, onText) {
     let running = true;
     let restartT;
     const config = { language: lang, interimResults: true, continuous: true };
+    const restart = () => {
+        clearTimeout(restartT);
+        restartT = setTimeout(() => running && stt.startListening(config).then(() => { gate.deaf = false; }).catch(() => {}), 600);
+    };
     const unlisten = await Promise.all([
         stt.onResult((r) => {
             const n = counter.feed(seg, r.transcript);
             onText?.(n ? "" : r.transcript);
-            if (r.isFinal) seg++;
+            if (r.isFinal) {
+                seg++;
+                onMic?.(false); // both platforms restart the recognizer after a final result
+            }
         }),
         // The plugin restarts itself in continuous mode, but gives up after repeated
         // errors (silence) and goes idle — restart it ourselves while the game is on.
         // New utterance starts on "listening" ("processing" arrives before the final result).
         stt.onStateChange((s) => {
-            if (s.state === "listening") seg++;
+            if (s.state === "listening") {
+                seg++;
+                gate.deaf = false;
+            }
+            if (s.state !== "processing") onMic?.(s.state === "listening");
             clearTimeout(restartT);
-            if (running && s.state === "idle") restartT = setTimeout(() => running && stt.startListening(config).catch(() => {}), 600);
+            if (running && s.state === "idle") restart();
         }),
     ]);
     await stt.startListening(config);
-    return () => {
+    const stop = () => {
         running = false;
         clearTimeout(restartT);
         stt.stopListening().catch(() => {});
         unlisten.forEach((u) => (typeof u === "function" ? u() : u?.unregister?.()));
     };
+    stop.cut = () => {
+        gate.deaf = true;
+        onMic?.(false);
+        onText?.("");
+        stt.stopListening().catch(() => {}).then(restart);
+    };
+    return stop;
 }
 
-function startWeb(lang, counter, onText) {
+function startWeb(lang, counter, onText, onMic, gate) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) throw new Error("Is browser me voice support nahi hai — Chrome ya Raahe Hidayat app use karein");
     let running = true;
@@ -130,12 +187,27 @@ function startWeb(lang, counter, onText) {
     };
     rec.onend = () => {
         if (!running) return;
+        onMic?.(false);
         session++;
-        try { rec.start(); } catch { /* already started */ }
+        setTimeout(() => {
+            if (!running) return;
+            try { rec.start(); } catch { /* already started */ }
+        }, gate.deaf ? 600 : 0);
     };
 
     return new Promise((resolve, reject) => {
-        rec.onstart = () => resolve(() => { running = false; rec.abort(); });
+        const stop = () => { running = false; rec.abort(); };
+        stop.cut = () => {
+            gate.deaf = true;
+            onMic?.(false);
+            onText?.("");
+            rec.abort(); // onend restarts it
+        };
+        rec.onstart = () => {
+            gate.deaf = false;
+            onMic?.(true);
+            resolve(stop);
+        };
         rec.onerror = (e) => {
             if (e.error === "not-allowed" || e.error === "service-not-allowed") {
                 running = false;

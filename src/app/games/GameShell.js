@@ -1,12 +1,22 @@
 "use client";
+import { useEffect, useState } from "react";
+import { Volume2, VolumeX } from "lucide-react";
 import PageHeader from "../../components/PageHeader.client";
+import { isMuted, setMuted } from "./sounds";
 
 export const AR_FONT = { fontFamily: "'Noto Naskh Arabic','Geeza Pro','Amiri','Traditional Arabic',serif" };
 export const rand = (min, max) => min + Math.random() * (max - min);
 
 // Full-screen overlay above TopNav. First screen = header on the app background + the dark
 // play area filling the rest (End button up top); scroll down for the per-zikr counts.
-export default function GameShell({ title, hint, total, stats, onExit, onEnd, areaClassName, onAreaPointerDown, children }) {
+export default function GameShell({ title, hint, total, stats, onExit, onEnd, areaClassName, onAreaPointerDown, hasSound, children }) {
+    const [muted, setMutedState] = useState(false);
+    useEffect(() => setMutedState(isMuted()), []);
+    const toggleMute = () => {
+        setMuted(!muted);
+        setMutedState(!muted);
+    };
+
     return (
         <div className="fixed inset-0 z-[100] overflow-y-auto bg-base-100 light:bg-base-200">
             <div className="h-[100dvh] flex flex-col">
@@ -21,6 +31,11 @@ export default function GameShell({ title, hint, total, stats, onExit, onEnd, ar
                         <p className="flex-1 min-w-0 px-4 py-1.5 rounded-full bg-yellow-400/10 border border-yellow-400/40 text-yellow-300 light:text-secondary light:border-secondary/40 light:bg-secondary/10 text-sm font-semibold text-center">
                             {hint}
                         </p>
+                        {hasSound && (
+                            <button type="button" onClick={toggleMute} aria-label={muted ? "Sound on karein" : "Sound band karein"} aria-pressed={muted} className="btn btn-primary btn-sm btn-circle shrink-0">
+                                {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+                            </button>
+                        )}
                         <button onClick={onEnd} className="btn btn-primary btn-sm rounded-full px-5 shrink-0">End</button>
                     </div>
                 </div>

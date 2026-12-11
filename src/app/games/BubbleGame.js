@@ -1,13 +1,14 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { haptic } from "../../lib/haptics";
 import GameShell, { AR_FONT, rand } from "./GameShell";
+import { bubbleSound } from "./sounds";
 
 const ZIKR = [
     { ar: "سُبْحَانَ اللَّهِ", en: "SubhanAllah" },
     { ar: "الْحَمْدُ لِلَّهِ", en: "Alhamdulillah" },
     { ar: "اللَّهُ أَكْبَرُ", en: "Allahu Akbar" },
-    { ar: "لَا إِلَٰهَ إِلَّا اللَّهُ", en: "La ilaha illallah" },
+    { ar: "لَا إِلَٰهَ إِلَّا اللَّهُ", en: "La ilaha illallah", font: "text-[21px]" },
 ];
 
 // [glow, deep] — glass bubble colours (emerald, gold, sapphire, jade, silver, ruby)
@@ -22,21 +23,16 @@ const COLORS = [
 
 const MAX_BUBBLES = 9;
 const SPAWN_MS = 750;
-// Fast tappers get faster bubbles: speed = taps/sec over the last 5 s, clamped to
-// [1, MAX_SPEEDUP]. The cap keeps it slow enough to actually recite each zikr.
-const MAX_SPEEDUP = 1.6;
-const RATE_WINDOW_MS = 5000;
-
 const POP_MS = 250; // balloon-pop: bubble swells and vanishes
 
 let nextId = 0;
-const makeBubble = (speed) => ({
+const makeBubble = () => ({
     id: nextId++,
     z: Math.floor(Math.random() * ZIKR.length),
     c: COLORS[Math.floor(Math.random() * COLORS.length)],
-    size: Math.round(rand(96, 124)),
+    size: Math.round(rand(128, 144)),
     x: Math.random(), // 0..1 across the free width
-    dur: rand(5.5, 8.5) / speed,
+    dur: rand(7.5, 10),
     popped: false,
 });
 
@@ -46,30 +42,19 @@ export default function BubbleGame({ onDone, onExit }) {
     const [counts, setCounts] = useState(() => ZIKR.map(() => 0));
     const total = counts.reduce((a, b) => a + b, 0);
 
-    const tapsRef = useRef([]);
-
     useEffect(() => {
-        let t;
-        const tick = () => {
-            const now = Date.now();
-            tapsRef.current = tapsRef.current.filter((ts) => now - ts < RATE_WINDOW_MS);
-            const rate = tapsRef.current.length / (RATE_WINDOW_MS / 1000);
-            const speed = Math.min(MAX_SPEEDUP, Math.max(1, rate));
-            setBubbles((b) => (b.length >= MAX_BUBBLES ? b : [...b, makeBubble(speed)]));
-            t = setTimeout(tick, SPAWN_MS / speed);
-        };
-        t = setTimeout(tick, SPAWN_MS);
-        return () => clearTimeout(t);
+        const t = setInterval(() => setBubbles((b) => (b.length >= MAX_BUBBLES ? b : [...b, makeBubble()])), SPAWN_MS);
+        return () => clearInterval(t);
     }, []);
 
     const remove = (id) => setBubbles((b) => b.filter((x) => x.id !== id));
     const pop = (bub) => {
         if (bub.popped) return;
-        tapsRef.current.push(Date.now());
         setBubbles((b) => b.map((x) => (x.id === bub.id ? { ...x, popped: true } : x)));
         setTimeout(() => remove(bub.id), POP_MS);
         setCounts((c) => c.map((n, i) => (i === bub.z ? n + 1 : n)));
         haptic("light");
+        bubbleSound();
     };
 
     const stats = ZIKR.map((z, i) => ({ label: z.en, value: counts[i] }));
@@ -77,6 +62,7 @@ export default function BubbleGame({ onDone, onExit }) {
     return (
         <GameShell
             title="Tasbeeh Bubbles"
+            hasSound
             hint="Bubble par tap karein aur zikr padhte rahiye"
             total={total}
             stats={stats}
@@ -120,8 +106,8 @@ export default function BubbleGame({ onDone, onExit }) {
                                 >
                                     {/* curved rim light along the top-left edge */}
                                     <span className="absolute inset-[6%] rounded-full pointer-events-none" style={{ boxShadow: "inset 5px 6px 0 -2px rgba(255,255,255,0.35)" }} />
-                                    <span dir="rtl" lang="ar" style={{ ...AR_FONT, color: "#fff7dc", textShadow: "0 0 2px rgba(0,0,0,0.9), 0 2px 6px rgba(0,0,0,0.85), 0 0 14px rgba(255,241,194,0.35)" }} className="relative text-[26px] font-bold leading-tight pointer-events-none">{z.ar}</span>
-                                    <span style={{ textShadow: "0 0 2px rgba(0,0,0,0.9), 0 1px 4px rgba(0,0,0,0.85)" }} className="relative text-xs font-bold text-white mt-0.5 pointer-events-none">{z.en}</span>
+                                    <span dir="rtl" lang="ar" style={{ ...AR_FONT, color: "#fff7dc", textShadow: "0 0 2px rgba(0,0,0,0.9), 0 2px 6px rgba(0,0,0,0.85), 0 0 14px rgba(255,241,194,0.35)" }} className={`relative ${z.font || "text-[25px]"} font-bold leading-normal whitespace-nowrap pointer-events-none`}>{z.ar}</span>
+                                    <span style={{ textShadow: "0 0 2px rgba(0,0,0,0.9), 0 1px 4px rgba(0,0,0,0.85)" }} className="relative text-[11px] font-bold text-white whitespace-nowrap pointer-events-none">{z.en}</span>
                                 </span>
                             </button>
                         </div>

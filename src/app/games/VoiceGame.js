@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Mic } from "lucide-react";
+import { Check, Mic } from "lucide-react";
 import { haptic } from "../../lib/haptics";
-import { startListening } from "../../lib/zikrVoice";
+import { CHAIN_BONUS, HIT, WRONG, newChain, startListening, stepChain } from "../../lib/zikrVoice";
 import GameShell, { AR_FONT } from "./GameShell";
 
 const ZIKR = [
@@ -11,29 +11,33 @@ const ZIKR = [
     { ar: "اللَّهُ أَكْبَرُ", en: "Allahu Akbar" },
 ];
 const ROUND_S = 60;
-const HIT = 10; // say the glowing zikr: 10 × combo (x2 after 5 in a row, x3 after 10)
-const WRONG = -5; // wrong zikr: medallion flashes red, points drop (never below 0), combo resets
 const WRONG_MS = 450;
 const POP_MS = 650; // short, so rapid zikr each get their own visible "+10"
 
-const nextTarget = (cur) => (cur + 1 + Math.floor(Math.random() * 2)) % 3;
+const STEPS = [
+    ["Mic dabayein", `${ROUND_S} second ka round shuru hoga.`],
+    ["Ek sath boliye", "Teeno zikr upar se neeche, ek saans me."],
+    ["Boliye / Ruk jaiye dekhein", "“Ruk jaiye” aaye to ek pal rukiye."],
+];
 
-// Speak the highlighted zikr; the mic detects it and scores. 60-second round.
+// Speak the ladi of zikr in order; the mic detects each one and scores. 60-second round.
 export default function VoiceGame({ onDone, onExit }) {
     const [phase, setPhase] = useState("idle"); // idle | starting | playing
     const [error, setError] = useState("");
     const [counts, setCounts] = useState([0, 0, 0]);
     const [points, setPoints] = useState(0);
-    const [streak, setStreak] = useState(0);
     const [bestStreak, setBestStreak] = useState(0);
-    const [target, setTarget] = useState(0);
+    const [ladi, setLadi] = useState({ chain: [0, 1, 2], pos: 0, streak: 0 });
+    const [micOn, setMicOn] = useState(false);
+    const [round, setRound] = useState(1); // one round = one ladi
     const [heard, setHeard] = useState("");
     const [pops, setPops] = useState([]); // floating "+10"s
     const [wrong, setWrong] = useState(false);
     const wrongT = useRef(null);
     const [timeLeft, setTimeLeft] = useState(ROUND_S);
-    const g = useRef({ target: 0, streak: 0 });
+    const g = useRef(ladi);
     const stopRef = useRef(null);
+    const cutRef = useRef(null); // mic off → on between ladis
 
     useEffect(() => {
         return () => {
@@ -43,18 +47,20 @@ export default function VoiceGame({ onDone, onExit }) {
     }, []);
 
     const onZikr = (k) => {
-        const s = g.current;
-        const hit = k === s.target;
-        const pts = hit ? HIT * Math.min(3, 1 + Math.floor(s.streak / 5)) : WRONG;
-        s.streak = hit ? s.streak + 1 : 0;
-        if (hit) s.target = nextTarget(s.target);
+        const step = stepChain(g.current, k);
+        if (!step) return;
+        const { hit, done, pts, ...next } = step;
+        g.current = next;
+        setLadi(next);
+        if (done) {
+            setRound((r) => r + 1);
+            cutRef.current?.();
+        }
         setPoints((p) => Math.max(0, p + pts));
         setCounts((c) => c.map((n, i) => (i === k ? n + 1 : n)));
-        setStreak(s.streak);
-        setBestStreak((b) => Math.max(b, s.streak));
-        setTarget(s.target);
+        setBestStreak((b) => Math.max(b, next.streak));
         const id = Math.random();
-        setPops((p) => [...p.slice(-7), { id, text: `${pts > 0 ? "+" : ""}${pts} ${ZIKR[k].en}`, hit }]);
+        setPops((p) => [...p.slice(-7), { id, text: `${pts > 0 ? "+" : ""}${pts} ${done ? "MashaAllah!" : ZIKR[k].en}`, hit }]);
         setTimeout(() => setPops((p) => p.filter((x) => x.id !== id)), 1100);
         if (!hit) {
             setWrong(true);
@@ -67,8 +73,12 @@ export default function VoiceGame({ onDone, onExit }) {
     const start = async () => {
         setError("");
         setPhase("starting");
+        g.current = { chain: newChain(), pos: 0, streak: 0 };
+        setLadi(g.current);
+        setRound(1);
         try {
-            stopRef.current = await startListening({ onZikr, onText: setHeard });
+            stopRef.current = await startListening({ onZikr, onText: setHeard, onMic: setMicOn });
+            cutRef.current = stopRef.current.cut;
             const endAt = Date.now() + ROUND_S * 1000;
             setTimeLeft(ROUND_S);
             setPhase("playing");
@@ -100,26 +110,57 @@ export default function VoiceGame({ onDone, onExit }) {
         if (phase === "playing" && timeLeft === 0) end();
     }, [timeLeft, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const mult = Math.min(3, 1 + Math.floor(streak / 5));
-    const z = ZIKR[target];
+    const mult = Math.min(3, 1 + Math.floor(ladi.streak / 5));
 
     return (
-        <GameShell title="Zikr Bolo" hint="Chamakta hua zikr saaf awaaz me boliye" total={total} stats={stats} onExit={onExit} onEnd={end}>
+        <GameShell title="Zikr Bolo" hint="Zikr ki ladi ek saans me boliye" total={total} stats={stats} onExit={onExit} onEnd={end}>
             {phase !== "playing" ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 px-6 text-center">
-                    <p className="text-sm text-white/80 light:text-base-content/80">
-                        {ROUND_S} second me jitna ho sake zikr boliye. Chamakta zikr = {HIT} points + combo, galat zikr = {WRONG} points.
-                    </p>
-                    <button
-                        onClick={start}
-                        disabled={phase === "starting"}
-                        aria-label="Start listening"
-                        className="w-28 h-28 rounded-full bg-primary text-primary-content flex items-center justify-center shadow-[0_0_40px_rgba(74,222,128,0.45)] active:scale-95 transition-transform disabled:opacity-60"
-                    >
-                        {phase === "starting" ? <span className="loading loading-spinner loading-lg" /> : <Mic className="w-12 h-12" />}
-                    </button>
-                    <p className="text-xs text-white/60 light:text-base-content/60">Bismillah — mic dabakar shuru karein</p>
-                    {error && <p className="text-sm font-semibold text-error">{error}</p>}
+                <div className="absolute inset-0 overflow-y-auto">
+                    <div className="min-h-full flex flex-col items-center justify-center gap-5 px-5 py-5 text-white light:text-base-content">
+                        <div className="w-full max-w-xs">
+                            <h2 className="text-center text-lg font-bold mb-3">Kaise khelein</h2>
+                            <ol className="flex flex-col gap-3">
+                                {STEPS.map(([title, text], i) => (
+                                    <li key={title} className="flex items-start gap-3">
+                                        <span className="w-7 h-7 shrink-0 rounded-full bg-secondary/20 text-secondary text-sm font-bold flex items-center justify-center">{i + 1}</span>
+                                        <p className="text-sm leading-snug">
+                                            <span className="block font-bold">{title}</span>
+                                            <span className="opacity-70">{text}</span>
+                                        </p>
+                                    </li>
+                                ))}
+                            </ol>
+                        </div>
+
+                        <div className="w-full max-w-xs grid grid-cols-3 divide-x divide-white/15 light:divide-base-300 text-center">
+                            {[
+                                [`+${HIT}`, "har sahi zikr", "text-primary"],
+                                [`+${CHAIN_BONUS}`, "MashaAllah inaam", "text-secondary"],
+                                [WRONG, "galat zikr", "text-error"],
+                            ].map(([pts, label, color]) => (
+                                <div key={label} className="px-1">
+                                    <span className={`block text-2xl font-bold tabular-nums ${color}`}>{pts}</span>
+                                    <span className="block text-[11px] opacity-70">{label}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <p className="text-xs text-center opacity-70 max-w-xs">
+                            Lagataar 5 sahi par points <b>2 guna</b>, 10 par <b>3 guna</b>. Galat bolne par combo toot jaata hai.
+                        </p>
+
+                        <div className="flex flex-col items-center gap-2">
+                            <button
+                                onClick={start}
+                                disabled={phase === "starting"}
+                                aria-label="Start listening"
+                                className="w-24 h-24 shrink-0 rounded-full bg-primary text-primary-content flex items-center justify-center shadow-[0_0_40px_rgba(74,222,128,0.45)] active:scale-95 transition-transform disabled:opacity-60"
+                            >
+                                {phase === "starting" ? <span className="loading loading-spinner loading-lg" /> : <Mic className="w-10 h-10" />}
+                            </button>
+                            <p className="text-xs opacity-60">Bismillah — mic dabakar shuru karein</p>
+                            {error && <p className="text-sm font-semibold text-error text-center">{error}</p>}
+                        </div>
+                    </div>
                 </div>
             ) : (
                 <div className="absolute inset-0 flex flex-col items-center px-4 pt-4 pb-6">
@@ -135,33 +176,34 @@ export default function VoiceGame({ onDone, onExit }) {
                         <span className={`text-sm font-bold ${mult > 1 ? "text-secondary" : "opacity-50"}`}>x{mult}</span>
                     </div>
 
-                    {/* target medallion */}
-                    <div className="flex-1 flex flex-col items-center justify-center">
-                        <p className="text-xs uppercase tracking-widest text-white/60 light:text-base-content/60 mb-3">Ab boliye</p>
-                        <div className="relative">
-                            <div
-                                key={target + "-" + total}
-                                className={`relative w-48 h-48 rounded-full p-[4px] ${wrong ? "rh-voice-shake" : "rh-voice-pulse"}`}
-                                style={{
-                                    background: wrong
-                                        ? "conic-gradient(from 200deg, #fca5a5, #991b1b, #fecaca, #7f1d1d, #f87171, #fca5a5)"
-                                        : "conic-gradient(from 200deg, #f3d98a, #a37a14, #fff1c2, #8a6a12, #e8c766, #f3d98a)",
-                                    boxShadow: wrong ? "0 0 44px rgba(239,68,68,0.6), 0 10px 24px rgba(0,0,0,0.6)" : "0 0 36px rgba(250,204,21,0.35), 0 10px 24px rgba(0,0,0,0.6)",
-                                }}
-                            >
-                                <div
-                                    className="w-full h-full rounded-full flex flex-col items-center justify-center"
-                                    style={{
-                                        background: wrong
-                                            ? "radial-gradient(circle at 50% 38%, #ef4444 0%, #7f1d1d 60%, #450a0a 100%)"
-                                            : "radial-gradient(circle at 50% 38%, #22c55e 0%, #14532d 60%, #052e16 100%)",
-                                        boxShadow: "inset 0 -14px 22px rgba(0,0,0,0.45)" }}
-                                >
-                                    <span dir="rtl" lang="ar" style={{ ...AR_FONT, color: "#f5e6b8" }} className="text-3xl leading-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
-                                        {z.ar}
-                                    </span>
-                                    <span className="text-sm text-white/90 mt-1">{z.en}</span>
-                                </div>
+                    {/* the ladi: say all three in order, in one breath */}
+                    <div className="flex-1 w-full flex flex-col items-center justify-center">
+                        <p className={`text-sm font-bold mb-3 ${micOn ? "text-secondary" : "text-white/60 light:text-base-content/60"}`}>
+                            {micOn ? "Boliye — teeno ek saans me" : "Ruk jaiye…"}
+                        </p>
+                        <div className="relative w-full max-w-xs">
+                            <div className={`flex flex-col gap-2 ${wrong ? "rh-voice-shake" : ""}`}>
+                                {ladi.chain.map((k, i) => {
+                                    const done = i < ladi.pos;
+                                    const current = i === ladi.pos;
+                                    return (
+                                        <div
+                                            key={`${round}-${k}`}
+                                            style={{ animationDelay: `${i * 120}ms` }}
+                                            className={`rh-voice-in flex items-center gap-3 rounded-full border-2 px-4 py-2 ${
+                                                done
+                                                    ? "border-primary bg-primary text-primary-content"
+                                                    : current
+                                                      ? `${wrong ? "border-error bg-error/20" : "border-secondary bg-secondary/15"} text-white light:text-base-content`
+                                                      : "border-white/15 light:border-base-300 text-white/60 light:text-base-content/60"
+                                            }`}
+                                        >
+                                            <span className="w-6 shrink-0 text-center text-sm font-bold">{done ? <Check className="w-5 h-5 mx-auto" /> : i + 1}</span>
+                                            <span className="flex-1 text-sm font-semibold">{ZIKR[k].en}</span>
+                                            <span dir="rtl" lang="ar" style={AR_FONT} className="text-2xl leading-snug">{ZIKR[k].ar}</span>
+                                        </div>
+                                    );
+                                })}
                             </div>
                             {pops.map((p) => (
                                 <span
@@ -172,19 +214,19 @@ export default function VoiceGame({ onDone, onExit }) {
                                 </span>
                             ))}
                         </div>
-                        <div className="flex items-center gap-2 mt-6 min-h-6 max-w-full text-white/70 light:text-base-content/70">
+                        <div className="flex items-center gap-2 mt-4 min-h-6 max-w-full text-white/70 light:text-base-content/70">
                             <span className="relative flex w-3 h-3 shrink-0">
-                                <span className="absolute inset-0 rounded-full bg-error animate-ping opacity-60" />
-                                <span className="relative w-3 h-3 rounded-full bg-error" />
+                                {micOn && <span className="absolute inset-0 rounded-full bg-error animate-ping opacity-60" />}
+                                <span className={`relative w-3 h-3 rounded-full ${micOn ? "bg-error" : "bg-base-content/30"}`} />
                             </span>
-                            <span className="text-sm truncate">{heard || "Sun raha hai…"}</span>
+                            <span className="text-sm truncate">{heard || (micOn ? "Sun raha hai…" : "Mic chalu ho raha hai…")}</span>
                         </div>
                     </div>
 
                     {/* per-zikr counts */}
                     <div className="grid grid-cols-3 gap-2 w-full">
                         {ZIKR.map((zk, i) => (
-                            <div key={zk.en} className={`rounded-xl px-2 py-2 text-center border ${i === target ? "border-secondary bg-secondary/15" : "border-white/10 light:border-base-300"}`}>
+                            <div key={zk.en} className={`rounded-xl px-2 py-2 text-center border ${i === ladi.chain[ladi.pos] ? "border-secondary bg-secondary/15" : "border-white/10 light:border-base-300"}`}>
                                 <div dir="rtl" lang="ar" style={AR_FONT} className="text-base text-white light:text-base-content leading-tight">
                                     {zk.ar}
                                 </div>
@@ -195,16 +237,11 @@ export default function VoiceGame({ onDone, onExit }) {
                 </div>
             )}
             <style jsx global>{`
-                @keyframes rh-voice-pulse {
-                    0% {
-                        transform: scale(0.92);
-                    }
-                    60% {
-                        transform: scale(1.04);
-                    }
-                    100% {
-                        transform: scale(1);
-                    }
+                @keyframes rh-voice-in {
+                    from { transform: translateX(110%) scale(0.85); opacity: 0; }
+                }
+                .rh-voice-in {
+                    animation: rh-voice-in 450ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
                 }
                 @keyframes rh-voice-shake {
                     0%, 100% { transform: translateX(0); }
@@ -213,9 +250,6 @@ export default function VoiceGame({ onDone, onExit }) {
                 }
                 .rh-voice-shake {
                     animation: rh-voice-shake 250ms ease-in-out;
-                }
-                .rh-voice-pulse {
-                    animation: rh-voice-pulse 160ms ease-out;
                 }
                 @keyframes rh-voice-pop {
                     from {
