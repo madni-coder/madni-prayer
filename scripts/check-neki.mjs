@@ -27,17 +27,17 @@ const local = [
     { id: "b", game: "rhythm", score: 80, max: 300, at: "2026-12-11T08:00:00", userId: 20, synced: false },
     { id: "c", game: "stars", score: 5, at: "2026-12-11T08:00:00", userId: null }, // guest, not shown
 ];
-server.deeds = [{ id: "d1", activity: "Namaz", value: "5 times", at: "2026-12-11T05:00:00" }, { id: "d2", activity: "Roza", value: "1", at: "2026-12-08T05:00:00" }];
+server.deeds = [{ id: "d1", activity: "Namaz", at: "2026-12-11T05:00:00" }, { id: "d2", activity: "Roza", at: "2026-12-08T05:00:00" }];
 const deeds = [
-    { id: "d1", activity: "Namaz", value: "5 times", at: "2026-12-11T05:00:00", userId: 20, synced: true },
-    { id: "d3", activity: "Namaz", value: "Fajr", at: "2026-12-11T06:00:00", userId: 20, synced: false },
-    { id: "d4", activity: "Sadqa", value: "₹50", at: "2026-12-11T06:00:00", userId: null },
+    { id: "d1", activity: "Namaz", at: "2026-12-11T05:00:00", userId: 20, synced: true },
+    { id: "d3", activity: "Namaz", at: "2026-12-11T06:00:00", userId: 20, synced: false },
+    { id: "d4", activity: "Sadqa", at: "2026-12-11T06:00:00", userId: null },
 ];
 const n = buildNeki(server, { games: local, deeds }, { id: 20 }, now);
 assert.deepEqual([n.deeds.today, n.deeds.total], [2, 3]);
 assert.deepEqual(n.deeds.week, [0, 0, 0, 1, 0, 0, 2]);
 assert.deepEqual(n.deeds.perActivity.map((a) => [a.type, a.count]), [["Namaz", 2], ["Roza", 1]]);
-assert.equal(n.deeds.todayEntries[0].value, "Fajr"); // newest first
+assert.equal(n.deeds.todayEntries[0].at.getHours(), 6); // newest first
 assert.deepEqual([n.durood.today, n.zikr.today, n.games.today], [140, 33, 2]);
 assert.deepEqual(n.durood.week, [0, 0, 0, 0, 0, 7, 140]);
 assert.deepEqual(n.zikr.week, [100, 0, 0, 0, 10, 0, 33]);
@@ -64,14 +64,14 @@ addToNekiCache("zikr", { type: "Surah Mulk", count: 1, at: now.toISOString() });
 const c = JSON.parse(localStorage.getItem(NEKI_CACHE_KEY));
 assert.equal(c.data.durood.total, 43);
 assert.equal(c.data.zikr[0].type, "Surah Mulk");
-const { DEED_OPTIONS, DEED_HINTS } = await import("../src/lib/neki.js");
-assert.ok(DEED_OPTIONS.length > 20 && DEED_OPTIONS.every((o) => DEED_HINTS[o])); // every deed has its own example
+const { DEED_OPTIONS } = await import("../src/lib/neki.js");
+assert.ok(DEED_OPTIONS.length > 20 && new Set(DEED_OPTIONS).size === DEED_OPTIONS.length);
 // several deeds → one POST; overlapping syncs share it; synced items are marked
 const { default: apiClient } = await import("../src/lib/apiClient.js");
 const { addDeeds, syncPending, localDeeds } = await import("../src/lib/neki.js");
 let posts = 0;
 apiClient.post = async (url, body) => { posts++; await new Promise((r) => setTimeout(r, 20)); return { data: { ids: [...body.games, ...body.deeds].map((x) => x.id) } }; };
-addDeeds([{ activity: "Namaz", value: "5 times" }, { activity: "Roza", value: "1 day" }, { activity: "Sadqa", value: "₹100" }]);
+addDeeds([{ activity: "Namaz" }, { activity: "Roza" }, { activity: "Sadqa" }]);
 await Promise.all([syncPending(), syncPending()]);
 assert.equal(posts, 1);
 assert.ok(localDeeds().filter((d) => d.userId === 20).every((d) => d.synced));

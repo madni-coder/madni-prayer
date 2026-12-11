@@ -36,7 +36,7 @@ export async function GET(request) {
             },
             zikr: zikr.map((z) => ({ type: z.zikrTypes?.[0] || "Zikr", count: z.zikrCounts, at: z.createdAt })),
             games: games && games.map((g) => ({ id: g.clientId, game: g.game, score: g.score, max: g.max, stats: g.stats, at: g.playedAt })),
-            deeds: deeds && deeds.map((d) => ({ id: d.clientId, activity: d.activity, value: d.value, at: d.doneAt })),
+            deeds: deeds && deeds.map((d) => ({ id: d.clientId, activity: d.activity, at: d.doneAt })),
         });
     } catch (error) {
         console.error("my-neki GET error:", error);
@@ -44,7 +44,8 @@ export async function GET(request) {
     }
 }
 
-// POST { userId, games?: [{ id, game, score, max, stats, at }], deeds?: [{ id, activity, value, at }] }
+// POST { userId, games?: [{ id, game, score, max, stats, at }], deeds?: [{ id, activity, at }] }
+// (older app bundles also send deeds[].value; it is ignored)
 // saves finished game rounds and logged deeds. Items already saved (same id) are skipped, so the
 // device can safely re-send after a failure.
 export async function POST(request) {
@@ -69,7 +70,7 @@ export async function POST(request) {
         for (const d of deedList) {
             const activity = typeof d?.activity === "string" ? d.activity.trim().slice(0, 80) : "";
             if (!okId(d?.id) || !activity) continue;
-            deeds.push({ clientId: d.id, userId, activity, value: typeof d.value === "string" ? d.value.trim().slice(0, 80) : "", doneAt: when(d.at) });
+            deeds.push({ clientId: d.id, userId, activity, doneAt: when(d.at) });
         }
         if (!games.length && !deeds.length) return NextResponse.json({ error: "Nothing valid to save" }, { status: 400 });
 

@@ -275,7 +275,6 @@ model NekiEntry {
   userId   Int      @map("user_id")
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   activity String // "Namaz", "Roza", … or the user's own text (Others)
-  value    String   @default("") // "5 times", "2 days", "₹100" — free text
   doneAt   DateTime @default(now()) @map("done_at")
 
   @@index([userId])

@@ -7,7 +7,7 @@ import AuthPanel, { CompleteProfile, needsSetup } from "../../components/AuthPan
 import RhLoader from "../../components/RhLoader.client";
 import AreaMasjidSelect from "../../components/AreaMasjidSelect.client";
 import ErrorPopup from "../../components/ErrorPopup";
-import NekiDashboard from "./NekiDashboard";
+import NekiDashboard, { NekiLocked } from "./NekiDashboard";
 import { useRouter } from "next/navigation";
 
 export default function MyProfilePage() {
@@ -311,7 +311,10 @@ export default function MyProfilePage() {
                             </div>
                         )
                     ) : (
-                        <AuthPanel returnTo={returnTo} onLoggedIn={handleLoggedIn} />
+                        <>
+                            <NekiLocked />
+                            <AuthPanel returnTo={returnTo} onLoggedIn={handleLoggedIn} />
+                        </>
                     )}
                 </div>
             </div>

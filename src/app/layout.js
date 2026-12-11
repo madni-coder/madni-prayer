@@ -1,11 +1,11 @@
 import localFont from "next/font/local";
 import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer, Slide } from "react-toastify";
 import TopNav from "./TopNav";
 import BottomNav from "./BottomNav";
 import IosClassSetter from "./IosClassSetter.client";
 import UpdateBanner from "../components/UpdateBanner.client";
+import RhToaster from "../components/RhToaster.client";
 import OfflineBanner from "../components/OfflineBanner.client";
 import OtaUpdater from "../components/OtaUpdater.client";
 import TouchFeedback from "../components/TouchFeedback.client";
@@ -54,19 +54,7 @@ export default function RootLayout({ children }) {
                     </AppProviders>
                 </RootErrorBoundary>
 
-                <ToastContainer
-                    position="top-right"
-                    autoClose={2000}
-                    hideProgressBar={false}
-                    newestOnTop={true}
-                    closeOnClick={true}
-                    rtl={false}
-                    pauseOnFocusLoss={false}
-                    draggable={true}
-                    pauseOnHover={true}
-                    transition={Slide}
-                    theme="dark"
-                />
+                <RhToaster />
                 {/* <BottomNav /> */}
             </body>
         </html>

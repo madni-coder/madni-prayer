@@ -8,56 +8,53 @@ const GAMES_KEY = "games_history";
 const DEEDS_KEY = "neki_deeds";
 const MAX_LOCAL = 300;
 
-// Choices in the "Neki" section's add form, most common first (the first 20 show before "More"),
-// each with the example shown in its "How much?" box. "Others" / own text gets DEFAULT_DEED_HINT.
-export const DEED_HINTS = {
-    "Namaz": "5 times",
-    "Namaz with Jamaat": "Fajr, Isha",
-    "Fajr on time": "Yes, at 5:15 am",
-    "Tahajjud": "4 rakat",
-    "Nafl Namaz": "2 rakat",
-    "Roza": "1 day",
-    "Quran Tilawat": "2 pages",
-    "Sadqa": "₹100",
-    "Zakat": "₹2,500",
-    "Dua": "For parents",
-    "Istighfar": "100 times",
-    "Helping someone": "Carried groceries",
-    "Feeding the poor": "3 people",
-    "Serving parents": "Pressed their feet",
-    "Visiting the sick": "Visited uncle",
-    "Silah Rehmi (family ties)": "Called my aunt",
-    "Masjid service": "Cleaned the wuzu area",
-    "Learning Deen": "30 minutes",
-    "Teaching Deen": "Taught 2 kids",
-    "Smiling at someone": "5 people",
-    "Ishraq": "2 rakat",
-    "Chasht": "4 rakat",
-    "Taraweeh": "20 rakat",
-    "Nafl Roza": "Monday",
-    "Surah Yaseen": "1 time",
-    "Surah Mulk": "Before sleeping",
-    "Surah Kahf (Friday)": "Full surah",
-    "Memorising Quran": "5 ayat",
-    "Helping a neighbour": "Fixed their fan",
-    "Caring for an orphan": "Bought school books",
-    "Giving water": "10 people",
-    "Giving a gift": "Sweets to a friend",
-    "Saying Salaam first": "10 people",
-    "Kind words": "Thanked the shopkeeper",
-    "Forgiving someone": "Forgave my brother",
-    "Removing harm from the path": "Moved a stone",
-    "Attending a Janazah": "1 janazah",
-    "Visiting graves (Ziyarat)": "Dargah visit",
-    "Wudu before sleeping": "Yes",
-    "Following a Sunnah": "Ate with right hand",
-    "Patience (Sabr)": "Stayed calm in anger",
-    "Gratitude (Shukr)": "Said Alhamdulillah",
-    "Lowering the gaze": "All day",
-    "Keeping a promise": "Returned a loan",
-};
-export const DEED_OPTIONS = Object.keys(DEED_HINTS);
-export const DEFAULT_DEED_HINT = "1 time";
+// Choices in the "Neki" section's add form, most common first (the first 20 show before "More").
+export const DEED_OPTIONS = [
+    "Namaz",
+    "Namaz with Jamaat",
+    "Fajr on time",
+    "Tahajjud",
+    "Nafl Namaz",
+    "Roza",
+    "Quran Tilawat",
+    "Sadqa",
+    "Zakat",
+    "Dua",
+    "Istighfar",
+    "Helping someone",
+    "Feeding the poor",
+    "Serving parents",
+    "Visiting the sick",
+    "Silah Rehmi (family ties)",
+    "Masjid service",
+    "Learning Deen",
+    "Teaching Deen",
+    "Smiling at someone",
+    "Ishraq",
+    "Chasht",
+    "Taraweeh",
+    "Nafl Roza",
+    "Surah Yaseen",
+    "Surah Mulk",
+    "Surah Kahf (Friday)",
+    "Memorising Quran",
+    "Helping a neighbour",
+    "Caring for an orphan",
+    "Giving water",
+    "Giving a gift",
+    "Saying Salaam first",
+    "Kind words",
+    "Forgiving someone",
+    "Removing harm from the path",
+    "Attending a Janazah",
+    "Visiting graves (Ziyarat)",
+    "Wudu before sleeping",
+    "Following a Sunnah",
+    "Patience (Sabr)",
+    "Gratitude (Shukr)",
+    "Lowering the gaze",
+    "Keeping a promise",
+];
 
 export const GAME_TITLES = {
     voice: "Zikr Bolo",
@@ -95,9 +92,9 @@ export function recordGame(game, score, max, stats) {
     queue(GAMES_KEY, [{ game, score: Number(score) || 0, max: max ?? null, stats: stats || [] }]);
 }
 
-// deeds = [{ activity, value }]: saved together, sent in one request.
+// deeds = [{ activity }]: saved together, sent in one request.
 export function addDeeds(deeds) {
-    queue(DEEDS_KEY, deeds.map((d) => ({ activity: String(d.activity).trim().slice(0, 80), value: String(d.value || "").trim().slice(0, 80) })));
+    queue(DEEDS_KEY, deeds.map((d) => ({ activity: String(d.activity).trim().slice(0, 80) })));
 }
 
 // Sends this user's unsent rounds and deeds in one request. Failure just leaves them for the next try.
@@ -116,7 +113,7 @@ async function sendPending() {
     const { data } = await apiClient.post("/api/my-neki", {
         userId: u.id,
         games: games.map(({ id, game, score, max, stats, at }) => ({ id, game, score, max, stats, at })),
-        deeds: deeds.map(({ id, activity, value, at }) => ({ id, activity, value, at })),
+        deeds: deeds.map(({ id, activity, at }) => ({ id, activity, at })),
     });
     const done = new Set(data?.ids || []);
     for (const key of [GAMES_KEY, DEEDS_KEY]) saveList(key, readList(key).map((x) => (done.has(x.id) ? { ...x, synced: true } : x)));
@@ -242,7 +239,7 @@ export function buildNeki(server, local, user, now = new Date()) {
     const gWeek = weekOf(rounds, () => 1);
 
     const deeds = merge(server?.deeds, local.deeds)
-        .map((d) => ({ activity: d.activity, value: d.value || "", at: d.at ? new Date(d.at) : null }))
+        .map((d) => ({ activity: d.activity, at: d.at ? new Date(d.at) : null }))
         .sort(byNewest);
     const nWeek = weekOf(deeds, () => 1);
 

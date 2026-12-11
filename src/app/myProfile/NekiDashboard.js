@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useId, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "react-toastify";
-import { Check, ChevronDown, HandHeart, HeartHandshake, Gamepad2, Plus, RefreshCw, Search, Sparkles, Trophy, X } from "lucide-react";
+import { Check, ChevronDown, Lock, HandHeart, HeartHandshake, Gamepad2, Plus, RefreshCw, Search, Sparkles, Trophy, X } from "lucide-react";
 import RhLoader from "../../components/RhLoader.client";
-import { addDeeds, buildNeki, DEED_HINTS, DEED_OPTIONS, DEFAULT_DEED_HINT, fetchNeki, localDeeds, localGames, NEKI_CACHE_KEY } from "../../lib/neki";
+import { addDeeds, buildNeki, DEED_OPTIONS, fetchNeki, localDeeds, localGames, NEKI_CACHE_KEY } from "../../lib/neki";
 
 // Server data is fetched once and kept on the device; Refresh reloads all three sections together.
 // Durood/zikr submits update the kept copy themselves (addToNekiCache), so they show up without Refresh.
@@ -16,6 +16,36 @@ const SECTIONS = [
 ];
 const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
 const LABEL = "text-[11px] uppercase tracking-[0.15em] font-semibold text-yellow-400 light:text-yellow-700";
+
+// Guest view: the same four tiles, blurred and locked, with a login prompt.
+export function NekiLocked() {
+    return (
+        <div className="pt-2 pb-6">
+            <h2 className="rh-heading font-serif text-xl">Meri Nekiyaan</h2>
+            <div className="relative mt-3">
+                <div aria-hidden="true" className="grid grid-cols-4 gap-2 blur-[3px] opacity-60 select-none">
+                    {SECTIONS.map(({ id, label, Icon }) => (
+                        <div key={id} className="flex flex-col items-center rounded-3xl px-1 py-2.5 border bg-primary/5 border-primary/20">
+                            <span className="w-8 h-8 rounded-full flex items-center justify-center bg-primary/15 text-primary"><Icon className="w-[18px] h-[18px]" /></span>
+                            <span className="text-xl font-bold text-base-content mt-1.5 leading-none">--</span>
+                            <span className="text-[10px] leading-tight text-center mt-1 text-base-content/60">{label} today</span>
+                        </div>
+                    ))}
+                </div>
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center">
+                    <span className="w-10 h-10 rounded-full flex items-center justify-center border border-yellow-400/40 bg-base-100/80 text-yellow-400 light:text-yellow-700"><Lock className="w-5 h-5" /></span>
+                    <p className="text-sm font-semibold text-base-content">Please login to view your data</p>
+                </div>
+            </div>
+            <p className="text-xs text-base-content/60 text-center mt-3">Apne Durood, Zikr, Games aur Neki ka hisaab dekhne ke liye neeche login karein.</p>
+            <div aria-hidden="true" className="flex items-center gap-3 mt-5">
+                <span className="h-px flex-1 bg-gradient-to-r from-transparent to-yellow-400/40" />
+                <span className="w-1.5 h-1.5 rotate-45 bg-yellow-400" />
+                <span className="h-px flex-1 bg-gradient-to-l from-transparent to-yellow-400/40" />
+            </div>
+        </div>
+    );
+}
 
 function whenText(d) {
     if (!d) return "";
@@ -118,8 +148,11 @@ export default function NekiDashboard({ user, adminView = false }) {
             </div>
 
             <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
-                <h2 className="rh-heading font-serif text-xl mt-6">{adminView && tab === "deeds" ? "Neki" : sec.title}</h2>
-                {tab === "deeds" && !adminView && <AddDeedForm onAdded={readLocal} />}
+                {tab === "deeds" && !adminView ? (
+                    <AddDeedForm title={sec.title} onAdded={readLocal} />
+                ) : (
+                    <h2 className="rh-heading font-serif text-xl mt-6">{adminView && tab === "deeds" ? "Neki" : sec.title}</h2>
+                )}
 
                 {/* Today | Last 7 days | All time */}
                 <div className="grid grid-cols-3 mt-3 divide-x divide-primary/20 text-center">
@@ -209,8 +242,52 @@ function ZikrLists({ z }) {
 
 const FIRST_SHOWN = 20;
 
-// Pick any number of deeds (search, "More", "Others" or your own text), give each its own amount, add all at once.
-function AddDeedForm({ onAdded }) {
+// Gold stars that twinkle out around a chip when it gets selected.
+const STARS = [[-10, -14], [50, -18], [105, -10], [-6, 26], [100, 28], [45, 34]];
+function Twinkle() {
+    return (
+        <span className="pointer-events-none absolute inset-0" aria-hidden>
+            {STARS.map(([x, y], i) => (
+                <motion.span
+                    key={i}
+                    className="absolute text-yellow-300 text-xs"
+                    style={{ left: `${x}%`, top: y }}
+                    initial={{ scale: 0, opacity: 0, rotate: 0 }}
+                    animate={{ scale: [0, 1.3, 0.7, 1.1, 0], opacity: [0, 1, 0.6, 1, 0], rotate: 90 }}
+                    transition={{ duration: 1.1, delay: i * 0.06, ease: "easeOut" }}
+                >
+                    ✦
+                </motion.span>
+            ))}
+        </span>
+    );
+}
+
+// Short rising two-note chime via WebAudio (no asset, works offline in the WebView).
+function chime() {
+    try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = (window.__nekiAudioCtx ||= new AC());
+        if (ctx.state === "suspended") ctx.resume();
+        [880, 1320].forEach((f, i) => {
+            const t = ctx.currentTime + i * 0.09;
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = "sine";
+            o.frequency.value = f;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+            o.connect(g).connect(ctx.destination);
+            o.start(t);
+            o.stop(t + 0.4);
+        });
+    } catch { /* sound is optional */ }
+}
+
+// Pick any number of deeds (search, "More", "Others" or your own text) and add them all at once.
+function AddDeedForm({ title, onAdded }) {
     const [query, setQuery] = useState("");
     const [showAll, setShowAll] = useState(false);
     const [picked, setPicked] = useState([]); // [{ key, name, value, custom }]
@@ -220,7 +297,7 @@ function AddDeedForm({ onAdded }) {
     const shown = q || showAll ? matches : matches.slice(0, FIRST_SHOWN);
     const isOn = (key) => picked.some((p) => p.key === key);
     const toggle = (key, name = key, custom = false) =>
-        setPicked((list) => (list.some((p) => p.key === key) ? list.filter((p) => p.key !== key) : [...list, { key, name, value: "", custom }]));
+        setPicked((list) => (list.some((p) => p.key === key) ? list.filter((p) => p.key !== key) : [...list, { key, name, custom }]));
     const update = (key, field, v) => setPicked((list) => list.map((p) => (p.key === key ? { ...p, [field]: v } : p)));
     const ready = picked.filter((p) => p.name.trim());
     const typed = query.trim();
@@ -228,15 +305,47 @@ function AddDeedForm({ onAdded }) {
     function submit(e) {
         e.preventDefault();
         if (!ready.length) return;
-        addDeeds(ready.map((p) => ({ activity: p.name, value: p.value })));
-        toast.success(`${ready.length === 1 ? ready[0].name.trim() : `${ready.length} neki`} added — MashaAllah!`);
+        addDeeds(ready.map((p) => ({ activity: p.name })));
+        toast.success(`${ready.length === 1 ? ready[0].name.trim() : `${ready.length} neki`} added — Masha Allah!`);
         setPicked([]); setQuery(""); setShowAll(false);
         onAdded();
     }
 
-    const chip = (on) => `inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-sm border transition-colors ${on ? "bg-primary text-primary-content border-primary font-semibold" : "bg-primary/10 border-primary/30 text-base-content/85"}`;
+    const [sparks, setSparks] = useState({}); // key → timestamp of last select, restarts the twinkle
+    const [praise, setPraise] = useState(0); // timestamp of last select → "Masha Allah" pill beside the heading
+    const pick = (key, name, custom) => {
+        if (!isOn(key)) {
+            setSparks((s) => ({ ...s, [key]: Date.now() }));
+            chime();
+            const at = Date.now();
+            setPraise(at);
+            setTimeout(() => setPraise((p) => (p === at ? 0 : p)), 1400); // quick taps keep it up; last one hides it
+        }
+        toggle(key, name, custom);
+    };
+    const chip = (on) => `relative inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-sm border transition-colors ${on ? "bg-error text-error-content border-error font-semibold" : "bg-warning/10 border-warning/40 text-base-content/85"}`;
 
     return (
+        <>
+        <div className="flex items-center gap-3 mt-6 min-h-9">
+            <h2 className="rh-heading font-serif text-xl">{title}</h2>
+            <AnimatePresence>
+                {praise > 0 && (
+                    <motion.span
+                        key="praise"
+                        role="status"
+                        initial={{ opacity: 0, scale: 0.6, x: -8 }}
+                        animate={{ opacity: 1, scale: 1, x: 0 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                        transition={{ type: "spring", stiffness: 400, damping: 22 }}
+                        className="inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-base-200 border border-primary/45 text-[13px] font-semibold text-base-content shadow-lg"
+                    >
+                        <span className="grid place-items-center w-6 h-6 rounded-full bg-primary/20 text-primary"><Check className="w-3.5 h-3.5" strokeWidth={2.5} /></span>
+                        Masha Allah
+                    </motion.span>
+                )}
+            </AnimatePresence>
+        </div>
         <form onSubmit={submit} className="mt-3 mb-7">
             <div className="relative">
                 <Search className="w-4 h-4 absolute z-10 left-4 top-1/2 -translate-y-1/2 text-base-content/50 pointer-events-none" />
@@ -250,21 +359,23 @@ function AddDeedForm({ onAdded }) {
                 />
             </div>
 
-            <p className={`${LABEL} mt-4`}>Choose good deeds <span className="normal-case tracking-normal text-base-content/50 font-normal">(select one or more)</span></p>
+            <p className={`${LABEL} mt-4`}>Select Aaj Ki Nekiyaan <span className="normal-case tracking-normal text-base-content/50 font-normal">(select one or more)</span></p>
             <div className="flex flex-wrap gap-2 mt-2">
                 {shown.map((o) => (
-                    <button key={o} type="button" aria-pressed={isOn(o)} onClick={() => toggle(o)} className={chip(isOn(o))}>
+                    <button key={o} type="button" aria-pressed={isOn(o)} onClick={() => pick(o)} className={chip(isOn(o))}>
                         {isOn(o) && <Check className="w-3.5 h-3.5" />}{o}
+                        {isOn(o) && sparks[o] && <Twinkle key={sparks[o]} />}
                     </button>
                 ))}
                 {q && !matches.length && (
-                    <button type="button" onClick={() => { toggle(`own:${typed}`, typed, true); setQuery(""); }} className={chip(false)}>
+                    <button type="button" onClick={() => { pick(`own:${typed}`, typed, true); setQuery(""); }} className={chip(false)}>
                         <Plus className="w-3.5 h-3.5" /> Add “{typed}”
                     </button>
                 )}
                 {!q && (
-                    <button type="button" aria-pressed={isOn("Others")} onClick={() => toggle("Others", "", true)} className={chip(isOn("Others"))}>
+                    <button type="button" aria-pressed={isOn("Others")} onClick={() => pick("Others", "", true)} className={chip(isOn("Others"))}>
                         {isOn("Others") && <Check className="w-3.5 h-3.5" />}Others
+                        {isOn("Others") && sparks.Others && <Twinkle key={sparks.Others} />}
                     </button>
                 )}
             </div>
@@ -277,7 +388,7 @@ function AddDeedForm({ onAdded }) {
 
             {picked.length > 0 && (
                 <>
-                    <p className={`${LABEL} mt-5`}>Selected ({picked.length}) — add details</p>
+                    <p className={`${LABEL} mt-5`}>Selected ({picked.length})</p>
                     <div className="mt-1 divide-y divide-primary/10">
                         {picked.map((p) => (
                             <div key={p.key} className="py-3">
@@ -298,14 +409,6 @@ function AddDeedForm({ onAdded }) {
                                         <X className="w-4 h-4" />
                                     </button>
                                 </div>
-                                <input
-                                    aria-label={`How much ${p.name || "Others"}`}
-                                    className="input input-bordered border-primary/40 rounded-full w-full h-10 mt-2"
-                                    placeholder={`e.g. ${DEED_HINTS[p.name] || DEFAULT_DEED_HINT}`}
-                                    maxLength={80}
-                                    value={p.value}
-                                    onChange={(e) => update(p.key, "value", e.target.value)}
-                                />
                             </div>
                         ))}
                     </div>
@@ -315,6 +418,7 @@ function AddDeedForm({ onAdded }) {
                 </>
             )}
         </form>
+        </>
     );
 }
 
@@ -322,10 +426,10 @@ function DeedLists({ n }) {
     return (
         <>
             <Block title="Today's Neki" empty={!n.todayEntries.length} emptyText="No neki added today yet.">
-                {n.todayEntries.map((d, i) => <Row key={i} title={d.activity} sub={whenText(d.at)} value={d.value || "—"} />)}
+                {n.todayEntries.map((d, i) => <Row key={i} title={d.activity} sub={whenText(d.at)} />)}
             </Block>
             <Block title="Earlier Neki" empty={!n.earlierEntries.length} emptyText="No earlier neki yet.">
-                {n.earlierEntries.map((d, i) => <Row key={i} title={d.activity} sub={whenText(d.at)} value={d.value || "—"} />)}
+                {n.earlierEntries.map((d, i) => <Row key={i} title={d.activity} sub={whenText(d.at)} />)}
             </Block>
             <Block title="Most done" empty={!n.perActivity.length} emptyText="Add your first neki above.">
                 {n.perActivity.map((a) => <Row key={a.type} title={a.type} value={`${a.count} ${a.count === 1 ? "time" : "times"}`} />)}
