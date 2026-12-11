@@ -177,8 +177,22 @@ export default function VoiceGame({ onDone, onExit }) {
 
     useEffect(() => {
         if (phase !== "playing") return;
-        const onHide = () => document.hidden && pause();
-        document.addEventListener("visibilitychange", onHide);
+        // Android/iOS WebViews don't always fire visibilitychange on minimize / recents,
+        // so also listen to blur, pagehide and the native window focus event.
+        const onHide = () => pause();
+        const onVis = () => document.hidden && pause();
+        document.addEventListener("visibilitychange", onVis);
+        window.addEventListener("blur", onHide);
+        window.addEventListener("pagehide", onHide);
+        let unFocus;
+        let gone = false;
+        (async () => {
+            try {
+                const { getCurrentWindow } = await import("@tauri-apps/api/window");
+                const un = await getCurrentWindow().onFocusChanged(({ payload }) => !payload && pause());
+                gone ? un() : (unFocus = un);
+            } catch {}
+        })();
         // Time spent waiting for the mic to come back isn't the user's, so it doesn't count.
         let last = Date.now();
         const t = setInterval(() => {
@@ -189,7 +203,11 @@ export default function VoiceGame({ onDone, onExit }) {
         }, 100);
         return () => {
             clearInterval(t);
-            document.removeEventListener("visibilitychange", onHide);
+            gone = true;
+            unFocus?.();
+            document.removeEventListener("visibilitychange", onVis);
+            window.removeEventListener("blur", onHide);
+            window.removeEventListener("pagehide", onHide);
         };
     }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -211,19 +229,7 @@ export default function VoiceGame({ onDone, onExit }) {
 
     return (
         <GameShell title="Zikr Bolo" hasSound hint="Zikr ki ladi ek saans me boliye" total={total} stats={stats} onExit={onExit} onEnd={end}>
-            {phase === "paused" ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-4 text-center text-white light:text-base-content">
-                    <h2 className="text-2xl font-bold">Game ruka hua hai</h2>
-                    <p className="text-sm opacity-70">
-                        {points} points · {timeLeft}s baaki
-                    </p>
-                    <button onClick={resume} disabled={resuming} className="btn btn-primary rounded-full px-8">
-                        {resuming ? <span className="loading loading-spinner" /> : <Mic className="w-5 h-5" />}
-                        Jaari rakhein
-                    </button>
-                    {error && <p className="text-sm font-semibold text-error">{error}</p>}
-                </div>
-            ) : phase !== "playing" ? (
+            {phase === "idle" || phase === "starting" ? (
                 <div className="absolute inset-0 overflow-y-auto">
                     <div className="flex flex-col items-center gap-4 px-4 py-3 text-white light:text-base-content">
                         <div className="w-full">
@@ -347,6 +353,18 @@ export default function VoiceGame({ onDone, onExit }) {
                                 <div className="text-lg font-bold tabular-nums text-white light:text-base-content">{counts[i]}</div>
                             </div>
                         ))}
+                    </div>
+                </div>
+            )}
+            {phase === "paused" && (
+                <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/60 px-6">
+                    <div className="w-full max-w-xs rounded-2xl bg-base-100 border border-base-300 p-5 text-center">
+                        <h2 className="text-xl font-bold">Game pause</h2>
+                        <p className="text-sm opacity-70 mt-1">{points} points · {timeLeft}s baaki</p>
+                        {error && <p className="text-sm font-semibold text-error mt-2">{error}</p>}
+                        <button onClick={resume} disabled={resuming} className="btn btn-primary rounded-full w-full mt-4">
+                            {resuming ? <span className="loading loading-spinner" /> : "Continue"}
+                        </button>
                     </div>
                 </div>
             )}
