@@ -4,6 +4,7 @@ import { Check, Mic } from "lucide-react";
 import { haptic } from "../../lib/haptics";
 import { CHAIN_BONUS, HIT, WRONG, newChain, startListening, stepChain } from "../../lib/zikrVoice";
 import GameShell, { AR_FONT } from "./GameShell";
+import { correctSound, unlockSound, wrongSound } from "./sounds";
 
 const ZIKR = [
     { ar: "سُبْحَانَ اللَّهِ", en: "SubhanAllah" },
@@ -78,9 +79,11 @@ export default function VoiceGame({ onDone, onExit }) {
             wrongT.current = setTimeout(() => setWrong(false), WRONG_MS);
         }
         haptic(hit ? "medium" : "heavy");
+        (hit ? correctSound : wrongSound)();
     };
 
     const start = async () => {
+        unlockSound();
         setError("");
         setPhase("starting");
         g.current = { chain: newChain(), pos: 0, streak: 0 };
@@ -123,7 +126,7 @@ export default function VoiceGame({ onDone, onExit }) {
     const mult = Math.min(3, 1 + Math.floor(ladi.streak / 5));
 
     return (
-        <GameShell title="Zikr Bolo" hint="Zikr ki ladi ek saans me boliye" total={total} stats={stats} onExit={onExit} onEnd={end}>
+        <GameShell title="Zikr Bolo" hasSound hint="Zikr ki ladi ek saans me boliye" total={total} stats={stats} onExit={onExit} onEnd={end}>
             {phase !== "playing" ? (
                 <div className="absolute inset-0 overflow-y-auto">
                     <div className="flex flex-col items-center gap-4 px-4 py-3 text-white light:text-base-content">
