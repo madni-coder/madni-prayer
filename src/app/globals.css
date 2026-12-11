@@ -913,3 +913,13 @@ html.rh-intro-seen .rh-intro { display: none; }
 .Toastify__toast-container--bottom-center {
     bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
 }
+
+/* Page open / back animation (see app/template.js) */
+@keyframes rh-page-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.rh-page-enter { animation: rh-page-enter 0.35s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+    .rh-page-enter { animation: none; }
+}

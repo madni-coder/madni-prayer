@@ -259,8 +259,6 @@ export default function Home() {
         };
     }, []);
 
-    const [inApp, setInApp] = useState(false);
-    useEffect(() => setInApp(!!window.__TAURI_INTERNALS__), []);
 
     return (
         <main
@@ -377,25 +375,6 @@ export default function Home() {
                     );
                 })}
             </div>
-
-            {/* About (website only; Google's OAuth review reads this). Hidden in the app after hydration. */}
-            {!inApp && <section className="relative z-10 w-full max-w-3xl mx-auto mt-10 text-center text-sm leading-relaxed text-rh-cream/80 light:text-slate-600 space-y-3">
-                <h2 className="text-lg font-semibold text-rh-cream light:text-slate-800">About Raahe Hidayat</h2>
-                <p>
-                    Raahe Hidayat is a free Islamic community app for Bilaspur (Chhattisgarh, India). It shows
-                    jama&apos;at times of local masjids, daily prayer times, Qibla direction, the Quran Sharif,
-                    tasbih, zikr and durood counters with weekly rewards, community notices, events, a local
-                    store directory and a job portal.
-                </p>
-                <p>
-                    Everything on this website can be used without an account. Signing in (with phone OTP,
-                    Google or Apple) is optional and is only used to save your tasbih and durood counts and
-                    your profile. Available on the web, Android and iOS.
-                </p>
-                <p>
-                    <a href="/privacy" className="link">Privacy Policy</a> · <a href="/contactUs" className="link">Contact Us</a> · raahehidayatindia@gmail.com
-                </p>
-            </section>}
 
             {showLoader && <RhLoader message="Please wait..." />}
 
