@@ -7,7 +7,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-// POST { phone | email, purpose: "login" | "reset" } → sends a 6-digit OTP.
+// POST { phone | email, purpose: "login" | "reset" } → sends a 4-digit OTP.
 // login = phone only (creates the account on verify); reset = phone or email of an existing account.
 // 429 { error, retryAfter } when sent too often (60 s cooldown, 5/hour, 10/day per number, 20/hour per IP).
 export async function POST(request) {
@@ -22,7 +22,7 @@ export async function POST(request) {
             return err(id.channel === "sms" ? "No account found with this mobile number." : "No account found with this email.", 404);
         }
 
-        // No SMS, no rate limit — verify accepts any 6 digits (see otpBypass).
+        // No SMS, no rate limit — verify accepts any 4 digits (see otpBypass).
         if (otpBypass() && purpose === "login") {
             return Response.json({ ok: true, bypass: true, channel: id.channel, resendIn: 60, expiresIn: OTP_TTL_MS / 1000 });
         }
@@ -34,7 +34,7 @@ export async function POST(request) {
             return err(wait <= 60 ? `Please wait ${wait}s before requesting another OTP.` : `Too many OTP requests. Try again in ${mins} min.`, 429, { retryAfter: wait });
         }
 
-        const code = testOtpFor(id) || String(crypto.randomInt(100000, 1000000));
+        const code = testOtpFor(id) || String(crypto.randomInt(1000, 10000));
         await prisma.authCode.create({
             data: { kind: `otp_${purpose}`, target: id.target, codeHash: hashOtp(id.target, code), ip, expiresAt: new Date(Date.now() + OTP_TTL_MS) },
         });

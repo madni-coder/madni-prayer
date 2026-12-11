@@ -71,15 +71,15 @@ function OtpInput({ value, onChange, onComplete }) {
             type="text"
             inputMode="numeric"
             autoComplete="one-time-code"
-            maxLength={6}
-            placeholder="••••••"
+            maxLength={4}
+            placeholder="••••"
             autoFocus
             className={`${inputCls} text-center text-2xl tracking-[0.6em] font-bold`}
             value={value}
             onChange={(e) => {
-                const v = e.target.value.replace(/\D/g, "").slice(0, 6);
+                const v = e.target.value.replace(/\D/g, "").slice(0, 4);
                 onChange(v);
-                if (v.length === 6) onComplete?.(v);
+                if (v.length === 4) onComplete?.(v);
             }}
         />
     );
@@ -174,7 +174,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
             const body = { ...target(nextStep), purpose };
             const { data } = await apiClient.post("/api/auth/otp/send", body);
             setResendLeft(data.resendIn || 60);
-            setInfo(data.bypass ? "Enter any 6 digits to continue." : data.channel === "email" ? "OTP sent to your email. Check inbox/spam." : "OTP sent by SMS.");
+            setInfo(data.bypass ? "Enter any 4 digits to continue." : data.channel === "email" ? "OTP sent to your email. Check inbox/spam." : "OTP sent by SMS.");
             setCode("");
             setStep(nextStep);
         } catch (e) {
@@ -187,7 +187,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
     }
 
     async function verifyLogin(c = code) {
-        if (verifying.current || c.length !== 6) return;
+        if (verifying.current || c.length !== 4) return;
         verifying.current = true; setBusy(true); setError(null);
         try {
             const { data } = await apiClient.post("/api/auth/otp/verify", { phone, code: c, purpose: "login" });
@@ -201,7 +201,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
 
     async function resetPassword(e) {
         e.preventDefault();
-        if (code.length !== 6) return setError("Enter the 6-digit OTP.");
+        if (code.length !== 4) return setError("Enter the 4-digit OTP.");
         if (newPassword.length < 6) return setError("Password must be at least 6 characters.");
         if (newPassword !== confirmPassword) return setError("Passwords do not match.");
         setBusy(true); setError(null);
@@ -355,7 +355,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
         return (
             <form className={card} onSubmit={(e) => { e.preventDefault(); verifyLogin(); }}>
                 <BackLink onClick={() => go("start")} />
-                <Title sub={<>Enter the 6-digit code sent to <b className="text-base-content">+91 {phone}</b></>}>Verify mobile</Title>
+                <Title sub={<>Enter the 4-digit code sent to <b className="text-base-content">+91 {phone}</b></>}>Verify mobile</Title>
                 <OtpInput value={code} onChange={setCode} onComplete={verifyLogin} />
                 <Msg error={error} info={info} />
                 {submitBtn("Verify & Continue")}

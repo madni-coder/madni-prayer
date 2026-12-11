@@ -14,12 +14,13 @@ export async function POST(request) {
         const purpose = body.purpose === "reset" ? "reset" : "login";
         const id = parseIdentifier(body.phone || body.email);
         const code = String(body.code || "").trim();
-        if (!id || !/^\d{6}$/.test(code)) return err("Enter the 6-digit OTP.", 400);
+        // 6 digits still accepted: installed apps without the 4-digit update (and a 6-digit AUTH_TEST_OTP).
+        if (!id || !/^(\d{4}|\d{6})$/.test(code)) return err("Enter the 4-digit OTP.", 400);
         if (purpose === "reset" && String(body.newPassword || "").length < 6) {
             return err("New password must be at least 6 characters.", 400);
         }
 
-        // Any 6 digits log in (see otpBypass).
+        // Any 4 digits log in (see otpBypass).
         if (otpBypass() && purpose === "login") {
             const user = await findOrCreatePhoneUser(id);
             return Response.json({ message: "Verified", user: publicUser(user), needsProfile: !user.fullName });
