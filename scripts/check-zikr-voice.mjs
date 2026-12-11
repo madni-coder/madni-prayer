@@ -20,8 +20,10 @@ eq(got, [1, 0], "inserted earlier word does not re-send the later one");
 eq(new Set(newChain()).size, 3, "ladi has three different zikr");
 eq(matchZikr("لَا إِلَٰهَ إِلَّا اللَّهُ أَسْتَغْفِرُ اللَّهَ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ بِسْمِ اللَّهِ مَا شَاءَ اللَّهُ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ صَلَّى اللَّهُ عَلَىٰ مُحَمَّدٍ يَا رَسُولَ اللَّهِ يَا حَبِيبَ اللَّهِ يَا نَبِيَّ اللَّهِ"), [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "new zikr arabic");
 eq(matchZikr("La ilaha illallah astaghfirullah la hawla wala quwwata illa billah bismillah mashaallah sallallahu alaihi wasallam sallallahu alaa Mohammad ya rasool allah ya habeeb allah yaa nabi allah"), [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "new zikr latin");
-eq(matchZikr("ला इलाहा इल्लल्लाह अस्तग़फ़िरुल्लाह लाहौल वला क़ुव्वत बिस्मिल्लाह माशाअल्लाह सल्लल्लाहु अलैहि वसल्लम सल्लल्लाहु अला मोहम्मद या रसूल अल्लाह या हबीब अल्लाह या नबी अल्लाह"), [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "new zikr hindi");
+eq(matchZikr("ला इलाहा इल्लल्लाह अस्तग़फ़िरुल्लाह लाहौल वला क़ुव्वत इल्ला बिल्लाह बिस्मिल्लाह माशाअल्लाह सल्लल्लाहु अलैहि वसल्लम सल्लल्लाहु अला मोहम्मद या रसूल अल्लाह या हबीब अल्लाह या नबी अल्लाह"), [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "new zikr hindi");
 eq(matchZikr("ﷺ"), [8], "salawat symbol");
+for (const half of ["la hawla", "لَا حَوْلَ وَلَا قُوَّةَ", "लाहौल वला", "la ilaha", "لَا إِلَٰهَ", "ya rasool", "يَا حَبِيبَ", "या नबी"])
+    eq(matchZikr(half), [], `half said: ${half}`);
 eq(matchZikr("sallallahu"), [], "half a salawat is not counted: could be either one");
 for (let i = 0; i < 300; i++) {
     const c3 = newChain(i % 13);

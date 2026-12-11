@@ -23,23 +23,23 @@ export function normalize(s) {
         .replace(/[^\p{L}\p{M}ﷺ]/gu, ""); // ﷺ: some recognizers write the salawat as this one symbol
 }
 
-// One distinctive stem per zikr, in Latin / Arabic+Urdu / Devanagari (whatever the
+// One pattern per zikr (long ones must reach their last words, so half a zikr never counts), in Latin / Arabic+Urdu / Devanagari (whatever the
 // recognizer's language writes). Same order as ZIKR_KINDS.
 const STEMS = [
     "s[ou]b?h?aa?n|سبحان|सु(?:भ|ब्?ह)ा?न",
     "h[au]md|الحمد|हम्?द",
     "[ae][ck]+h?b[ae]?r|اكبر|अक्?बर",
-    "l[ae]{1,2}il+aa?ha|لااله|लाइला",
+    "(?:l[ae]{1,2}il+aa?ha|لااله|लाइला).{0,8}?(?:il+a+l+a+h|الاالله|इल्?ल(?:ल्?|ाअल्?)ला)",
     "[ae]sta[gk]h?[fp]|استغفر|अस्तग\u093C?\u094D?फ",
-    "laa?h(?:aw|au|ow|o)laa?|لاحول|लाहौल",
+    "(?:laa?h(?:aw|au|ow|o)laa?|لاحول|लाहौल).{0,30}?(?:bil+a+h|بالله|बिल्?ला)",
     "b[iy]sm[iy]?l+a|بسم|बिस्मिल",
     "maa?sh+aa?[ae]?l+a|ماشاء?الله|माशा",
     // The two salawat open the same way, so each is told apart by how it ends.
     "wasal+a?m|وسلم|वसल्?लम|ﷺ",
     "(?:ala+|علي|علا|अला)(?:m[ou]h[au]m+[ae]d|محمد|म[ोु]हम्?मद)",
-    "ya+ras[ou]+l|يارسول|यारस[ूु]ल",
-    "ya+hab[ie]+b|ياحبيب|याहब[ीि]ब",
-    "ya+nab[iey]+|يانبي|यानब[ीि]",
+    "(?:ya+ras[ou]+l|يارسول|यारस[ूु]ल).{0,4}?(?:l+a+h|لله|ल्?ला)",
+    "(?:ya+hab[ie]+b|ياحبيب|याहब[ीि]ब).{0,4}?(?:l+a+h|لله|ल्?ला)",
+    "(?:ya+nab[iey]+|يانبي|यानब[ीि]).{0,4}?(?:l+a+h|لله|ल्?ला)",
 ];
 const ZIKR_RE = new RegExp(STEMS.map((s) => `(${s})`).join("|"), "gu");
 
