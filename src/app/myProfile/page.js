@@ -76,10 +76,11 @@ export default function MyProfilePage() {
     const [redirecting, setRedirecting] = useState(false);
     useEffect(() => {
         if (!redirecting) return;
-        const t = setTimeout(() => router.push(returnTo || '/'), 1200);
+        const t = setTimeout(() => router.push(returnTo), 1200);
         return () => clearTimeout(t);
     }, [redirecting, returnTo, router]);
-    const goBack = () => setRedirecting(true);
+    // Came from tasbih/zikr etc. → go back there; otherwise stay here on Meri Nekiyaan.
+    const goBack = () => { setTab("neki"); if (returnTo) setRedirecting(true); };
 
     // AuthPanel already saved userData; new accounts stay here to fill CompleteProfile.
     function handleLoggedIn(user) {

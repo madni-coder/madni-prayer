@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useId, useMemo, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "react-toastify";
 import { Check, ChevronDown, Lock, HandHeart, HeartHandshake, Gamepad2, Plus, RefreshCw, Search, Sparkles, Trophy, X } from "lucide-react";
@@ -127,7 +128,9 @@ export default function NekiDashboard({ user, adminView = false, guest = false, 
                     <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> Refresh
                 </button>
             </div>
-            {error && <p className="text-xs text-error mt-2">{error} Showing saved data.</p>}
+            {error && SECTIONS.some((s) => neki[s.id].total) && <p className="text-xs text-error mt-2">{error} Showing saved data.</p>}
+
+            {!guest && !adminView && SECTIONS.every((s) => !neki[s.id].total) && <StartNeki onAddNeki={() => setTab("deeds")} />}
 
             {/* Section picker = today's three numbers */}
             <div role="tablist" className="grid grid-cols-4 gap-2 mt-4">
@@ -169,6 +172,24 @@ export default function NekiDashboard({ user, adminView = false, guest = false, 
                 {tab === "games" && <GameLists g={data} />}
                 {tab === "deeds" && <DeedLists n={data} />}
             </motion.div>
+        </div>
+    );
+}
+
+// Brand-new account, everything at zero: nudge them to start.
+function StartNeki({ onAddNeki }) {
+    // DaisyUI forest's original info/success/warning/error (our theme overrides some of them globally).
+    const btn = "btn h-12 rounded-full gap-2 [--btn-fg:#000]";
+    return (
+        <div className="mt-5 text-center">
+            <h2 className="rh-heading font-serif text-xl">Come, let&apos;s do some neki today!</h2>
+            <p className="text-sm text-base-content/70 mt-1">Every Durood, every Zikr and every good deed counts. Start with one, and watch your nekiyaan grow here.</p>
+            <div className="grid grid-cols-2 gap-2 mt-4">
+                <Link href="/tasbih" className={`${btn} [--btn-color:oklch(64.8%_0.15_160)]`}><HandHeart className="w-4 h-4" /> Read Durood</Link>
+                <Link href="/zikr" className={`${btn} [--btn-color:oklch(72.06%_0.191_231.6)]`}><Sparkles className="w-4 h-4" /> Do Zikr</Link>
+                <Link href="/games" className={`${btn} [--btn-color:oklch(71.76%_0.221_22.18)]`}><Gamepad2 className="w-4 h-4" /> Zikr Games</Link>
+                <button type="button" onClick={onAddNeki} className={`${btn} [--btn-color:oklch(84.71%_0.199_83.87)]`}><HeartHandshake className="w-4 h-4" /> Add Neki</button>
+            </div>
         </div>
     );
 }

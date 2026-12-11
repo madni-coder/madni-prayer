@@ -22,6 +22,11 @@ export async function POST(request) {
             return err(id.channel === "sms" ? "No account found with this mobile number." : "No account found with this email.", 404);
         }
 
+        // `npm run dev` only: no SMS, no rate limit — verify accepts any 6 digits.
+        if (process.env.NODE_ENV === "development" && purpose === "login") {
+            return Response.json({ ok: true, channel: id.channel, resendIn: 60, expiresIn: OTP_TTL_MS / 1000 });
+        }
+
         const ip = clientIp(request);
         const wait = await otpSendBlockedFor(id.target, ip);
         if (wait) {

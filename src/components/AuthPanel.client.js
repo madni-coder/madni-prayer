@@ -149,6 +149,8 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
     const [resendLeft, setResendLeft] = useCountdown();
     const [social, setSocial] = useState(null); // { provider, nonce, url }
     const verifying = useRef(false);
+    // Closing the native Google/Apple sheet can leak its tap into the WebView (ghost click on Get OTP).
+    const socialUntil = useRef(0);
     const [isAndroid, setIsAndroid] = useState(false); // no Apple login on Android
     useEffect(() => setIsAndroid(/Android/i.test(navigator.userAgent)), []);
 
@@ -229,7 +231,12 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
 
     async function startSocial(provider) {
         setError(null);
-        const back = returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/";
+        socialUntil.current = Infinity;
+        try { await socialFlow(provider); } finally { socialUntil.current = Date.now() + 1500; }
+    }
+
+    async function socialFlow(provider) {
+        const back = returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/myProfile";
         if (!window.__TAURI_INTERNALS__) {
             window.location.href = `/auth/social?provider=${provider}&returnTo=${encodeURIComponent(back)}`;
             return;
@@ -409,7 +416,12 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
         <div className="w-full max-w-md mx-auto">
             <p className="text-sm text-base-content/70 mb-3 px-1">Login or create your account in seconds</p>
 
-            <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); sendOtp("login", "otp"); }}>
+            <form className="space-y-3" onSubmit={(e) => {
+                e.preventDefault();
+                if (Date.now() < socialUntil.current) return; // ghost click from the sign-in sheet
+                if (phone.length !== 10) return setError("Enter your 10-digit mobile number.");
+                sendOtp("login", "otp");
+            }}>
                 <PhoneInput value={phone} onChange={setPhone} />
                 <Msg error={error} info={info} />
                 <button type="submit" disabled={!!busy} className="btn btn-primary w-full h-12 rounded-xl text-base gap-2">

@@ -19,6 +19,12 @@ export async function POST(request) {
             return err("New password must be at least 6 characters.", 400);
         }
 
+        // `npm run dev` only: any 6 digits log in (see otp/send).
+        if (process.env.NODE_ENV === "development" && purpose === "login") {
+            const user = await findOrCreatePhoneUser(id);
+            return Response.json({ message: "Verified", user: publicUser(user), needsProfile: !user.fullName });
+        }
+
         const row = await prisma.authCode.findFirst({
             where: { kind: `otp_${purpose}`, target: id.target, codeHash: { not: null } },
             orderBy: { createdAt: "desc" },
