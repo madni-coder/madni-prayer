@@ -1,5 +1,6 @@
 import prisma from '../../../../lib/prisma';
 import { notFound } from 'next/navigation';
+import NekiDashboard from '../../../myProfile/NekiDashboard';
 
 
 export const dynamicParams = true;
@@ -69,6 +70,12 @@ export default async function Page({ params }) {
                     <div className="text-sm text-gray-600">Created: {user.createdAt ? new Date(user.createdAt).toLocaleString() : '—'}</div>
                     <a href="/admin/users" className="px-3 py-2 bg-cyan-500 text-black rounded">Back to users</a>
                 </div>
+            </div>
+
+            {/* The user's "Meri Nekiyaan" dashboard exactly as the app shows it (dark app theme, phone width). */}
+            <h2 className="text-xl font-semibold text-black mt-8 mb-3">Meri Nekiyaan</h2>
+            <div data-theme="forest" className="max-w-md rounded-3xl bg-base-100 text-base-content px-4 pb-6 shadow">
+                <NekiDashboard adminView user={{ id: user.id, mobile: user.mobile, email: user.email }} />
             </div>
         </div>
     );

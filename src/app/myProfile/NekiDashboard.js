@@ -27,7 +27,9 @@ function whenText(d) {
     return time ? `${label}, ${time}` : label;
 }
 
-export default function NekiDashboard({ user }) {
+// adminView: admin/users/[id] showing someone else's dashboard — always fresh from the API, nothing
+// read from or written to this browser's storage, and no "Add Neki" form (it would save as the viewer).
+export default function NekiDashboard({ user, adminView = false }) {
     const [cache, setCache] = useState(null);
     const [local, setLocal] = useState({ games: [], deeds: [] });
     const readLocal = () => setLocal({ games: localGames(), deeds: localDeeds() });
@@ -39,18 +41,19 @@ export default function NekiDashboard({ user }) {
         setLoading(true);
         setError("");
         try {
-            const data = await fetchNeki(user);
+            const data = await fetchNeki(user, { sync: !adminView });
             const next = { userId: user.id, data, at: Date.now() };
-            try { localStorage.setItem(NEKI_CACHE_KEY, JSON.stringify(next)); } catch { }
+            if (!adminView) try { localStorage.setItem(NEKI_CACHE_KEY, JSON.stringify(next)); } catch { }
             setCache(next);
         } catch (e) {
             setError(e?.message || "Could not load. Please try again.");
         }
-        readLocal();
+        if (!adminView) readLocal();
         setLoading(false);
     }
 
     useEffect(() => {
+        if (adminView) return void refresh();
         readLocal();
         try {
             const saved = JSON.parse(localStorage.getItem(NEKI_CACHE_KEY));
@@ -115,8 +118,8 @@ export default function NekiDashboard({ user }) {
             </div>
 
             <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
-                <h2 className="rh-heading font-serif text-xl mt-6">{sec.title}</h2>
-                {tab === "deeds" && <AddDeedForm onAdded={readLocal} />}
+                <h2 className="rh-heading font-serif text-xl mt-6">{adminView && tab === "deeds" ? "Neki" : sec.title}</h2>
+                {tab === "deeds" && !adminView && <AddDeedForm onAdded={readLocal} />}
 
                 {/* Today | Last 7 days | All time */}
                 <div className="grid grid-cols-3 mt-3 divide-x divide-primary/20 text-center">

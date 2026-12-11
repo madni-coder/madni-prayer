@@ -122,8 +122,9 @@ async function sendPending() {
     for (const key of [GAMES_KEY, DEEDS_KEY]) saveList(key, readList(key).map((x) => (done.has(x.id) ? { ...x, synced: true } : x)));
 }
 
-export async function fetchNeki(u) {
-    await syncPending().catch(() => { });
+// sync: first send this device's unsent items (off for the admin viewing someone else).
+export async function fetchNeki(u, { sync = true } = {}) {
+    if (sync) await syncPending().catch(() => { });
     const key = userKey(u);
     try {
         const { data } = await apiClient.get("/api/my-neki", { params: { userId: u.id, key } });
