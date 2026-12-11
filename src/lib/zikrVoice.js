@@ -142,7 +142,7 @@ async function startNative(lang, counter, onText, onMic, gate) {
     const config = { language: lang, interimResults: true, continuous: true };
     const restart = () => {
         clearTimeout(restartT);
-        restartT = setTimeout(() => running && stt.startListening(config).then(() => { gate.deaf = false; }).catch(() => {}), 600);
+        restartT = setTimeout(() => running && stt.startListening(config).then(() => (running ? (gate.deaf = false) : stt.stopListening())).catch(() => {}), 600);
     };
     const unlisten = await Promise.all([
         stt.onResult((r) => {

@@ -9,6 +9,10 @@ const ZIKR = [
     { ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", en: "SubhanAllahi wa bihamdihi" },
     { ar: "سُبْحَانَ اللَّهِ الْعَظِيمِ", en: "SubhanAllahil Azeem" },
     { ar: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", en: "La hawla wa la quwwata illa billah" },
+    { ar: "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", en: "Allahumma salli ala Muhammad" },
+    { ar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", en: "Bismillahir Rahmanir Raheem" },
+    { ar: "يَا حَيُّ يَا قَيُّومُ", en: "Ya Hayyu Ya Qayyum" },
+    { ar: "رَبِّ اغْفِرْ لِي", en: "Rabbighfir li" },
 ];
 
 // Stars fall in 2 lanes. A lane only takes a new star once its previous one has fallen

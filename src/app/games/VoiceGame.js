@@ -23,6 +23,7 @@ const ZIKR = [
 ]; // same order as ZIKR_KINDS in lib/zikrVoice.js
 const ROUND_S = 60;
 const WRONG_MS = 450;
+const HOLD_MS = 900;
 const POP_MS = 650; // short, so rapid zikr each get their own visible "+10"
 
 const STEPS = [
@@ -33,7 +34,7 @@ const STEPS = [
 
 // Speak the ladi of zikr in order; the mic detects each one and scores. 60-second round.
 export default function VoiceGame({ onDone, onExit }) {
-    const [phase, setPhase] = useState("idle"); // idle | starting | playing
+    const [phase, setPhase] = useState("idle"); // idle | starting | playing | paused
     const [error, setError] = useState("");
     const [counts, setCounts] = useState(() => ZIKR.map(() => 0));
     const [points, setPoints] = useState(0);
@@ -48,38 +49,43 @@ export default function VoiceGame({ onDone, onExit }) {
     const [timeLeft, setTimeLeft] = useState(ROUND_S);
     const g = useRef(ladi);
     const stopRef = useRef(null);
+    const leftMs = useRef(ROUND_S * 1000); // survives a pause
+    const [resuming, setResuming] = useState(false);
     const cutRef = useRef(null); // mic off → on between ladis
     const spoke = useRef(false); // anything heard for the current ladi?
-    const [missed, setMissed] = useState(null); // the unfinished ladi, shown in red for a moment
-    const missT = useRef(null);
+    const [held, setHeld] = useState(null); // the ladi just ended (all green, or missed), kept on screen for a moment
+    const holdT = useRef(null);
     const micRef = useRef(false); // the round clock only runs while this is true
 
     useEffect(() => {
         return () => {
             stopRef.current?.();
             clearTimeout(wrongT.current);
-            clearTimeout(missT.current);
+            clearTimeout(holdT.current);
         };
     }, []);
 
     const showNextLadi = () => {
-        if (!missT.current) return;
-        clearTimeout(missT.current);
-        missT.current = null;
-        setMissed(null);
+        if (!holdT.current) return;
+        clearTimeout(holdT.current);
+        holdT.current = null;
+        setHeld(null);
         setRound((r) => r + 1);
     };
 
     const onZikr = (k) => {
         showNextLadi(); // already speaking: don't keep the missed one on screen
-        const step = stepChain(g.current, k);
+        const before = g.current;
+        const step = stepChain(before, k);
         if (!step) return;
         const { hit, done, pts, ...next } = step;
         g.current = next;
         spoke.current = !done;
         setLadi(next);
         if (done) {
-            setRound((r) => r + 1);
+            // let the third tick be seen before the next ladi slides in
+            setHeld({ chain: before.chain, pos: before.chain.length });
+            holdT.current = setTimeout(showNextLadi, HOLD_MS);
             cutRef.current?.();
         }
         setPoints((p) => Math.max(0, p + pts));
@@ -106,8 +112,8 @@ export default function VoiceGame({ onDone, onExit }) {
         const s = g.current;
         g.current = { chain: newChain(s.chain[s.chain.length - 1]), pos: 0, streak: s.streak };
         setLadi(g.current);
-        setMissed(s);
-        missT.current = setTimeout(showNextLadi, 900);
+        setHeld({ ...s, missed: true });
+        holdT.current = setTimeout(showNextLadi, HOLD_MS);
         haptic("heavy");
         wrongSound();
     };
@@ -124,53 +130,100 @@ export default function VoiceGame({ onDone, onExit }) {
         setLadi(g.current);
         setRound(1);
         spoke.current = false;
-        clearTimeout(missT.current);
-        missT.current = null;
-        setMissed(null);
+        clearTimeout(holdT.current);
+        holdT.current = null;
+        setHeld(null);
+        leftMs.current = ROUND_S * 1000;
+        setTimeLeft(ROUND_S);
         try {
-            stopRef.current = await startListening({ onZikr, onText, onMic });
-            cutRef.current = stopRef.current.cut;
-            let leftMs = ROUND_S * 1000;
-            let last = Date.now();
-            setTimeLeft(ROUND_S);
-            setPhase("playing");
-            // Time spent waiting for the mic to come back isn't the user's, so it doesn't count.
-            const t = setInterval(() => {
-                const now = Date.now();
-                if (micRef.current) leftMs -= now - last;
-                last = now;
-                const left = Math.max(0, Math.ceil(leftMs / 1000));
-                setTimeLeft(left);
-                if (!left) clearInterval(t);
-            }, 100);
-            const stop = stopRef.current;
-            stopRef.current = () => {
-                clearInterval(t);
-                stop();
-            };
+            await listen();
         } catch (e) {
             setError(e?.message || "Mic start nahi hua");
             setPhase("idle");
         }
     };
 
+    const listen = async () => {
+        const stop = await startListening({ onZikr, onText, onMic });
+        stopRef.current = stop;
+        cutRef.current = stop.cut;
+        setPhase("playing");
+        if (document.hidden) pause(); // app was left while the mic was still starting
+    };
+
+    // App sent to the background: switch the mic fully off, keep score, ladi and time left.
+    const pause = () => {
+        stopRef.current?.();
+        stopRef.current = null;
+        micRef.current = false;
+        spoke.current = false;
+        setMicOn(false);
+        setHeard("");
+        showNextLadi();
+        setPhase("paused");
+    };
+
+    const resume = async () => {
+        unlockSound();
+        setError("");
+        setResuming(true);
+        try {
+            await listen();
+        } catch (e) {
+            setError(e?.message || "Mic start nahi hua");
+        }
+        setResuming(false);
+    };
+
+    useEffect(() => {
+        if (phase !== "playing") return;
+        const onHide = () => document.hidden && pause();
+        document.addEventListener("visibilitychange", onHide);
+        // Time spent waiting for the mic to come back isn't the user's, so it doesn't count.
+        let last = Date.now();
+        const t = setInterval(() => {
+            const now = Date.now();
+            if (micRef.current) leftMs.current -= now - last;
+            last = now;
+            setTimeLeft(Math.max(0, Math.ceil(leftMs.current / 1000)));
+        }, 100);
+        return () => {
+            clearInterval(t);
+            document.removeEventListener("visibilitychange", onHide);
+        };
+    }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
     const total = counts.reduce((a, b) => a + b, 0);
     const stats = [...ZIKR.map((z, i) => ({ label: z.en, value: counts[i] })), { label: "Total Zikr", value: total }, { label: "Best Combo", value: bestStreak }];
     const end = () => {
         stopRef.current?.();
         stopRef.current = null;
-        if (phase !== "playing") return onExit();
+        if (phase === "idle" || phase === "starting") return onExit();
         onDone(points, null, stats, "Points");
     };
     useEffect(() => {
         if (phase === "playing" && timeLeft === 0) end();
     }, [timeLeft, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
+    const view = held || ladi;
+    const missed = !!held?.missed;
     const mult = Math.min(3, 1 + Math.floor(ladi.streak / 5));
 
     return (
         <GameShell title="Zikr Bolo" hasSound hint="Zikr ki ladi ek saans me boliye" total={total} stats={stats} onExit={onExit} onEnd={end}>
-            {phase !== "playing" ? (
+            {phase === "paused" ? (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-4 text-center text-white light:text-base-content">
+                    <h2 className="text-2xl font-bold">Game ruka hua hai</h2>
+                    <p className="text-sm opacity-70">
+                        {points} points · {timeLeft}s baaki
+                    </p>
+                    <button onClick={resume} disabled={resuming} className="btn btn-primary rounded-full px-8">
+                        {resuming ? <span className="loading loading-spinner" /> : <Mic className="w-5 h-5" />}
+                        Jaari rakhein
+                    </button>
+                    {error && <p className="text-sm font-semibold text-error">{error}</p>}
+                </div>
+            ) : phase !== "playing" ? (
                 <div className="absolute inset-0 overflow-y-auto">
                     <div className="flex flex-col items-center gap-4 px-4 py-3 text-white light:text-base-content">
                         <div className="w-full">
@@ -234,14 +287,14 @@ export default function VoiceGame({ onDone, onExit }) {
 
                     {/* the ladi: say all three in order, in one breath */}
                     <div className="flex-1 w-full flex flex-col items-center justify-center">
-                        <p aria-live="polite" className={`font-bold mb-3 ${missed ? "text-error text-xl" : micOn ? "text-secondary text-sm" : "text-white/60 light:text-base-content/60 text-sm"}`}>
-                            {missed ? "Missed!" : micOn ? "Boliye — teeno ek saans me" : "Ruk jaiye…"}
+                        <p aria-live="polite" className={`font-bold mb-3 ${missed ? "text-error text-xl" : held ? "text-primary text-xl" : micOn ? "text-secondary text-sm" : "text-white/60 light:text-base-content/60 text-sm"}`}>
+                            {missed ? "Missed!" : held ? "MashaAllah!" : micOn ? "Boliye — teeno ek saans me" : "Ruk jaiye…"}
                         </p>
                         <div className="relative w-full max-w-xs">
                             <div className={`flex flex-col gap-2 ${wrong || missed ? "rh-voice-shake" : ""}`}>
-                                {(missed || ladi).chain.map((k, i) => {
-                                    const done = i < (missed || ladi).pos;
-                                    const current = !missed && i === ladi.pos;
+                                {view.chain.map((k, i) => {
+                                    const done = i < view.pos;
+                                    const current = !held && i === view.pos;
                                     return (
                                         <div
                                             key={`${round}-${k}`}
