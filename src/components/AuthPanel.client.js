@@ -151,6 +151,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
     const verifying = useRef(false);
     // Closing the native Google/Apple sheet can leak its tap into the WebView (ghost click on Get OTP).
     const socialUntil = useRef(0);
+    const otpTappedAt = useRef(0); // and the reverse: a Get OTP tap must not also open Google/Apple
     const [isAndroid, setIsAndroid] = useState(false); // no Apple login on Android
     useEffect(() => setIsAndroid(/Android/i.test(navigator.userAgent)), []);
 
@@ -173,7 +174,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
             const body = { ...target(nextStep), purpose };
             const { data } = await apiClient.post("/api/auth/otp/send", body);
             setResendLeft(data.resendIn || 60);
-            setInfo(data.channel === "email" ? "OTP sent to your email. Check inbox/spam." : "OTP sent by SMS.");
+            setInfo(data.bypass ? "Enter any 6 digits to continue." : data.channel === "email" ? "OTP sent to your email. Check inbox/spam." : "OTP sent by SMS.");
             setCode("");
             setStep(nextStep);
         } catch (e) {
@@ -230,6 +231,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
     }
 
     async function startSocial(provider) {
+        if (Date.now() - otpTappedAt.current < 1500) return;
         setError(null);
         socialUntil.current = Infinity;
         try { await socialFlow(provider); } finally { socialUntil.current = Date.now() + 1500; }
@@ -419,14 +421,15 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
             <form className="space-y-3" onSubmit={(e) => {
                 e.preventDefault();
                 if (Date.now() < socialUntil.current) return; // ghost click from the sign-in sheet
+                otpTappedAt.current = Date.now();
                 if (phone.length !== 10) return setError("Enter your 10-digit mobile number.");
                 sendOtp("login", "otp");
             }}>
                 <PhoneInput value={phone} onChange={setPhone} />
-                <Msg error={error} info={info} />
                 <button type="submit" disabled={!!busy} className="btn btn-primary w-full h-12 rounded-xl text-base gap-2">
                     {busy === true ? <span className="loading loading-spinner loading-sm" /> : <><Phone className="w-4 h-4" /> Get OTP</>}
                 </button>
+                <Msg error={error} info={info} />
             </form>
 
             <div className="flex items-center gap-3 text-xs text-base-content/50 my-4">

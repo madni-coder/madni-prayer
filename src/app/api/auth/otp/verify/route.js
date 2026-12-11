@@ -1,7 +1,7 @@
 import prisma from "../../../../../../lib/prisma";
 import {
     err, parseIdentifier, hashOtp, safeEqual, findUser, findOrCreatePhoneUser,
-    hashPassword, publicUser, OTP_MAX_ATTEMPTS,
+    hashPassword, publicUser, OTP_MAX_ATTEMPTS, otpBypass,
 } from "../../../../../../lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -19,8 +19,8 @@ export async function POST(request) {
             return err("New password must be at least 6 characters.", 400);
         }
 
-        // `npm run dev` only: any 6 digits log in (see otp/send).
-        if (process.env.NODE_ENV === "development" && purpose === "login") {
+        // Any 6 digits log in (see otpBypass).
+        if (otpBypass() && purpose === "login") {
             const user = await findOrCreatePhoneUser(id);
             return Response.json({ message: "Verified", user: publicUser(user), needsProfile: !user.fullName });
         }
