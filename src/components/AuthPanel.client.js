@@ -143,7 +143,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
     const [password, setPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
-    const [busy, setBusy] = useState(false);
+    const [busy, setBusy] = useState(false); // true, or "google"/"apple" so only that button spins
     const [error, setError] = useState(null);
     const [info, setInfo] = useState(null);
     const [resendLeft, setResendLeft] = useCountdown();
@@ -253,7 +253,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
                 nativeErr = String(e?.message || e); // shown on the fallback screen so it can be reported
             }
             if (idToken) {
-                setBusy(true);
+                setBusy(provider);
                 try {
                     const { createClient } = await import("@supabase/supabase-js");
                     const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
@@ -412,8 +412,8 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); sendOtp("login", "otp"); }}>
                 <PhoneInput value={phone} onChange={setPhone} />
                 <Msg error={error} info={info} />
-                <button type="submit" disabled={busy} className="btn btn-primary w-full h-12 rounded-xl text-base gap-2">
-                    {busy ? <span className="loading loading-spinner loading-sm" /> : <><Phone className="w-4 h-4" /> Get OTP</>}
+                <button type="submit" disabled={!!busy} className="btn btn-primary w-full h-12 rounded-xl text-base gap-2">
+                    {busy === true ? <span className="loading loading-spinner loading-sm" /> : <><Phone className="w-4 h-4" /> Get OTP</>}
                 </button>
             </form>
 
@@ -422,14 +422,14 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
             </div>
 
             <div className={`grid gap-3 ${isAndroid ? "grid-cols-1" : "grid-cols-2"}`}>
-                <button type="button" onClick={() => startSocial("google")}
+                <button type="button" onClick={() => startSocial("google")} disabled={!!busy}
                     className="btn btn-outline btn-primary h-12 rounded-xl gap-2 font-semibold">
-                    <FcGoogle className="w-5 h-5" /> Google
+                    {busy === "google" ? <span className="loading loading-spinner loading-sm" /> : <><FcGoogle className="w-5 h-5" /> Google</>}
                 </button>
                 {!isAndroid && (
-                    <button type="button" onClick={() => startSocial("apple")}
+                    <button type="button" onClick={() => startSocial("apple")} disabled={!!busy}
                         className="btn btn-outline btn-primary h-12 rounded-xl gap-2 font-semibold">
-                        <SiApple className="w-[18px] h-[18px] -mt-0.5 text-base-content" /> Apple
+                        {busy === "apple" ? <span className="loading loading-spinner loading-sm" /> : <><SiApple className="w-[18px] h-[18px] -mt-0.5 text-base-content" /> Apple</>}
                     </button>
                 )}
             </div>
