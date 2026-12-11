@@ -5,9 +5,10 @@ import { FaUser, FaEnvelope, FaMapMarkerAlt, FaMosque, FaPhone, FaSignOutAlt, Fa
 import apiClient from "../../lib/apiClient";
 import AuthPanel, { CompleteProfile, needsSetup } from "../../components/AuthPanel.client";
 import RhLoader from "../../components/RhLoader.client";
+import AnimatedLooader from "../../components/animatedLooader";
 import AreaMasjidSelect from "../../components/AreaMasjidSelect.client";
 import ErrorPopup from "../../components/ErrorPopup";
-import NekiDashboard, { NekiLocked } from "./NekiDashboard";
+import NekiDashboard from "./NekiDashboard";
 import { useRouter } from "next/navigation";
 
 export default function MyProfilePage() {
@@ -83,6 +84,7 @@ export default function MyProfilePage() {
     // AuthPanel already saved userData; new accounts stay here to fill CompleteProfile.
     function handleLoggedIn(user) {
         applyUser(user);
+        setTab("neki");
         setIsAuthenticated(true);
         setSuccessMessage(user?.fullName ? "Logged in successfully!" : "Verified! Complete your profile.");
         setShowSuccessToast(true);
@@ -137,6 +139,17 @@ export default function MyProfilePage() {
         return (parts[0][0] + parts[1][0]).toUpperCase();
     };
 
+    const tabSwitcher = (
+        <div role="tablist" className="grid grid-cols-2 gap-1 p-1 mt-1 rounded-full bg-primary/10 border border-primary/25">
+            {[["neki", "Meri Nekiyaan"], ["profile", "Profile"]].map(([id, label]) => (
+                <button key={id} role="tab" aria-selected={tab === id} type="button" onClick={() => setTab(id)}
+                    className={`h-9 rounded-full text-sm font-semibold transition-colors ${tab === id ? "bg-primary text-primary-content" : "text-base-content/70"}`}>
+                    {label}
+                </button>
+            ))}
+        </div>
+    );
+
     return (
         <div className="relative min-h-screen overflow-hidden bg-base-100 pb-24 pt-3 px-4">
             {/* Subtle pattern SVG */}
@@ -184,16 +197,7 @@ export default function MyProfilePage() {
                                     <span className="h-px flex-1 bg-gradient-to-l from-transparent to-yellow-400/40" />
                                 </div>
 
-                                {!draft && (
-                                    <div role="tablist" className="grid grid-cols-2 gap-1 p-1 mt-1 rounded-full bg-primary/10 border border-primary/25">
-                                        {[["neki", "Meri Nekiyaan"], ["profile", "Profile"]].map(([id, label]) => (
-                                            <button key={id} role="tab" aria-selected={tab === id} type="button" onClick={() => setTab(id)}
-                                                className={`h-9 rounded-full text-sm font-semibold transition-colors ${tab === id ? "bg-primary text-primary-content" : "text-base-content/70"}`}>
-                                                {label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
+                                {!draft && tabSwitcher}
 
                                 {tab === "neki" && !draft && profileUser && <NekiDashboard user={profileUser} />}
 
@@ -311,14 +315,18 @@ export default function MyProfilePage() {
                             </div>
                         )
                     ) : (
-                        <>
-                            <NekiLocked />
-                            <AuthPanel returnTo={returnTo} onLoggedIn={handleLoggedIn} />
-                        </>
+                        <div className="w-full max-w-2xl mx-auto">
+                            {tabSwitcher}
+                            {tab === "neki" ? <NekiDashboard guest onLogin={() => setTab("profile")} /> : <div className="pt-4"><AuthPanel returnTo={returnTo} onLoggedIn={handleLoggedIn} /></div>}
+                        </div>
                     )}
                 </div>
             </div>
-            {redirecting && <RhLoader message="Logged in! Taking you in..." />}
+            {redirecting && (
+                <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-base-100">
+                    <AnimatedLooader message="Logged in! Taking you in..." />
+                </div>
+            )}
             {/* The new Error Popup component */}
             <ErrorPopup error={apiErrorPopup} onClose={() => setApiErrorPopup(null)} />
 

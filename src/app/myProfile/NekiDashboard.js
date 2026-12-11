@@ -17,36 +17,6 @@ const SECTIONS = [
 const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
 const LABEL = "text-[11px] uppercase tracking-[0.15em] font-semibold text-yellow-400 light:text-yellow-700";
 
-// Guest view: the same four tiles, blurred and locked, with a login prompt.
-export function NekiLocked() {
-    return (
-        <div className="pt-2 pb-6">
-            <h2 className="rh-heading font-serif text-xl">Meri Nekiyaan</h2>
-            <div className="relative mt-3">
-                <div aria-hidden="true" className="grid grid-cols-4 gap-2 blur-[3px] opacity-60 select-none">
-                    {SECTIONS.map(({ id, label, Icon }) => (
-                        <div key={id} className="flex flex-col items-center rounded-3xl px-1 py-2.5 border bg-primary/5 border-primary/20">
-                            <span className="w-8 h-8 rounded-full flex items-center justify-center bg-primary/15 text-primary"><Icon className="w-[18px] h-[18px]" /></span>
-                            <span className="text-xl font-bold text-base-content mt-1.5 leading-none">--</span>
-                            <span className="text-[10px] leading-tight text-center mt-1 text-base-content/60">{label} today</span>
-                        </div>
-                    ))}
-                </div>
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center">
-                    <span className="w-10 h-10 rounded-full flex items-center justify-center border border-yellow-400/40 bg-base-100/80 text-yellow-400 light:text-yellow-700"><Lock className="w-5 h-5" /></span>
-                    <p className="text-sm font-semibold text-base-content">Please login to view your data</p>
-                </div>
-            </div>
-            <p className="text-xs text-base-content/60 text-center mt-3">Apne Durood, Zikr, Games aur Neki ka hisaab dekhne ke liye neeche login karein.</p>
-            <div aria-hidden="true" className="flex items-center gap-3 mt-5">
-                <span className="h-px flex-1 bg-gradient-to-r from-transparent to-yellow-400/40" />
-                <span className="w-1.5 h-1.5 rotate-45 bg-yellow-400" />
-                <span className="h-px flex-1 bg-gradient-to-l from-transparent to-yellow-400/40" />
-            </div>
-        </div>
-    );
-}
-
 function whenText(d) {
     if (!d) return "";
     const day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -59,8 +29,9 @@ function whenText(d) {
 
 // adminView: admin/users/[id] showing someone else's dashboard — always fresh from the API, nothing
 // read from or written to this browser's storage, and no "Add Neki" form (it would save as the viewer).
-export default function NekiDashboard({ user, adminView = false }) {
-    const [cache, setCache] = useState(null);
+// guest: logged out — every section shows empty; any tap other than the section tiles calls onLogin.
+export default function NekiDashboard({ user, adminView = false, guest = false, onLogin }) {
+    const [cache, setCache] = useState(guest ? { data: null, at: Date.now() } : null);
     const [local, setLocal] = useState({ games: [], deeds: [] });
     const readLocal = () => setLocal({ games: localGames(), deeds: localDeeds() });
     const [loading, setLoading] = useState(false);
@@ -83,6 +54,7 @@ export default function NekiDashboard({ user, adminView = false }) {
     }
 
     useEffect(() => {
+        if (guest) return;
         if (adminView) return void refresh();
         readLocal();
         try {
@@ -91,7 +63,7 @@ export default function NekiDashboard({ user, adminView = false }) {
         } catch { }
         refresh();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [user.id]);
+    }, [user?.id]);
 
     const neki = useMemo(() => (cache ? buildNeki(cache.data, local, user) : null), [cache, local, user]);
 
@@ -107,12 +79,45 @@ export default function NekiDashboard({ user, adminView = false }) {
     }
 
     const sec = SECTIONS.find((x) => x.id === tab);
+    // Neki tab: totals + graph sit above the "Add Neki" form.
+    const addForm = tab === "deeds" && !adminView;
+    const stats = (
+        <>
+            {/* Today | Last 7 days | All time */}
+            <div className="grid grid-cols-3 mt-3 divide-x divide-primary/20 text-center">
+                {[["Today", neki[tab].today], ["Last 7 days", neki[tab].week.reduce((a, b) => a + b, 0)], [tab === "games" ? "Total games" : "All time", neki[tab].total]].map(([label, n]) => (
+                    <div key={label}>
+                        <div className="text-xl font-bold tabular-nums text-primary">{fmt(n)}</div>
+                        <div className="text-[11px] text-base-content/60 mt-0.5">{label}</div>
+                    </div>
+                ))}
+            </div>
+
+            <p className={`${LABEL} mt-6`}>Last 7 days</p>
+            <WaveChart values={neki[tab].week} days={neki.days} unit={sec.unit} />
+        </>
+    );
     const data = neki[tab];
 
     return (
-        <div className="pt-4">
+        <div
+            className="pt-4"
+            onClickCapture={guest ? (e) => {
+                if (e.target.closest("[data-guest-ok]")) return;
+                e.preventDefault();
+                e.stopPropagation();
+                onLogin?.();
+            } : undefined}
+        >
+            {guest && (
+                <button type="button" className="w-full flex items-center gap-3 mb-4 px-4 py-3 rounded-full border border-yellow-400/40 bg-yellow-400/10 text-left">
+                    <Lock className="w-4 h-4 shrink-0 text-yellow-400 light:text-yellow-700" />
+                    <span className="flex-1 text-sm font-semibold text-base-content">Please Login To Access This Feature</span>
+                    <span className="text-sm font-semibold text-yellow-400 light:text-yellow-700">Login</span>
+                </button>
+            )}
             <div className="flex items-center gap-3">
-                <p className="flex-1 min-w-0 text-xs text-base-content/60">Updated {whenText(new Date(cache.at))}</p>
+                <p className="flex-1 min-w-0 text-xs text-base-content/60">{guest ? "Login karke apni nekiyaan dekhein" : `Updated ${whenText(new Date(cache.at))}`}</p>
                 <button
                     type="button"
                     onClick={refresh}
@@ -131,6 +136,7 @@ export default function NekiDashboard({ user, adminView = false }) {
                     return (
                         <button
                             key={id}
+                            data-guest-ok
                             role="tab"
                             aria-selected={on}
                             type="button"
@@ -148,24 +154,15 @@ export default function NekiDashboard({ user, adminView = false }) {
             </div>
 
             <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
-                {tab === "deeds" && !adminView ? (
-                    <AddDeedForm title={sec.title} onAdded={readLocal} />
+                {addForm ? (
+                    <div className="mt-6">{stats}</div>
                 ) : (
-                    <h2 className="rh-heading font-serif text-xl mt-6">{adminView && tab === "deeds" ? "Neki" : sec.title}</h2>
+                    <>
+                        <h2 className="rh-heading font-serif text-xl mt-6">{adminView && tab === "deeds" ? "Neki" : sec.title}</h2>
+                        {stats}
+                    </>
                 )}
-
-                {/* Today | Last 7 days | All time */}
-                <div className="grid grid-cols-3 mt-3 divide-x divide-primary/20 text-center">
-                    {[["Today", data.today], ["Last 7 days", data.week.reduce((a, b) => a + b, 0)], [tab === "games" ? "Total games" : "All time", data.total]].map(([label, n]) => (
-                        <div key={label}>
-                            <div className="text-xl font-bold tabular-nums text-primary">{fmt(n)}</div>
-                            <div className="text-[11px] text-base-content/60 mt-0.5">{label}</div>
-                        </div>
-                    ))}
-                </div>
-
-                <p className={`${LABEL} mt-6`}>Last 7 days</p>
-                <WaveChart values={data.week} days={neki.days} unit={sec.unit} />
+                {addForm && <AddDeedForm title={sec.title} onAdded={readLocal} />}
 
                 {tab === "durood" && <DuroodLists d={data} />}
                 {tab === "zikr" && <ZikrLists z={data} />}
