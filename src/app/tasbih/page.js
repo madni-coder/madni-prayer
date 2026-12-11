@@ -8,6 +8,7 @@ import { PiFingerprint } from "react-icons/pi";
 import { TbMosque } from "react-icons/tb";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import { useRouter } from "next/navigation";
+import { addToNekiCache } from "../../lib/neki";
 import apiClient from "../../lib/apiClient";
 import AnimatedLooader from "../../components/animatedLooader";
 import { TallyCounter, WaterCounter, BeadsCounter, GemstoneCounter } from "./counters";
@@ -371,6 +372,7 @@ export default function Tasbih() {
                     weeklyCounts: countToSubmit,
                     date: new Date().toLocaleDateString(),
                     time: new Date().toLocaleTimeString(),
+                    at: new Date().toISOString(), // exact time for the Meri Neki dashboard
                 };
                 const { data } = await apiClient.post(
                     '/api/api-tasbihUsers',
@@ -386,6 +388,7 @@ export default function Tasbih() {
 
                 if (data && data.ok) {
                     setHistory((prev) => [newEntry, ...prev]);
+                    addToNekiCache("durood", newEntry); // My Profile shows it without a refresh
                     setCount(0);
                     setTarget(100);
                     if (typeof window !== 'undefined') localStorage.removeItem('tasbihTarget');

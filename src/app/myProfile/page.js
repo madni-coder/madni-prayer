@@ -7,6 +7,7 @@ import AuthPanel, { CompleteProfile, needsSetup } from "../../components/AuthPan
 import RhLoader from "../../components/RhLoader.client";
 import AreaMasjidSelect from "../../components/AreaMasjidSelect.client";
 import ErrorPopup from "../../components/ErrorPopup";
+import NekiDashboard from "./NekiDashboard";
 import { useRouter } from "next/navigation";
 
 export default function MyProfilePage() {
@@ -38,6 +39,7 @@ export default function MyProfilePage() {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [profileUser, setProfileUser] = useState(null);
     const [draft, setDraft] = useState(null); // non-null = editing
+    const [tab, setTab] = useState("neki"); // "neki" | "profile"
     const [initializing, setInitializing] = useState(true);
     const [apiErrorPopup, setApiErrorPopup] = useState(null);
 
@@ -90,6 +92,7 @@ export default function MyProfilePage() {
 
 
     function startEdit() {
+        setTab("profile");
         setDraft({ fullName, address, areaMasjid, mobile: mobileValue });
     }
 
@@ -181,7 +184,20 @@ export default function MyProfilePage() {
                                     <span className="h-px flex-1 bg-gradient-to-l from-transparent to-yellow-400/40" />
                                 </div>
 
-                                <form onSubmit={saveProfile}>
+                                {!draft && (
+                                    <div role="tablist" className="grid grid-cols-2 gap-1 p-1 mt-1 rounded-full bg-primary/10 border border-primary/25">
+                                        {[["neki", "Meri Nekiyaan"], ["profile", "Profile"]].map(([id, label]) => (
+                                            <button key={id} role="tab" aria-selected={tab === id} type="button" onClick={() => setTab(id)}
+                                                className={`h-9 rounded-full text-sm font-semibold transition-colors ${tab === id ? "bg-primary text-primary-content" : "text-base-content/70"}`}>
+                                                {label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {tab === "neki" && !draft && profileUser && <NekiDashboard user={profileUser} />}
+
+                                <form onSubmit={saveProfile} className={tab === "profile" || draft ? "" : "hidden"}>
                                     <div className="divide-y divide-yellow-400/10 light:divide-base-300">
                                         {[
                                             { field: 'fullName', label: 'Full Name', Icon: FaUser, value: fullName || profileUser?.fullName, hide: !draft }, // the header already shows the name
@@ -231,11 +247,12 @@ export default function MyProfilePage() {
                                     )}
                                 </form>
 
-                                <div className={draft ? "hidden" : "flex flex-col gap-2 pt-5"}>
+                                <div className={draft || tab !== "profile" ? "hidden" : "flex flex-col gap-2 pt-5"}>
                                     <button
                                         onClick={() => {
                                             localStorage.removeItem('userSession');
                                             localStorage.removeItem('userData');
+                                            localStorage.removeItem('neki_cache');
                                             setIsAuthenticated(false);
                                             setProfileUser(null);
                                             setSuccessMessage("Logged out successfully!");

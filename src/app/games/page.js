@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { CircleDot, Star, Target, Route, Trophy, ChevronRight, Mic } from "lucide-react";
 import PageHeader from "../../components/PageHeader.client";
 import { haptic } from "../../lib/haptics";
+import { recordGame } from "../../lib/neki";
 import BubbleGame from "./BubbleGame";
 import StarGame from "./StarGame";
 import RhythmGame from "./RhythmGame";
@@ -43,6 +44,7 @@ export default function GamesPage() {
     const finish = (score, max, stats, label) => {
         const prev = readBest(game.id);
         if (score > prev) localStorage.setItem(bestKey(game.id), String(score));
+        recordGame(game.id, score, max, stats); // device always; server too when logged in
         setResult({ score, max, stats, label, best: Math.max(prev, score), isNew: score > prev });
         haptic("medium");
     };

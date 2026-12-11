@@ -128,7 +128,7 @@ export default function MadinahGame({ onDone, onExit }) {
     const at = (p) => (len && roadRef.current ? roadRef.current.getPointAtLength(len * p) : { x: 50, y: 164 });
     const orb = at(progress);
     const nextStation = STATIONS.find((x) => x.at > step) || { at: STEPS, name: "Madina Sharif" };
-    const stats = [{ label: "Durood", value: count }, { label: "Safar mukammal", value: journeys }];
+    const stats = [{ label: "Durood", value: count }, { label: "Journeys done", value: journeys }];
 
     return (
         <GameShell

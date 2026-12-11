@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import { FaPlus } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import AnimatedLooader from "../../components/animatedLooader";
+import { addToNekiCache } from "../../lib/neki";
 import apiClient from "../../lib/apiClient";
 
 const ZIKR_OPTIONS = [
@@ -204,6 +205,7 @@ export default function Page() {
                     time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: true }),
                 };
                 setHistory((prev) => [newEntry, ...prev]);
+                addToNekiCache("zikr", { type: selected, count: Number(count), at: new Date().toISOString() }); // My Profile shows it without a refresh
                 setSelected("");
                 setCount("");
 

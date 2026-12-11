@@ -112,8 +112,26 @@ model User {
   mobile       String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  gameScores   GameScore[]
+  nekiEntries  NekiEntry[]
 
   @@map("users")
+}
+
+// One finished game round of a logged-in user (games page). Guests' rounds stay on the device.
+model GameScore {
+  id       Int      @id @default(autoincrement())
+  clientId String   @unique @map("client_id") // device-made id, makes re-sent rounds a no-op
+  userId   Int      @map("user_id")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game     String
+  score    Int
+  max      Int?
+  stats    Json     @default("[]") // [{ label, value }] as shown on the result screen
+  playedAt DateTime @default(now()) @map("played_at")
+
+  @@index([userId])
+  @@map("game_scores")
 }
 
 // OTPs, OAuth app handoffs and failed-password records, all rate-limited by
@@ -248,4 +266,18 @@ model CommitteeEventResponse {
 
   @@unique([eventId, masjidLoginId])   // one response per masjid per event
   @@map("committee_event_responses")
+}
+
+// A good deed the user logged themselves on /myProfile ("Neki" section): activity + free-text amount.
+model NekiEntry {
+  id       Int      @id @default(autoincrement())
+  clientId String   @unique @map("client_id") // device-made id, makes re-sent entries a no-op
+  userId   Int      @map("user_id")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activity String // "Namaz", "Roza", … or the user's own text (Others)
+  value    String   @default("") // "5 times", "2 days", "₹100" — free text
+  doneAt   DateTime @default(now()) @map("done_at")
+
+  @@index([userId])
+  @@map("neki_entries")
 }
