@@ -9,7 +9,17 @@ const ZIKR = [
     { ar: "سُبْحَانَ اللَّهِ", en: "SubhanAllah" },
     { ar: "الْحَمْدُ لِلَّهِ", en: "Alhamdulillah" },
     { ar: "اللَّهُ أَكْبَرُ", en: "Allahu Akbar" },
-];
+    { ar: "لَا إِلَٰهَ إِلَّا اللَّهُ", en: "La ilaha illallah" },
+    { ar: "أَسْتَغْفِرُ اللَّهَ", en: "Astaghfirullah" },
+    { ar: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", en: "La hawla wa la quwwata illa billah" },
+    { ar: "بِسْمِ اللَّهِ", en: "Bismillah" },
+    { ar: "مَا شَاءَ اللَّهُ", en: "MashaAllah" },
+    { ar: "صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ", en: "Sallallahu alaihi wasallam" },
+    { ar: "صَلَّى اللَّهُ عَلَىٰ مُحَمَّدٍ", en: "Sallallahu Alaa Mohammad" },
+    { ar: "يَا رَسُولَ اللَّهِ", en: "Ya Rasool Allah" },
+    { ar: "يَا حَبِيبَ اللَّهِ", en: "Ya Habeeb Allah" },
+    { ar: "يَا نَبِيَّ اللَّهِ", en: "Ya Nabi Allah" },
+]; // same order as ZIKR_KINDS in lib/zikrVoice.js
 const ROUND_S = 60;
 const WRONG_MS = 450;
 const POP_MS = 650; // short, so rapid zikr each get their own visible "+10"
@@ -24,7 +34,7 @@ const STEPS = [
 export default function VoiceGame({ onDone, onExit }) {
     const [phase, setPhase] = useState("idle"); // idle | starting | playing
     const [error, setError] = useState("");
-    const [counts, setCounts] = useState([0, 0, 0]);
+    const [counts, setCounts] = useState(() => ZIKR.map(() => 0));
     const [points, setPoints] = useState(0);
     const [bestStreak, setBestStreak] = useState(0);
     const [ladi, setLadi] = useState({ chain: [0, 1, 2], pos: 0, streak: 0 });
@@ -116,9 +126,9 @@ export default function VoiceGame({ onDone, onExit }) {
         <GameShell title="Zikr Bolo" hint="Zikr ki ladi ek saans me boliye" total={total} stats={stats} onExit={onExit} onEnd={end}>
             {phase !== "playing" ? (
                 <div className="absolute inset-0 overflow-y-auto">
-                    <div className="min-h-full flex flex-col items-center justify-center gap-5 px-5 py-5 text-white light:text-base-content">
-                        <div className="w-full max-w-xs">
-                            <h2 className="text-center text-lg font-bold mb-3">Kaise khelein</h2>
+                    <div className="flex flex-col items-center gap-4 px-4 py-3 text-white light:text-base-content">
+                        <div className="w-full">
+                            <h2 className="text-center text-lg font-bold mb-3">Kaise Zikr Bolein</h2>
                             <ol className="flex flex-col gap-3">
                                 {STEPS.map(([title, text], i) => (
                                     <li key={title} className="flex items-start gap-3">
@@ -132,7 +142,7 @@ export default function VoiceGame({ onDone, onExit }) {
                             </ol>
                         </div>
 
-                        <div className="w-full max-w-xs grid grid-cols-3 divide-x divide-white/15 light:divide-base-300 text-center">
+                        <div className="w-full grid grid-cols-3 divide-x divide-white/15 light:divide-base-300 text-center">
                             {[
                                 [`+${HIT}`, "har sahi zikr", "text-primary"],
                                 [`+${CHAIN_BONUS}`, "MashaAllah inaam", "text-secondary"],
@@ -144,7 +154,7 @@ export default function VoiceGame({ onDone, onExit }) {
                                 </div>
                             ))}
                         </div>
-                        <p className="text-xs text-center opacity-70 max-w-xs">
+                        <p className="text-xs text-center opacity-70">
                             Lagataar 5 sahi par points <b>2 guna</b>, 10 par <b>3 guna</b>. Galat bolne par combo toot jaata hai.
                         </p>
 
@@ -199,8 +209,11 @@ export default function VoiceGame({ onDone, onExit }) {
                                             }`}
                                         >
                                             <span className="w-6 shrink-0 text-center text-sm font-bold">{done ? <Check className="w-5 h-5 mx-auto" /> : i + 1}</span>
-                                            <span className="flex-1 text-sm font-semibold">{ZIKR[k].en}</span>
-                                            <span dir="rtl" lang="ar" style={AR_FONT} className="text-2xl leading-snug">{ZIKR[k].ar}</span>
+                                            <span className="flex-1 min-w-0 text-center">
+                                                <span dir="rtl" lang="ar" style={AR_FONT} className="block text-xl leading-snug">{ZIKR[k].ar}</span>
+                                                <span className="block text-xs font-semibold">{ZIKR[k].en}</span>
+                                            </span>
+                                            <span className="w-6 shrink-0" />
                                         </div>
                                     );
                                 })}
@@ -208,7 +221,7 @@ export default function VoiceGame({ onDone, onExit }) {
                             {pops.map((p) => (
                                 <span
                                     key={p.id}
-                                    className={`absolute left-1/2 top-0 whitespace-nowrap font-bold rh-voice-pop ${p.hit ? "text-secondary text-xl" : "text-error text-lg"}`}
+                                    className={`absolute left-1/2 top-0 whitespace-nowrap font-bold rh-voice-pop ${p.hit ? "text-secondary text-base" : "text-error text-base"}`}
                                 >
                                     {p.text}
                                 </span>
@@ -225,10 +238,10 @@ export default function VoiceGame({ onDone, onExit }) {
 
                     {/* per-zikr counts */}
                     <div className="grid grid-cols-3 gap-2 w-full">
-                        {ZIKR.map((zk, i) => (
-                            <div key={zk.en} className={`rounded-xl px-2 py-2 text-center border ${i === ladi.chain[ladi.pos] ? "border-secondary bg-secondary/15" : "border-white/10 light:border-base-300"}`}>
-                                <div dir="rtl" lang="ar" style={AR_FONT} className="text-base text-white light:text-base-content leading-tight">
-                                    {zk.ar}
+                        {ladi.chain.map((i) => (
+                            <div key={i} className={`rounded-xl px-2 py-2 text-center border ${i === ladi.chain[ladi.pos] ? "border-secondary bg-secondary/15" : "border-white/10 light:border-base-300"}`}>
+                                <div dir="rtl" lang="ar" style={AR_FONT} className="text-sm text-white light:text-base-content leading-snug">
+                                    {ZIKR[i].ar}
                                 </div>
                                 <div className="text-lg font-bold tabular-nums text-white light:text-base-content">{counts[i]}</div>
                             </div>

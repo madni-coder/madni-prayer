@@ -4,7 +4,11 @@
 // iOS SFSpeechRecognizer), because Android WebView has no SpeechRecognition. In the browser →
 // Web Speech API (Chrome uses Google's recognizer too).
 
-export const ZIKR_KINDS = ["subhanallah", "alhamdulillah", "allahuakbar"];
+export const ZIKR_KINDS = [
+    "subhanallah", "alhamdulillah", "allahuakbar", "lailahaillallah", "astaghfirullah",
+    "lahawla", "bismillah", "mashaallah", "salawat", "salaalamuhammad", "yarasoolallah", "yahabeeballah",
+    "yanabiallah",
+];
 
 // Strip tashkeel/spaces/punctuation and fold Arabic/Urdu letter variants, so
 // "سُبْحَانَ اللَّهِ", "Subhan Allah" and "सुब्हान अल्लाह" all reduce to one comparable run.
@@ -16,16 +20,32 @@ export function normalize(s) {
         .replace(/[ہۃة]/g, "ه")
         .replace(/ک/g, "ك")
         .replace(/[یى]/g, "ي")
-        .replace(/[^\p{L}\p{M}]/gu, "");
+        .replace(/[^\p{L}\p{M}ﷺ]/gu, ""); // ﷺ: some recognizers write the salawat as this one symbol
 }
 
 // One distinctive stem per zikr, in Latin / Arabic+Urdu / Devanagari (whatever the
-// recognizer's language writes). Group index = ZIKR_KINDS index.
-const ZIKR_RE = /(s[ou]b?h?aa?n|سبحان|सु(?:भ|ब्?ह)ा?न)|(h[au]md|الحمد|हम्?द)|([ae][ck]+h?b[ae]?r|اكبر|अक्?बर)/gu;
+// recognizer's language writes). Same order as ZIKR_KINDS.
+const STEMS = [
+    "s[ou]b?h?aa?n|سبحان|सु(?:भ|ब्?ह)ा?न",
+    "h[au]md|الحمد|हम्?द",
+    "[ae][ck]+h?b[ae]?r|اكبر|अक्?बर",
+    "l[ae]{1,2}il+aa?ha|لااله|लाइला",
+    "[ae]sta[gk]h?[fp]|استغفر|अस्तग\u093C?\u094D?फ",
+    "laa?h(?:aw|au|ow|o)laa?|لاحول|लाहौल",
+    "b[iy]sm[iy]?l+a|بسم|बिस्मिल",
+    "maa?sh+aa?[ae]?l+a|ماشاء?الله|माशा",
+    // The two salawat open the same way, so each is told apart by how it ends.
+    "wasal+a?m|وسلم|वसल्?लम|ﷺ",
+    "(?:ala+|علي|علا|अला)(?:m[ou]h[au]m+[ae]d|محمد|म[ोु]हम्?मद)",
+    "ya+ras[ou]+l|يارسول|यारस[ूु]ल",
+    "ya+hab[ie]+b|ياحبيب|याहब[ीि]ब",
+    "ya+nab[iey]+|يانبي|यानब[ीि]",
+];
+const ZIKR_RE = new RegExp(STEMS.map((s) => `(${s})`).join("|"), "gu");
 
 /** Zikr kinds (indexes into ZIKR_KINDS) in the order they were spoken. */
 export function matchZikr(text) {
-    return [...normalize(text).matchAll(ZIKR_RE)].map((m) => (m[1] ? 0 : m[2] ? 1 : 2));
+    return [...normalize(text).matchAll(ZIKR_RE)].map((m) => m.findIndex((g, i) => i && g) - 1);
 }
 
 // Recognizers re-send the growing transcript of the current utterance ("subhanallah",
@@ -36,8 +56,8 @@ export function createCounter(onZikr) {
     return {
         feed(key, text) {
             const kinds = matchZikr(text);
-            const done = seen.get(key) || [0, 0, 0];
-            const now = [0, 0, 0];
+            const done = seen.get(key) || ZIKR_KINDS.map(() => 0);
+            const now = ZIKR_KINDS.map(() => 0);
             kinds.forEach((k) => {
                 if (++now[k] > done[k]) {
                     done[k] = now[k];
@@ -51,11 +71,11 @@ export function createCounter(onZikr) {
     };
 }
 
-// "Zikr ki ladi": all three zikr in a random order, said in one breath, so the recognizer
-// restarts once per ladi instead of once per zikr.
+// "Zikr ki ladi": three random zikr, said in one breath, so the recognizer restarts once per
+// ladi instead of once per zikr.
 // The previous ladi's last zikr never opens the next one: a late echo of it would tick the new top.
 export const newChain = (last) => {
-    const c = [0, 1, 2].sort(() => Math.random() - 0.5);
+    const c = ZIKR_KINDS.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 3);
     if (c[0] === last) c.push(c.shift());
     return c;
 };

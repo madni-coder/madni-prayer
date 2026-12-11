@@ -17,10 +17,15 @@ eq(got, [0, 0, 2, 1], "counter deltas");
 got.length = 0;
 c.feed(3, "alhamdulillah"); c.feed(3, "subhanallah alhamdulillah");
 eq(got, [1, 0], "inserted earlier word does not re-send the later one");
-eq(newChain().sort(), [0, 1, 2], "ladi has all three");
+eq(new Set(newChain()).size, 3, "ladi has three different zikr");
+eq(matchZikr("لَا إِلَٰهَ إِلَّا اللَّهُ أَسْتَغْفِرُ اللَّهَ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ بِسْمِ اللَّهِ مَا شَاءَ اللَّهُ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ صَلَّى اللَّهُ عَلَىٰ مُحَمَّدٍ يَا رَسُولَ اللَّهِ يَا حَبِيبَ اللَّهِ يَا نَبِيَّ اللَّهِ"), [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "new zikr arabic");
+eq(matchZikr("La ilaha illallah astaghfirullah la hawla wala quwwata illa billah bismillah mashaallah sallallahu alaihi wasallam sallallahu alaa Mohammad ya rasool allah ya habeeb allah yaa nabi allah"), [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "new zikr latin");
+eq(matchZikr("ला इलाहा इल्लल्लाह अस्तग़फ़िरुल्लाह लाहौल वला क़ुव्वत बिस्मिल्लाह माशाअल्लाह सल्लल्लाहु अलैहि वसल्लम सल्लल्लाहु अला मोहम्मद या रसूल अल्लाह या हबीब अल्लाह या नबी अल्लाह"), [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "new zikr hindi");
+eq(matchZikr("ﷺ"), [8], "salawat symbol");
+eq(matchZikr("sallallahu"), [], "half a salawat is not counted: could be either one");
 for (let i = 0; i < 300; i++) {
-    const c3 = newChain(i % 3);
-    if (c3[0] === i % 3 || new Set(c3).size !== 3) throw new Error(`last zikr opened the next ladi: ${c3}`);
+    const c3 = newChain(i % 13);
+    if (c3[0] === i % 13 || new Set(c3).size !== 3) throw new Error(`last zikr opened the next ladi: ${c3}`);
 }
 let st = { chain: [2, 0, 1], pos: 0, streak: 0 };
 st = stepChain(st, 0);
