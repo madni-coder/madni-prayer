@@ -32,6 +32,7 @@ tauri-plugin-notifications = { version = "0.4", features = ["push-notifications"
 tauri-plugin-stt = "=0.2.2"
 # Pinned exactly: pre-1.0 OTA plugin (frontend hot updates + rollback).
 tauri-plugin-hot-update = "=0.1.1"
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
 tauri-plugin-google-auth = "=0.5.1"
 
 # Native Sign in with Apple sheet (iOS only, see lib.rs).

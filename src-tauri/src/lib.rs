@@ -1,5 +1,8 @@
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+  // Dev-only: tauri's dev-server proxy builds a reqwest/rustls client, which panics without a process-level provider.
+  #[cfg(debug_assertions)]
+  let _ = rustls::crypto::ring::default_provider().install_default();
   let mut context = tauri::generate_context!();
   // OTA frontend updates: serve the downloaded bundle (per file, falling back
   // to the assets compiled into this binary). Must wrap the context before
