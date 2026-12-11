@@ -53,6 +53,7 @@ function readStoredMasjidTopic() {
 export function PushNotificationProvider({ children }) {
     const tokenRef = useRef(null);
     const platformRef = useRef(null);
+    const registerRef = useRef(null);
     const router = useRouter();
 
     useEffect(() => {
@@ -61,7 +62,7 @@ export function PushNotificationProvider({ children }) {
         let unlistenClicked = null;
         let lastRegisteredAt = 0;
 
-        const registerPush = async ({ force = false } = {}) => {
+        const registerPush = async ({ force = false, ask = false } = {}) => {
             if (!force && Date.now() - lastRegisteredAt < REREGISTER_MIN_INTERVAL_MS) return;
 
             const platform = await detectPlatform();
@@ -73,7 +74,8 @@ export function PushNotificationProvider({ children }) {
                 );
 
                 let granted = await isPermissionGranted();
-                if (!granted) granted = (await requestPermission()) === "granted";
+                // Only prompt when a page asks (enablePush) — not on app launch.
+                if (!granted && ask) granted = (await requestPermission()) === "granted";
                 if (!granted || cancelled) return;
 
                 // Re-requests a token every time this runs (mount + each
@@ -97,6 +99,8 @@ export function PushNotificationProvider({ children }) {
                 console.error("[push] registration failed:", err?.message || err);
             }
         };
+
+        registerRef.current = registerPush;
 
         (async () => {
             const platform = await detectPlatform();
@@ -152,9 +156,7 @@ export function PushNotificationProvider({ children }) {
                 const { getMessaging, getToken, onMessage } = await import("firebase/messaging");
 
                 let granted = Notification.permission === "granted";
-                if (Notification.permission === "default") {
-                    granted = (await Notification.requestPermission()) === "granted";
-                }
+                // ponytail: web never prompts on load; only users who already allowed get push.
                 if (!granted || cancelled) return;
 
                 const registration = await navigator.serviceWorker.register(serviceWorkerUrl());
@@ -217,8 +219,11 @@ export function PushNotificationProvider({ children }) {
         else localStorage.removeItem(MASJID_TOPIC_KEY);
     };
 
+    // Pages that need push (e.g. jamat-times) call this to show the permission prompt.
+    const enablePush = () => registerRef.current?.({ force: true, ask: true });
+
     return (
-        <PushNotificationContext.Provider value={{ setMasjidTopic }}>
+        <PushNotificationContext.Provider value={{ setMasjidTopic, enablePush }}>
             {children}
         </PushNotificationContext.Provider>
     );

@@ -91,7 +91,8 @@ function DigitalClock() {
 
 export default function JamatTimesPage() {
     const router = useRouter();
-    const { setMasjidTopic } = usePushNotificationContext();
+    const { setMasjidTopic, enablePush } = usePushNotificationContext();
+    useEffect(() => { enablePush(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
     const [masjids, setMasjids] = useState([]);
     const [onlyRaipur, setOnlyRaipur] = useState(false);
     const [selectedMasjid, setSelectedMasjid] = useState(""); // acts as unified search query
