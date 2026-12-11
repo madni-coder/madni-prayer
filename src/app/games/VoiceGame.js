@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Check, Mic } from "lucide-react";
+import { Check, Mic, X } from "lucide-react";
 import { haptic } from "../../lib/haptics";
 import { CHAIN_BONUS, HIT, WRONG, newChain, startListening, stepChain } from "../../lib/zikrVoice";
 import GameShell, { AR_FONT } from "./GameShell";
@@ -50,15 +50,28 @@ export default function VoiceGame({ onDone, onExit }) {
     const stopRef = useRef(null);
     const cutRef = useRef(null); // mic off → on between ladis
     const spoke = useRef(false); // anything heard for the current ladi?
+    const [missed, setMissed] = useState(null); // the unfinished ladi, shown in red for a moment
+    const missT = useRef(null);
+    const micRef = useRef(false); // the round clock only runs while this is true
 
     useEffect(() => {
         return () => {
             stopRef.current?.();
             clearTimeout(wrongT.current);
+            clearTimeout(missT.current);
         };
     }, []);
 
+    const showNextLadi = () => {
+        if (!missT.current) return;
+        clearTimeout(missT.current);
+        missT.current = null;
+        setMissed(null);
+        setRound((r) => r + 1);
+    };
+
     const onZikr = (k) => {
+        showNextLadi(); // already speaking: don't keep the missed one on screen
         const step = stepChain(g.current, k);
         if (!step) return;
         const { hit, done, pts, ...next } = step;
@@ -86,13 +99,17 @@ export default function VoiceGame({ onDone, onExit }) {
 
     // Mic closed with the ladi unfinished → move on to a fresh one. Pure silence keeps the same ladi.
     const onMic = (on) => {
+        micRef.current = on;
         setMicOn(on);
         if (on || !spoke.current) return;
         spoke.current = false;
         const s = g.current;
         g.current = { chain: newChain(s.chain[s.chain.length - 1]), pos: 0, streak: s.streak };
         setLadi(g.current);
-        setRound((r) => r + 1);
+        setMissed(s);
+        missT.current = setTimeout(showNextLadi, 900);
+        haptic("heavy");
+        wrongSound();
     };
     const onText = (text) => {
         if (text) spoke.current = true;
@@ -107,17 +124,25 @@ export default function VoiceGame({ onDone, onExit }) {
         setLadi(g.current);
         setRound(1);
         spoke.current = false;
+        clearTimeout(missT.current);
+        missT.current = null;
+        setMissed(null);
         try {
             stopRef.current = await startListening({ onZikr, onText, onMic });
             cutRef.current = stopRef.current.cut;
-            const endAt = Date.now() + ROUND_S * 1000;
+            let leftMs = ROUND_S * 1000;
+            let last = Date.now();
             setTimeLeft(ROUND_S);
             setPhase("playing");
+            // Time spent waiting for the mic to come back isn't the user's, so it doesn't count.
             const t = setInterval(() => {
-                const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+                const now = Date.now();
+                if (micRef.current) leftMs -= now - last;
+                last = now;
+                const left = Math.max(0, Math.ceil(leftMs / 1000));
                 setTimeLeft(left);
                 if (!left) clearInterval(t);
-            }, 250);
+            }, 100);
             const stop = stopRef.current;
             stopRef.current = () => {
                 clearInterval(t);
@@ -209,14 +234,14 @@ export default function VoiceGame({ onDone, onExit }) {
 
                     {/* the ladi: say all three in order, in one breath */}
                     <div className="flex-1 w-full flex flex-col items-center justify-center">
-                        <p className={`text-sm font-bold mb-3 ${micOn ? "text-secondary" : "text-white/60 light:text-base-content/60"}`}>
-                            {micOn ? "Boliye — teeno ek saans me" : "Ruk jaiye…"}
+                        <p aria-live="polite" className={`font-bold mb-3 ${missed ? "text-error text-xl" : micOn ? "text-secondary text-sm" : "text-white/60 light:text-base-content/60 text-sm"}`}>
+                            {missed ? "Missed!" : micOn ? "Boliye — teeno ek saans me" : "Ruk jaiye…"}
                         </p>
                         <div className="relative w-full max-w-xs">
-                            <div className={`flex flex-col gap-2 ${wrong ? "rh-voice-shake" : ""}`}>
-                                {ladi.chain.map((k, i) => {
-                                    const done = i < ladi.pos;
-                                    const current = i === ladi.pos;
+                            <div className={`flex flex-col gap-2 ${wrong || missed ? "rh-voice-shake" : ""}`}>
+                                {(missed || ladi).chain.map((k, i) => {
+                                    const done = i < (missed || ladi).pos;
+                                    const current = !missed && i === ladi.pos;
                                     return (
                                         <div
                                             key={`${round}-${k}`}
@@ -224,12 +249,14 @@ export default function VoiceGame({ onDone, onExit }) {
                                             className={`rh-voice-in flex items-center gap-3 rounded-full border-2 px-4 py-2 ${
                                                 done
                                                     ? "border-primary bg-primary text-primary-content"
-                                                    : current
+                                                    : missed
+                                                      ? "border-error bg-error/20 text-white light:text-base-content"
+                                                      : current
                                                       ? `${wrong ? "border-error bg-error/20" : "border-secondary bg-secondary/15"} text-white light:text-base-content`
                                                       : "border-white/15 light:border-base-300 text-white/60 light:text-base-content/60"
                                             }`}
                                         >
-                                            <span className="w-6 shrink-0 text-center text-sm font-bold">{done ? <Check className="w-5 h-5 mx-auto" /> : i + 1}</span>
+                                            <span className="w-6 shrink-0 text-center text-sm font-bold">{done ? <Check className="w-5 h-5 mx-auto" /> : missed ? <X className="w-5 h-5 mx-auto text-error" /> : i + 1}</span>
                                             <span className="flex-1 min-w-0 text-center">
                                                 <span dir="rtl" lang="ar" style={AR_FONT} className="block text-xl leading-snug">{ZIKR[k].ar}</span>
                                                 <span className="block text-xs font-semibold">{ZIKR[k].en}</span>
