@@ -16,11 +16,11 @@ assert.deepEqual(a.parseIdentifier("9876543210"), { channel: "sms", target: "+91
 assert.deepEqual(a.parseIdentifier(" Ali@Mail.com "), { channel: "email", target: "ali@mail.com" });
 assert.equal(a.parseIdentifier("ali@"), null);
 
-// OTP send limits: 60 s cooldown, 5/hour, 10/day
+// OTP send limits: 30 s cooldown, 5/hour, 10/day
 const now = 10 * 24 * 3600e3, s = 1e3, m = 60e3, h = 3600e3;
 assert.equal(a.otpRetryAfter([], now), 0);
-assert.equal(a.otpRetryAfter([now - 20 * s], now), 40);
-assert.equal(a.otpRetryAfter([now - 61 * s], now), 0);
+assert.equal(a.otpRetryAfter([now - 10 * s], now), 20);
+assert.equal(a.otpRetryAfter([now - 31 * s], now), 0);
 const five = [1, 10, 20, 30, 40].map((x) => now - x * m);
 assert.equal(a.otpRetryAfter(five, now), 20 * 60); // oldest in the hour leaves the window in 20 min
 assert.equal(a.otpRetryAfter(five.slice(0, 4), now), 0);

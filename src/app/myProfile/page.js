@@ -29,6 +29,7 @@ export default function MyProfilePage() {
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [authStep, setAuthStep] = useState("start");
     const [gender, setGender] = useState("");
     const [fullName, setFullName] = useState("");
     const [address, setAddress] = useState("");
@@ -317,8 +318,8 @@ export default function MyProfilePage() {
                         )
                     ) : (
                         <div className="w-full max-w-2xl mx-auto">
-                            {tabSwitcher}
-                            {tab === "neki" ? <NekiDashboard guest onLogin={() => setTab("profile")} /> : <div className="pt-4"><AuthPanel returnTo={returnTo} onLoggedIn={handleLoggedIn} /></div>}
+                            {(tab === "neki" || authStep === "start") && tabSwitcher}
+                            {tab === "neki" ? <NekiDashboard guest onLogin={() => setTab("profile")} /> : <div className="pt-4"><AuthPanel returnTo={returnTo} onLoggedIn={handleLoggedIn} onStepChange={setAuthStep} /></div>}
                         </div>
                     )}
                 </div>

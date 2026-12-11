@@ -1,5 +1,5 @@
 "use client";
-// Searchable "Area masjid" dropdown. Toggle off = Bilaspur masjids, on = Raipur.
+// Searchable "Area masjid" dropdown with a Bilaspur / Raipur switch.
 // The value stays a plain string ("Masjid name, Colony"), same as User.areaMasjid.
 import { useEffect, useState } from "react";
 import { ChevronDown, Landmark } from "lucide-react";
@@ -7,7 +7,7 @@ import apiClient from "../lib/apiClient";
 
 const label = (m) => [m.masjidName, m.colony].map((s) => s?.trim()).filter(Boolean).join(", ");
 
-export default function AreaMasjidSelect({ value, onChange }) {
+export default function AreaMasjidSelect({ value, onChange, label: title }) {
     const [raipur, setRaipur] = useState(false);
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
@@ -41,16 +41,25 @@ export default function AreaMasjidSelect({ value, onChange }) {
 
     return (
         <div className="w-full min-w-0 space-y-2">
-            <label className="flex items-center justify-end gap-2 text-sm text-base-content/80 cursor-pointer">
-                Raipur masjids
-                <input type="checkbox" className="toggle toggle-primary toggle-sm" checked={raipur}
-                    onChange={(e) => { setRaipur(e.target.checked); setQuery(""); setOpen(true); }} />
-            </label>
+            <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-base-content px-1">
+                    {title && <>{title} <span className="text-primary">*</span></>}
+                </p>
+                <div className="flex rounded-full bg-primary/10 p-1 text-xs font-semibold">
+                    {[false, true].map((r) => (
+                        <button key={String(r)} type="button" aria-pressed={raipur === r}
+                            onClick={() => { if (raipur !== r) { setRaipur(r); setQuery(""); setOpen(true); } }}
+                            className={`px-3 py-1.5 rounded-full ${raipur === r ? "bg-primary text-primary-content" : "text-base-content/70"}`}>
+                            {r ? "Raipur" : "Bilaspur"}
+                        </button>
+                    ))}
+                </div>
+            </div>
 
             <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
                 className="flex items-center gap-3 w-full min-h-12 px-4 py-2 rounded-xl border border-primary/40 text-left text-sm">
                 <Landmark className="w-4 h-4 shrink-0 text-base-content/50" />
-                <span className={`flex-1 min-w-0 truncate ${value ? "text-base-content" : "text-base-content/50"}`}>{value || "Select area masjid *"}</span>
+                <span className={`flex-1 min-w-0 truncate ${value ? "text-base-content" : "text-base-content/50"}`}>{value || "Select your masjid"}</span>
                 {loading ? <span className="loading loading-spinner loading-xs text-primary" /> : <ChevronDown className={`w-4 h-4 shrink-0 text-base-content/50 ${open ? "rotate-180" : ""}`} />}
             </button>
 

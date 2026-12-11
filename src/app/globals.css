@@ -315,6 +315,12 @@ select {
     border-color: rgba(243, 217, 138, 0.28) !important;
 }
 
+/* DaisyUI's open dropdown inherits the select's background, so a bg-transparent
+   select showed its options on top of the page. */
+.select::picker(select) {
+    background-color: var(--color-base-200);
+}
+
 select:focus,
 input:focus,
 textarea:focus {

@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { SiApple } from "react-icons/si"; // official Apple mark
-import { Phone, Lock, Mail, KeyRound, ArrowLeft, Eye, EyeOff, User, MapPin } from "lucide-react";
+import { Phone, Lock, Mail, KeyRound, ArrowLeft, Eye, EyeOff, User, MapPin, ShieldCheck, Timer, RotateCw, Check } from "lucide-react";
 import apiClient from "../lib/apiClient";
 import RhLoader from "./RhLoader.client";
 import AreaMasjidSelect from "./AreaMasjidSelect.client";
@@ -46,6 +46,16 @@ function Field({ icon: Icon, children }) {
     );
 }
 
+const Labeled = ({ label, required, hint, children }) => (
+    <div className="space-y-2">
+        <p className="text-sm font-semibold text-base-content px-1">
+            {label} {required && <span className="text-primary">*</span>}
+            {hint && <span className="font-normal text-base-content/50">({hint})</span>}
+        </p>
+        {children}
+    </div>
+);
+
 function PhoneInput({ value, onChange, autoFocus }) {
     return (
         <div className="relative">
@@ -65,23 +75,60 @@ function PhoneInput({ value, onChange, autoFocus }) {
     );
 }
 
-function OtpInput({ value, onChange, onComplete }) {
+// Four digit boxes drawn under one invisible input, so SMS autofill and paste keep working.
+function OtpInput({ value, onChange, onComplete, invalid }) {
+    const [focused, setFocused] = useState(false);
+    const caretToEnd = (e) => e.target.setSelectionRange(e.target.value.length, e.target.value.length);
     return (
-        <input
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={4}
-            placeholder="••••"
-            autoFocus
-            className={`${inputCls} text-center text-2xl tracking-[0.6em] font-bold`}
-            value={value}
-            onChange={(e) => {
-                const v = e.target.value.replace(/\D/g, "").slice(0, 4);
-                onChange(v);
-                if (v.length === 4) onComplete?.(v);
-            }}
-        />
+        <div className="relative w-full max-w-[17rem] mx-auto">
+            <div className="grid grid-cols-4 gap-3" aria-hidden="true">
+                {[0, 1, 2, 3].map((i) => {
+                    const active = focused && i === Math.min(value.length, 3);
+                    const tone = invalid ? "bg-error/15" : value[i] || active ? "bg-primary/20" : "bg-primary/10";
+                    return (
+                        <div key={i} className={`h-16 rounded-2xl flex items-center justify-center text-3xl font-bold text-base-content transition-all duration-150 ${tone} ${active ? "-translate-y-0.5" : ""}`}>
+                            {value[i] || (active && <span className="w-0.5 h-7 rounded-full bg-primary animate-pulse" />)}
+                        </div>
+                    );
+                })}
+            </div>
+            <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                aria-label="4-digit OTP"
+                maxLength={4}
+                autoFocus
+                className="absolute inset-0 w-full h-full bg-transparent text-transparent caret-transparent text-base border-0 outline-none focus:outline-none focus-visible:outline-none !shadow-none selection:bg-transparent"
+                value={value}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                onSelect={caretToEnd}
+                onChange={(e) => {
+                    const v = e.target.value.replace(/\D/g, "").slice(0, 4);
+                    onChange(v);
+                    if (v.length === 4) onComplete?.(v);
+                }}
+            />
+        </div>
+    );
+}
+
+function OtpHeader({ title, to, onChange }) {
+    return (
+        <div className="text-center">
+            <div className="mx-auto mb-4 w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
+                <div className="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center">
+                    <ShieldCheck className="w-7 h-7 text-primary" />
+                </div>
+            </div>
+            <h2 className="text-2xl font-bold text-primary">{title}</h2>
+            <p className="text-sm text-base-content/70 mt-2">Enter the 4-digit code sent to</p>
+            <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2">
+                <b className="text-base-content tracking-wide break-all">{to}</b>
+                <button type="button" onClick={onChange} className="text-sm font-semibold text-primary underline py-1">Change</button>
+            </p>
+        </div>
     );
 }
 
@@ -106,12 +153,22 @@ function PasswordInput({ value, onChange, placeholder = "Password", autoComplete
 }
 
 function ResendButton({ left, onResend, busy }) {
-    return left > 0 ? (
-        <p className="text-sm text-base-content/60 text-center">Resend OTP in <span className="font-semibold text-base-content">{left}s</span></p>
-    ) : (
-        <button type="button" onClick={onResend} disabled={busy} className="text-sm font-semibold text-primary underline mx-auto block">
-            Resend OTP
-        </button>
+    const waiting = left > 0;
+    return (
+        <div className="flex flex-col items-center gap-2">
+            <p className="text-sm text-base-content/60">Didn&apos;t receive the code?</p>
+            <button type="button" onClick={onResend} disabled={busy || waiting}
+                className="btn btn-warning w-full h-12 rounded-xl gap-2 text-base shadow-md disabled:!bg-warning/10 disabled:!border-warning/40 disabled:!text-base-content/70 disabled:shadow-none">
+                {waiting ? (
+                    <>
+                        <Timer className="w-5 h-5 text-warning" />
+                        Resend OTP in <span className="font-bold tabular-nums text-base-content">00:{String(left).padStart(2, "0")}</span>
+                    </>
+                ) : (
+                    <><RotateCw className="w-5 h-5" /> Resend OTP</>
+                )}
+            </button>
+        </div>
     );
 }
 
@@ -134,7 +191,7 @@ const BackLink = ({ onClick }) => (
     </button>
 );
 
-export default function AuthPanel({ returnTo, onLoggedIn }) {
+export default function AuthPanel({ returnTo, onLoggedIn, onStepChange }) {
     // start | otp | password | forgot | forgot-otp | social
     const [step, setStep] = useState("start");
     const [phone, setPhone] = useState("");
@@ -155,6 +212,9 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
     const [isAndroid, setIsAndroid] = useState(false); // no Apple login on Android
     useEffect(() => setIsAndroid(/Android/i.test(navigator.userAgent)), []);
 
+    // The page hides its tabs mid-flow: switching tab unmounts this panel and loses the OTP step.
+    useEffect(() => onStepChange?.(step), [step, onStepChange]);
+
     const go = (s) => { setError(null); setInfo(null); setCode(""); setStep(s); };
 
     const finish = (data) => {
@@ -173,14 +233,14 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
         try {
             const body = { ...target(nextStep), purpose };
             const { data } = await apiClient.post("/api/auth/otp/send", body);
-            setResendLeft(data.resendIn || 60);
+            setResendLeft(data.resendIn || 30);
             setInfo(data.bypass ? "Enter any 4 digits to continue." : data.channel === "email" ? "OTP sent to your email. Check inbox/spam." : "OTP sent by SMS.");
             setCode("");
             setStep(nextStep);
         } catch (e) {
             setError(apiError(e));
             const wait = e?.response?.data?.retryAfter;
-            if (wait && step === nextStep) setResendLeft(wait);
+            if (wait && wait < 60 && step === nextStep) setResendLeft(wait);
         } finally {
             setBusy(false);
         }
@@ -330,8 +390,8 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
 
     // No card surface: the form sits straight on the page background (see CLAUDE.md "No cards").
     const card = "w-full max-w-md mx-auto space-y-4";
-    const submitBtn = (label) => (
-        <button type="submit" disabled={busy} className="btn btn-primary w-full h-12 rounded-xl text-base">
+    const submitBtn = (label, disabled) => (
+        <button type="submit" disabled={busy || disabled} className="btn btn-primary w-full h-12 rounded-xl text-base">
             {busy ? <span className="loading loading-spinner loading-sm" /> : label}
         </button>
     );
@@ -353,13 +413,14 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
 
     if (step === "otp") {
         return (
-            <form className={card} onSubmit={(e) => { e.preventDefault(); verifyLogin(); }}>
+            <form className={`${card} !space-y-6`} onSubmit={(e) => { e.preventDefault(); verifyLogin(); }}>
                 <BackLink onClick={() => go("start")} />
-                <Title sub={<>Enter the 4-digit code sent to <b className="text-base-content">+91 {phone}</b></>}>Verify mobile</Title>
-                <OtpInput value={code} onChange={setCode} onComplete={verifyLogin} />
+                <OtpHeader title="Verify your number" to={`+91 ${phone}`} onChange={() => go("start")} />
+                <OtpInput value={code} onChange={setCode} onComplete={verifyLogin} invalid={!!error && !code} />
                 <Msg error={error} info={info} />
-                {submitBtn("Verify & Continue")}
+                {submitBtn("Verify & Continue", code.length !== 4)}
                 <ResendButton left={resendLeft} busy={busy} onResend={() => sendOtp("login", "otp")} />
+                <p className="text-xs text-base-content/50 text-center">Code is valid for 5 minutes. Never share it with anyone.</p>
             </form>
         );
     }
@@ -402,7 +463,7 @@ export default function AuthPanel({ returnTo, onLoggedIn }) {
         return (
             <form className={card} onSubmit={resetPassword}>
                 <BackLink onClick={() => go("forgot")} />
-                <Title sub={<>OTP sent to <b className="text-base-content">{identifier}</b></>}>Set new password</Title>
+                <OtpHeader title="Set new password" to={identifier} onChange={() => go("forgot")} />
                 <OtpInput value={code} onChange={setCode} />
                 <PasswordInput value={newPassword} onChange={setNewPassword} placeholder="New password (min 6 characters)" autoComplete="new-password" />
                 <PasswordInput value={confirmPassword} onChange={setConfirmPassword} placeholder="Confirm new password" autoComplete="new-password" />
@@ -494,23 +555,32 @@ export function CompleteProfile({ user, onDone }) {
     }
 
     return (
-        <form onSubmit={save} className="w-full max-w-md mx-auto space-y-4">
+        <form onSubmit={save} className="w-full max-w-md mx-auto space-y-5 pb-6">
             <Title sub="A few more details help us show you the right masjid and times.">Complete your profile</Title>
-            <Field icon={User}>
-                <input type="text" autoComplete="name" placeholder="Full name *" className={`${inputCls} pl-11`} value={fullName} onChange={(e) => setFullName(e.target.value)} autoFocus />
-            </Field>
-            <select value={gender} onChange={(e) => setGender(e.target.value)} className="select w-full h-12 rounded-xl bg-transparent text-base-content border-primary/40 focus:border-primary">
-                <option value="">Gender (optional)</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-            </select>
-            {!user.phone && <Field icon={Phone}>
-                <input type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="Mobile number (optional)" className={`${inputCls} pl-11`} value={mobile} onChange={(e) => { const v = e.target.value; if (/^\d*$/.test(v) && v.length <= 10) setMobile(v); }} />
-            </Field>}
-            <AreaMasjidSelect value={areaMasjid} onChange={setAreaMasjid} />
-            <Field icon={MapPin}>
-                <input type="text" autoComplete="street-address" placeholder="Colony, Area, City *" className={`${inputCls} pl-11`} value={address} onChange={(e) => setAddress(e.target.value)} />
-            </Field>
+            <Labeled label="Full name" required>
+                <Field icon={User}>
+                    <input type="text" autoComplete="name" aria-label="Full name" placeholder="Enter your full name" className={`${inputCls} pl-11`} value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                </Field>
+            </Labeled>
+            <Labeled label="Gender" hint="optional">
+                <div className="grid grid-cols-2 gap-3">
+                    {["Male", "Female"].map((g) => (
+                        <button key={g} type="button" aria-pressed={gender === g} onClick={() => setGender(gender === g ? "" : g)}
+                            className={`h-12 rounded-xl flex items-center justify-center gap-2 font-semibold transition-colors ${gender === g ? "bg-primary text-primary-content" : "bg-primary/10 text-base-content/80"}`}>
+                            {gender === g && <Check className="w-4 h-4" />} {g}
+                        </button>
+                    ))}
+                </div>
+            </Labeled>
+            {!user.phone && <Labeled label="Mobile number" hint="optional">
+                <PhoneInput value={mobile} onChange={setMobile} />
+            </Labeled>}
+            <AreaMasjidSelect label="Area masjid" value={areaMasjid} onChange={setAreaMasjid} />
+            <Labeled label="Address" required>
+                <Field icon={MapPin}>
+                    <input type="text" autoComplete="street-address" aria-label="Address" placeholder="Colony, Area, City" className={`${inputCls} pl-11`} value={address} onChange={(e) => setAddress(e.target.value)} />
+                </Field>
+            </Labeled>
             <Msg error={error} />
             <button type="submit" disabled={busy} className="btn btn-primary w-full h-12 rounded-xl text-base">
                 {busy ? <span className="loading loading-spinner loading-sm" /> : "Save & Continue"}
