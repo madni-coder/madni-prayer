@@ -28,7 +28,7 @@ const POP_MS = 650; // short, so rapid zikr each get their own visible "+10"
 const STEPS = [
     ["Mic dabayein", `${ROUND_S} second ka round shuru hoga.`],
     ["Ek sath boliye", "Teeno zikr upar se neeche, ek saans me."],
-    ["Boliye / Ruk jaiye dekhein", "“Ruk jaiye” aaye to ek pal rukiye."],
+    ["Boliye / Ruk jaiye dekhein", "Mic band hone tak teeno na bole to nayi ladi aa jaayegi."],
 ];
 
 // Speak the ladi of zikr in order; the mic detects each one and scores. 60-second round.
@@ -49,6 +49,7 @@ export default function VoiceGame({ onDone, onExit }) {
     const g = useRef(ladi);
     const stopRef = useRef(null);
     const cutRef = useRef(null); // mic off → on between ladis
+    const spoke = useRef(false); // anything heard for the current ladi?
 
     useEffect(() => {
         return () => {
@@ -62,6 +63,7 @@ export default function VoiceGame({ onDone, onExit }) {
         if (!step) return;
         const { hit, done, pts, ...next } = step;
         g.current = next;
+        spoke.current = !done;
         setLadi(next);
         if (done) {
             setRound((r) => r + 1);
@@ -82,6 +84,21 @@ export default function VoiceGame({ onDone, onExit }) {
         (hit ? correctSound : wrongSound)();
     };
 
+    // Mic closed with the ladi unfinished → move on to a fresh one. Pure silence keeps the same ladi.
+    const onMic = (on) => {
+        setMicOn(on);
+        if (on || !spoke.current) return;
+        spoke.current = false;
+        const s = g.current;
+        g.current = { chain: newChain(s.chain[s.chain.length - 1]), pos: 0, streak: s.streak };
+        setLadi(g.current);
+        setRound((r) => r + 1);
+    };
+    const onText = (text) => {
+        if (text) spoke.current = true;
+        setHeard(text);
+    };
+
     const start = async () => {
         unlockSound();
         setError("");
@@ -89,8 +106,9 @@ export default function VoiceGame({ onDone, onExit }) {
         g.current = { chain: newChain(), pos: 0, streak: 0 };
         setLadi(g.current);
         setRound(1);
+        spoke.current = false;
         try {
-            stopRef.current = await startListening({ onZikr, onText: setHeard, onMic: setMicOn });
+            stopRef.current = await startListening({ onZikr, onText, onMic });
             cutRef.current = stopRef.current.cut;
             const endAt = Date.now() + ROUND_S * 1000;
             setTimeLeft(ROUND_S);
