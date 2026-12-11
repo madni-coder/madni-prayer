@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { isIOS } from "../../lib/zikrVoice";
 import { Volume2, VolumeX } from "lucide-react";
 import PageHeader from "../../components/PageHeader.client";
 import { isMuted, setMuted } from "./sounds";
@@ -17,7 +19,9 @@ export default function GameShell({ title, hint, total, stats, onExit, onEnd, ar
         setMutedState(!muted);
     };
 
-    return (
+    // iOS only: an ancestor with a transform (page transition) makes "fixed" relative to it, so the
+    // game showed as a box under the page header. Portal to <body> there; Android is unchanged.
+    const shell = (
         <div className="fixed inset-0 z-[100] overflow-y-auto bg-base-100 light:bg-base-200">
             <div className="h-[100dvh] flex flex-col">
                 <div className="shrink-0 px-4 pb-3" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 12px)" }}>
@@ -67,4 +71,5 @@ export default function GameShell({ title, hint, total, stats, onExit, onEnd, ar
             </div>
         </div>
     );
+    return isIOS() ? createPortal(shell, document.body) : shell;
 }

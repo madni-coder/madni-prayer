@@ -1,7 +1,11 @@
 "use client";
 import { useEffect } from "react";
+import { installTauriGeolocationShim } from "../lib/geo";
 import { useNoticeContext } from "../context/NoticeContext";
 import { useAllMasjidContext } from "../context/AllMasjidContext";
+
+// Module scope so it runs before any page effect calls navigator.geolocation.
+installTauriGeolocationShim();
 
 // Every page fetches its own data on mount, so we don't prefetch everything here.
 // all-masjids is the one exception: it warms apiClient's offline cache so

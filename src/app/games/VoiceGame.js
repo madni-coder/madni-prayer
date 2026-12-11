@@ -2,9 +2,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Mic, X } from "lucide-react";
 import { haptic } from "../../lib/haptics";
-import { CHAIN_BONUS, HIT, WRONG, newChain, startListening, stepChain } from "../../lib/zikrVoice";
+import { CHAIN_BONUS, HIT, WRONG, isIOS, newChain, startListening, stepChain } from "../../lib/zikrVoice";
 import GameShell, { AR_FONT } from "./GameShell";
-import { correctSound, unlockSound, wrongSound } from "./sounds";
+import { correctSound as _correct, unlockSound as _unlock, wrongSound as _wrong } from "./sounds";
+
+// iOS: WebAudio in the WebView fights the speech recognizer for the audio session (breaks the mic,
+// can crash the app), so Zikr Bolo is silent there. Haptics still play.
+const IOS = isIOS();
+const correctSound = () => !IOS && _correct();
+const wrongSound = () => !IOS && _wrong();
+const unlockSound = () => !IOS && _unlock();
 
 const ZIKR = [
     { ar: "سُبْحَانَ اللَّهِ", en: "SubhanAllah" },
@@ -228,7 +235,7 @@ export default function VoiceGame({ onDone, onExit }) {
     const mult = Math.min(3, 1 + Math.floor(ladi.streak / 5));
 
     return (
-        <GameShell title="Zikr Bolo" hasSound hint="Zikr ki ladi ek saans me boliye" total={total} stats={stats} onExit={onExit} onEnd={end}>
+        <GameShell title="Zikr Bolo" hasSound={!IOS} hint="Zikr ki ladi ek saans me boliye" total={total} stats={stats} onExit={onExit} onEnd={end}>
             {phase === "idle" || phase === "starting" ? (
                 <div className="absolute inset-0 overflow-y-auto">
                     <div className="flex flex-col items-center gap-4 px-4 py-3 text-white light:text-base-content">

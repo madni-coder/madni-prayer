@@ -52,9 +52,27 @@ function getBrowserLocation(options) {
     });
 }
 
+const inTauri = () => typeof window !== "undefined" && !!window.__TAURI_INTERNALS__;
+
 export async function getLocation() {
     // Try native Tauri plugin first (fast on Android), fallback to browser
     const native = await getNativeLocation();
     if (native) return native;
+    // In the app the browser API only shows WebKit's "localhost would like to use your location" popup.
+    if (inTauri()) throw { code: 1 };
     return getBrowserLocation({ timeout: 10000, maximumAge: 60000, enableHighAccuracy: false });
+}
+
+// In the Tauri app, route navigator.geolocation.getCurrentPosition through the native plugin so no
+// page ever triggers WebKit's own "localhost" permission popup. Call once on app start.
+export function installTauriGeolocationShim() {
+    if (!inTauri() || !navigator.geolocation || navigator.geolocation.__rhShim) return;
+    navigator.geolocation.getCurrentPosition = (ok, fail) => {
+        getNativeLocation().then(
+            (l) => l
+                ? ok({ coords: { latitude: l.lat, longitude: l.lon, accuracy: 50 }, timestamp: Date.now() })
+                : fail && fail({ code: 1, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3, message: "Location unavailable" })
+        );
+    };
+    navigator.geolocation.__rhShim = true;
 }

@@ -103,6 +103,10 @@ export function stepChain({ chain, pos, streak }, kind) {
     };
 }
 
+export const isIOS = () =>
+    typeof navigator !== "undefined" &&
+    (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+
 export const voiceSupported = () =>
     typeof window !== "undefined" && !!(window.__TAURI_INTERNALS__ || window.SpeechRecognition || window.webkitSpeechRecognition);
 
@@ -139,10 +143,22 @@ async function startNative(lang, counter, onText, onMic, gate) {
     let seg = 0;
     let running = true;
     let restartT;
+    let deafT;
+    let lastStart = Date.now();
+    // iOS: SFSpeechRecognizer keeps one session open through silence, and its AVAudioEngine
+    // crashes / hangs the app when stopped and restarted quickly (stale cancel callbacks kill the
+    // new session → restart loop). So on iOS the mic stays on for the whole round, and native
+    // restarts (only when iOS ends the session itself, ~1 min) are spaced at least 3 s apart.
+    const ios = isIOS();
     const config = { language: lang, interimResults: true, continuous: true };
     const restart = () => {
         clearTimeout(restartT);
-        restartT = setTimeout(() => running && stt.startListening(config).then(() => (running ? (gate.deaf = false) : stt.stopListening())).catch(() => {}), 600);
+        const wait = ios ? Math.max(1500, lastStart + 3000 - Date.now()) : 600;
+        restartT = setTimeout(() => {
+            if (!running) return;
+            lastStart = Date.now();
+            stt.startListening(config).then(() => (running ? (gate.deaf = false) : stt.stopListening())).catch(() => {});
+        }, wait);
     };
     const unlisten = await Promise.all([
         stt.onResult((r) => {
@@ -150,7 +166,7 @@ async function startNative(lang, counter, onText, onMic, gate) {
             onText?.(n ? "" : r.transcript);
             if (r.isFinal) {
                 seg++;
-                onMic?.(false); // both platforms restart the recognizer after a final result
+                if (!ios) onMic?.(false); // Android restarts the recognizer after a final result
             }
         }),
         // The plugin restarts itself in continuous mode, but gives up after repeated
@@ -159,7 +175,7 @@ async function startNative(lang, counter, onText, onMic, gate) {
         stt.onStateChange((s) => {
             if (s.state === "listening") {
                 seg++;
-                gate.deaf = false;
+                if (!ios) gate.deaf = false;
             }
             if (s.state !== "processing") onMic?.(s.state === "listening");
             clearTimeout(restartT);
@@ -170,13 +186,20 @@ async function startNative(lang, counter, onText, onMic, gate) {
     const stop = () => {
         running = false;
         clearTimeout(restartT);
+        clearTimeout(deafT);
         stt.stopListening().catch(() => {});
         unlisten.forEach((u) => (typeof u === "function" ? u() : u?.unregister?.()));
     };
     stop.cut = () => {
         gate.deaf = true;
-        onMic?.(false);
         onText?.("");
+        if (ios) {
+            // No stop/start on iOS: just ignore the tail of the finished ladi for a moment.
+            clearTimeout(deafT);
+            deafT = setTimeout(() => (gate.deaf = false), 800);
+            return;
+        }
+        onMic?.(false);
         stt.stopListening().catch(() => {}).then(restart);
     };
     return stop;
