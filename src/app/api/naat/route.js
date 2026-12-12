@@ -45,8 +45,11 @@ export async function GET(request) {
             if (q("category")) where.push(`lower(category) = lower($${args.push(q("category"))})`);
             if (q("poet")) where.push(`lower(trim(poet)) = lower($${args.push(q("poet"))})`);
             if (q("q")) {
-                const p = `$${args.push(`%${q("q")}%`)}`;
-                where.push(`(title ILIKE ${p} OR poet ILIKE ${p} OR category ILIKE ${p} OR lyrics ILIKE ${p})`);
+                // word by word: every word must appear in title/poet/category/lyrics
+                for (const word of q("q").split(/\s+/).slice(0, 8)) {
+                    const p = `$${args.push(`%${word}%`)}`;
+                    where.push(`(title ILIKE ${p} OR poet ILIKE ${p} OR category ILIKE ${p} OR lyrics ILIKE ${p})`);
+                }
             }
             const w = where.length ? `WHERE ${where.join(" AND ")}` : "";
             const offset = (Math.max(parseInt(sp.get("page")) || 1, 1) - 1) * PAGE;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
     Search, ChevronRight, MoonStar, Heart, Sparkles, HandHeart, ScrollText, Feather,
@@ -24,7 +24,16 @@ const ICONS = {
 };
 const iconFor = (name) => ICONS[(name || "").toLowerCase()] || Music2;
 
-function Row({ k }) {
+// wraps every searched word found in `text` in a warning-coloured <mark>
+function Hl({ text, q }) {
+    const words = (q || "").split(/\s+/).filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    if (!words.length || !text) return text;
+    return text.split(new RegExp(`(${words.join("|")})`, "gi")).map((p, i) =>
+        i % 2 ? <mark key={i} className="bg-transparent text-warning font-bold">{p}</mark> : p
+    );
+}
+
+function Row({ k, q }) {
     const Icon = iconFor(k.category);
     return (
         <Link
@@ -35,10 +44,10 @@ function Row({ k }) {
                 <Icon className="w-5 h-5" />
             </span>
             <div className="min-w-0 flex-1">
-                <p className="font-semibold text-[15px] leading-snug line-clamp-2">{k.title}</p>
+                <p className="font-semibold text-[15px] leading-snug line-clamp-2"><Hl text={k.title} q={q} /></p>
                 <p className="flex items-center gap-1 text-xs text-base-content/55 mt-1 truncate">
                     {k.poet && <PenLine className="w-3 h-3 shrink-0" />}
-                    <span className="truncate">{[k.poet, k.category].filter(Boolean).join(" · ")}</span>
+                    <span className="truncate"><Hl text={[k.poet, k.category].filter(Boolean).join(" · ")} q={q} /></span>
                 </p>
             </div>
             <ChevronRight className="w-4 h-4 shrink-0 text-base-content/30" />
@@ -97,10 +106,24 @@ export default function NaatPage() {
         // returning from a kalaam: reopen the category/list the user was in
         try {
             const saved = JSON.parse(sessionStorage.getItem("naat_view") || "null");
-            if (saved) open(saved);
+            if (saved) {
+                open(saved);
+                if (saved.q) setQuery(saved.q);
+            }
         } catch {}
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    const reqId = useRef(0);
+
+    // live search: runs 300ms after the last keystroke
+    useEffect(() => {
+        const t = query.trim();
+        if (t === (view?.q || "")) return;
+        const h = setTimeout(() => (t ? open({ title: `"${t}"`, q: t }) : close()), 300);
+        return () => clearTimeout(h);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [query]);
 
     const close = () => {
         sessionStorage.removeItem("naat_view");
@@ -110,18 +133,21 @@ export default function NaatPage() {
     const open = async (v) => {
         setError("");
         setView(v);
+        if (!v.q) setQuery("");
         sessionStorage.setItem("naat_view", JSON.stringify(v));
         window.scrollTo(0, 0);
         if (v.poets) {
             if (!poets) get({ poets: 1 }).then(setPoets).catch(fail);
             return;
         }
-        setLoading(true);
+        // while typing keep the current results on screen instead of flashing the loader
+        if (!view?.q) setLoading(true);
         const { title, ...filter } = v;
+        const id = ++reqId.current;
         get(filter)
-            .then((d) => setList({ ...d, page: 1 }))
-            .catch(fail)
-            .finally(() => setLoading(false));
+            .then((d) => id === reqId.current && setList({ ...d, page: 1 }))
+            .catch((e) => id === reqId.current && fail(e))
+            .finally(() => id === reqId.current && setLoading(false));
     };
 
     const more = async () => {
@@ -226,7 +252,7 @@ export default function NaatPage() {
             {view && !view.poets && !loading && (
                 <div className="mt-2">
                     <p className="text-xs uppercase tracking-wider text-base-content/50 pt-4 pb-1">{list.total} kalaams</p>
-                    {list.items.map((k) => <Row key={k.id} k={k} />)}
+                    {list.items.map((k) => <Row key={k.id} k={k} q={view.q} />)}
                     {list.items.length < list.total && (
                         <button onClick={more} className="btn btn-primary btn-outline rounded-full mt-6 w-full">
                             Load more
