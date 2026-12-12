@@ -26,7 +26,7 @@ export default function GameShell({ title, hint, total, stats, onExit, onEnd, ar
             <div className="h-[100dvh] flex flex-col">
                 <div className="shrink-0 px-4 pb-3" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 12px)" }}>
                     <PageHeader
-                        title={title}
+                        title={<span className="block whitespace-nowrap text-lg sm:text-xl">{title}</span>}
                         onBack={onExit}
                         className="mb-2"
                         right={<span className="px-4 py-1.5 rounded-full bg-primary/15 text-primary text-xl font-bold tabular-nums">{total}</span>}

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { haptic } from "../../lib/haptics";
+import { starSound, correctSound } from "./sounds";
 import GameShell, { AR_FONT } from "./GameShell";
 
 const DUROOD = { ar: "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", en: "Allahumma salli ala Muhammad" };
@@ -110,12 +111,14 @@ export default function MadinahGame({ onDone, onExit }) {
         }
         setCount((c) => c + 1);
         haptic("light");
+        starSound();
         const next = step + 1;
         setStep(next);
         const st = STATIONS.find((x) => x.at === next);
         if (st) {
             setStop(st);
             haptic("medium");
+            correctSound();
             clearTimeout(stopTimer.current);
             stopTimer.current = setTimeout(() => setStop(null), STOP_MS);
         }
@@ -133,9 +136,10 @@ export default function MadinahGame({ onDone, onExit }) {
     return (
         <GameShell
             title="Safar-e-Madinah"
-            hint="Har Durood par tap karein — Madinah ki taraf ek qadam"
+            hint="Har Durood par ek qadam Madina Sharif ki ore"
             total={count}
             stats={stats}
+            hasSound
             onExit={onExit}
             onEnd={() => onDone(count, null, stats)}
             onAreaPointerDown={tap}
