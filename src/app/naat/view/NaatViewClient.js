@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PenLine, Tag, ZoomIn, ZoomOut } from "lucide-react";
 import { BackButton } from "../../../components/PageHeader.client";
-import RhLoader from "../../../components/RhLoader.client";
+import NaatLoader from "../NaatLoader";
 import apiClient from "../../../lib/apiClient";
+
+const memo = new Map();
 
 export default function NaatViewClient() {
     const slug = useSearchParams()?.get("slug");
@@ -15,9 +17,10 @@ export default function NaatViewClient() {
 
     useEffect(() => {
         if (!slug) return setError("Missing kalaam");
+        if (memo.has(slug)) return setK(memo.get(slug));
         apiClient
             .get("/api/naat", { params: { slug } })
-            .then((r) => setK(r.data))
+            .then((r) => (memo.set(slug, r.data), setK(r.data)))
             .catch((e) => setError(e?.response?.data?.error || e?.message || "Could not load"));
     }, [slug]);
 
@@ -64,7 +67,7 @@ export default function NaatViewClient() {
             )}
 
             {error && <p className="mt-6 text-error text-sm">{error}</p>}
-            {!k && !error && <RhLoader message="Loading..." />}
+            {!k && !error && <NaatLoader />}
             {k && (
                 <>
                     <p className="whitespace-pre-line leading-loose" style={{ fontSize: size }}>{k.lyrics}</p>

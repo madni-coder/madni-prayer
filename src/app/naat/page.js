@@ -7,10 +7,16 @@ import {
     BookOpen, Users, Star, Clock3, PenLine, Music2, X,
 } from "lucide-react";
 import PageHeader from "../../components/PageHeader.client";
-import RhLoader from "../../components/RhLoader.client";
+import NaatLoader from "./NaatLoader";
 import apiClient from "../../lib/apiClient";
 
-const get = (params) => apiClient.get("/api/naat", { params }).then((r) => r.data);
+// in-memory: revisiting a list/home is instant instead of re-showing the loader
+const memo = new Map();
+const get = (params) => {
+    const key = JSON.stringify(params || {});
+    if (memo.has(key)) return Promise.resolve(memo.get(key));
+    return apiClient.get("/api/naat", { params }).then((r) => (memo.set(key, r.data), r.data));
+};
 
 const ICONS = {
     naat: MoonStar, manqabat: Heart, hamd: Sparkles, salaam: HandHeart,
@@ -88,11 +94,23 @@ export default function NaatPage() {
 
     useEffect(() => {
         get().then(setHome).catch(fail).finally(() => setLoading(false));
+        // returning from a kalaam: reopen the category/list the user was in
+        try {
+            const saved = JSON.parse(sessionStorage.getItem("naat_view") || "null");
+            if (saved) open(saved);
+        } catch {}
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    const close = () => {
+        sessionStorage.removeItem("naat_view");
+        setView(null);
+    };
 
     const open = async (v) => {
         setError("");
         setView(v);
+        sessionStorage.setItem("naat_view", JSON.stringify(v));
         window.scrollTo(0, 0);
         if (v.poets) {
             if (!poets) get({ poets: 1 }).then(setPoets).catch(fail);
@@ -127,7 +145,7 @@ export default function NaatPage() {
             <PageHeader
                 title={view?.title || (view?.poets ? "Poets" : "Naat Lyrics")}
                 subtitle={view ? undefined : "Naat · Manqabat · Hamd · Salaam"}
-                onBack={view ? () => setView(null) : undefined}
+                onBack={view ? close : undefined}
             />
 
             <form onSubmit={search} className="relative">
@@ -152,7 +170,7 @@ export default function NaatPage() {
             </form>
 
             {error && <p className="mt-4 text-error text-sm">{error}</p>}
-            {loading && !error && <RhLoader message="Loading..." />}
+            {loading && !error && <NaatLoader />}
 
             {/* HOME */}
             {!view && home && (
