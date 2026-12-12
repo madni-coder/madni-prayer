@@ -56,7 +56,7 @@ const sections = [
             "Supabase: database, sign-in and file storage.",
             "Vercel: website and API hosting.",
             "Google Firebase: push notifications. Google and Apple: sign-in.",
-            "MSG91: sends SMS login codes. Resend: sends email login codes.",
+            "apitxt: sends SMS login codes. Resend: sends email login codes.",
             "Cloudflare: delivers app updates (no personal data).",
             "Names of weekly reward winners may be shown inside the app.",
         ],
