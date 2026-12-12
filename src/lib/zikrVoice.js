@@ -143,24 +143,29 @@ async function startNative(lang, counter, onText, onMic, gate) {
     let seg = 0;
     let running = true;
     let restartT;
-    let deafT;
-    let lastStart = Date.now();
-    // iOS: we never stop/start the mic ourselves during a round. But SFSpeechRecognizer ends the
-    // session by itself after a short pause (final result → idle), often right after the 1st zikr
-    // of a ladi. That end must not count as "mic closed" (it used to drop the ladi, so the 2nd and
-    // 3rd zikr scored as wrong against the next one), and the restart has to be quick or the next
-    // zikr is said into a dead mic. The patched plugin (vendor/) makes a fresh engine per session
-    // and ignores stale callbacks, so a ~1 s spacing is safe.
+    let silenceT;
+    // iOS follows Android's rules and timing. Android's recognizer ends an utterance after 3 s of
+    // silence (SILENCE_LENGTH in the plugin) → mic off, an unfinished ladi is missed, restart in
+    // 600 ms. SFSpeechRecognizer has no such setting and may keep listening through the pause, so
+    // on iOS that 3 s cut is done here. Stop/start right away is safe on iOS with the patched
+    // plugin (vendor/: fresh engine per session, stale callbacks ignored).
     const ios = isIOS();
+    const SILENCE_MS = 3000;
     const config = { language: lang, interimResults: true, continuous: true };
     const restart = () => {
         clearTimeout(restartT);
-        const wait = ios ? Math.max(250, lastStart + 1000 - Date.now()) : 600;
         restartT = setTimeout(() => {
             if (!running) return;
-            lastStart = Date.now();
+            // iOS: retry a failed start, or the mic stays dead with the game still running.
             stt.startListening(config).then(() => (running ? (gate.deaf = false) : stt.stopListening())).catch(() => ios && running && restart());
-        }, wait);
+        }, 600);
+    };
+    const endUtterance = () => {
+        clearTimeout(silenceT);
+        if (!running) return;
+        seg++;
+        onMic?.(false);
+        stt.stopListening().catch(() => {}).then(restart);
     };
     // One plugin call at a time: store binaries ≤10.0.x (tauri 2.10.3) deadlock the main thread when
     // a plugin response and a new invoke overlap, so no Promise.all over plugin calls here.
@@ -170,8 +175,12 @@ async function startNative(lang, counter, onText, onMic, gate) {
             const n = counter.feed(seg, r.transcript);
             onText?.(n ? "" : r.transcript);
             if (r.isFinal) {
+                clearTimeout(silenceT);
                 seg++;
-                if (!ios) onMic?.(false); // Android restarts the recognizer after a final result
+                onMic?.(false); // the recognizer restarts after a final result
+            } else if (ios) {
+                clearTimeout(silenceT);
+                silenceT = setTimeout(endUtterance, SILENCE_MS);
             }
         }),
     );
@@ -182,11 +191,11 @@ async function startNative(lang, counter, onText, onMic, gate) {
         await stt.onStateChange((s) => {
             if (s.state === "listening") {
                 seg++;
-                if (!ios) gate.deaf = false;
+                gate.deaf = false;
             }
-            // iOS: a self-ended session isn't the player closing the mic (see above), so it stays "on".
-            if (s.state !== "processing" && !(ios && s.state === "idle")) onMic?.(s.state === "listening");
+            if (s.state !== "processing") onMic?.(s.state === "listening");
             clearTimeout(restartT);
+            if (s.state === "idle") clearTimeout(silenceT);
             if (running && s.state === "idle") restart();
         }),
     );
@@ -194,19 +203,14 @@ async function startNative(lang, counter, onText, onMic, gate) {
     const stop = () => {
         running = false;
         clearTimeout(restartT);
-        clearTimeout(deafT);
+        clearTimeout(silenceT);
         stt.stopListening().catch(() => {});
         unlisten.forEach((u) => (typeof u === "function" ? u() : u?.unregister?.()));
     };
     stop.cut = () => {
+        clearTimeout(silenceT);
         gate.deaf = true;
         onText?.("");
-        if (ios) {
-            // No stop/start on iOS: just ignore the tail of the finished ladi for a moment.
-            clearTimeout(deafT);
-            deafT = setTimeout(() => (gate.deaf = false), 800);
-            return;
-        }
         onMic?.(false);
         stt.stopListening().catch(() => {}).then(restart);
     };
