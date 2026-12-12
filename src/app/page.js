@@ -105,6 +105,12 @@ const sections = [
         accent: '#34d399',
     },
     {
+        name: "Naat Lyrics",
+        href: "/naat",
+        icon: <FaQuran className="text-4xl lg:text-5xl text-amber-300 drop-shadow-[0_0_15px_rgba(252,211,77,0.5)]" />,
+        accent: '#fcd34d',
+    },
+    {
         name: "Job Portal",
         href: "/jobPortal/jobLists",
         icon: (
