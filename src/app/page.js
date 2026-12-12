@@ -22,6 +22,8 @@ import { FaUserGroup } from 'react-icons/fa6'
 import { MdOutlineLyrics } from "react-icons/md";
 import { Megaphone, UsersRound, CalendarRange } from "lucide-react";
 import Image from "next/image";
+import { motion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 import TasbihSvgIcon from "../components/TasbihSvgIcon";
 // import AppTitle from "../components/AppTitle.client";
 import DownloadAppBanner from "../components/DownloadAppBanner.client";
@@ -71,10 +73,22 @@ const sections = [
         accent: '#ffffff',
     },
     {
+        name: "Aelaan Naama",
+        href: "/notice",
+        icon: <Megaphone className="text-4xl lg:text-5xl text-blue-400 drop-shadow-[0_0_15px_rgba(96,165,250,0.5)]" />,
+        accent: '#60a5fa',
+    },
+    {
         name: "Islamic Games",
         href: "/games",
         icon: <FaPuzzlePiece className="text-4xl lg:text-5xl text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]" />,
         accent: '#facc15',
+    },
+    {
+        name: "Naat Lyrics",
+        href: "/naat",
+        icon: <MdOutlineLyrics className="text-4xl lg:text-5xl text-amber-300 drop-shadow-[0_0_15px_rgba(252,211,77,0.5)]" />,
+        accent: '#fcd34d',
     },
     {
         name: "Weekly Rewards",
@@ -91,25 +105,12 @@ const sections = [
         accent: '#f43f5e',
     },
     {
-        name: "Aelaan Naama",
-        href: "/notice",
-        icon: <Megaphone className="text-4xl lg:text-5xl text-blue-400 drop-shadow-[0_0_15px_rgba(96,165,250,0.5)]" />,
-        accent: '#60a5fa',
-    },
-    
-    {
         name: "Raahe Tijarat",
         href: "/local-stores",
         icon: (
             <FaStore className="text-4xl lg:text-5xl text-emerald-400 drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]" />
         ),
         accent: '#34d399',
-    },
-    {
-        name: "Naat Lyrics",
-        href: "/naat",
-        icon: <MdOutlineLyrics className="text-4xl lg:text-5xl text-amber-300 drop-shadow-[0_0_15px_rgba(252,211,77,0.5)]" />,
-        accent: '#fcd34d',
     },
     {
         name: "Job Portal",
@@ -193,6 +194,7 @@ function setCachedTotal(total) {
 export default function Home() {
     const [showLoader, setShowLoader] = useState(false);
     const [unseenCount, setUnseenCount] = useState(0);
+    const [showAll, setShowAll] = useState(false);
 
     useEffect(() => {
         let mounted = true;
@@ -303,7 +305,7 @@ export default function Home() {
             <HomePrayerWidget onDelayedShow={setShowLoader} />
 
             <div className="mt-5 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 w-full max-w-7xl relative z-15 px-0 sm:px-4">
-                {sections.map((section, idx) => {
+                {(showAll ? sections : sections.slice(0, 8)).map((section, idx) => {
                     const isNotice = section.href === "/notice";
 
                     // Card container using header's glowing frosted-glass styling
@@ -328,8 +330,13 @@ export default function Home() {
                         : "";
 
                     return (
-                        <CardLink
+                        <motion.div
                             key={section.name}
+                            initial={idx >= 8 ? { opacity: 0, y: 24, scale: 0.92 } : false}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            transition={{ duration: 0.4, delay: idx >= 8 ? (idx - 8) * 0.05 : 0, ease: "easeOut" }}
+                        >
+                        <CardLink
                             href={section.href}
                             className={baseClass + noticeHighlight}
                             onDelayedShow={setShowLoader}
@@ -380,9 +387,24 @@ export default function Home() {
                                 {section.name}
                             </h2>
                         </CardLink>
+                        </motion.div>
                     );
                 })}
             </div>
+
+            {!showAll && (
+                <motion.button
+                    type="button"
+                    onClick={() => setShowAll(true)}
+                    whileTap={{ scale: 0.95 }}
+                    className="relative z-15 mt-6 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/15 px-8 py-3 text-sm font-bold text-primary backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.35),0_0_20px_color-mix(in_oklab,var(--color-primary)_25%,transparent),inset_0_1px_0_rgba(255,255,255,0.25)] light:bg-primary/10 light:shadow-[0_8px_24px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.8)]"
+                >
+                    Show more
+                    <motion.span animate={{ y: [0, 3, 0] }} transition={{ repeat: Infinity, duration: 1.2 }}>
+                        <ChevronDown size={18} />
+                    </motion.span>
+                </motion.button>
+            )}
 
             {showLoader && <RhLoader message="Please wait..." />}
 
