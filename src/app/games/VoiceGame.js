@@ -6,12 +6,26 @@ import { CHAIN_BONUS, HIT, WRONG, isIOS, newChain, startListening, stepChain } f
 import GameShell, { AR_FONT } from "./GameShell";
 import { correctSound as _correct, unlockSound as _unlock, wrongSound as _wrong } from "./sounds";
 
-// iOS: WebAudio in the WebView fights the speech recognizer for the audio session (breaks the mic,
-// can crash the app), so Zikr Bolo is silent there. Haptics still play.
+// iOS: by default WebKit switches the app's audio session to playback whenever WebAudio plays,
+// which kills the speech recognizer's mic (and could crash the app). iOS 17+ WebViews have
+// navigator.audioSession: "play-and-record" makes WebKit share the recognizer's session instead.
+// Older iOS has no such switch, so Zikr Bolo stays silent there. Haptics play everywhere.
 const IOS = isIOS();
-const correctSound = () => !IOS && _correct();
-const wrongSound = () => !IOS && _wrong();
-const unlockSound = () => !IOS && _unlock();
+const SOUND = !IOS || (typeof navigator !== "undefined" && "audioSession" in navigator);
+const setSession = (type) => {
+    try {
+        if (IOS && SOUND) navigator.audioSession.type = type;
+    } catch {
+        // optional
+    }
+};
+const correctSound = () => SOUND && _correct();
+const wrongSound = () => SOUND && _wrong();
+const unlockSound = () => {
+    if (!SOUND) return;
+    setSession("play-and-record");
+    _unlock();
+};
 
 const ZIKR = [
     { ar: "سُبْحَانَ اللَّهِ", en: "SubhanAllah" },
@@ -69,6 +83,7 @@ export default function VoiceGame({ onDone, onExit }) {
             stopRef.current?.();
             clearTimeout(wrongT.current);
             clearTimeout(holdT.current);
+            setSession("auto"); // other games play as normal media again
         };
     }, []);
 
@@ -235,7 +250,7 @@ export default function VoiceGame({ onDone, onExit }) {
     const mult = Math.min(3, 1 + Math.floor(ladi.streak / 5));
 
     return (
-        <GameShell title="Zikr Bolo" hasSound={!IOS} hint="Zikr ki ladi ek saans me boliye" total={total} stats={stats} onExit={onExit} onEnd={end}>
+        <GameShell title="Zikr Bolo" hasSound={SOUND} hint="Zikr ki ladi ek saans me boliye" total={total} stats={stats} onExit={onExit} onEnd={end}>
             {phase === "idle" || phase === "starting" ? (
                 <div className="absolute inset-0 overflow-y-auto">
                     <div className="flex flex-col items-center gap-4 px-4 py-3 text-white light:text-base-content">

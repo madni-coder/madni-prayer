@@ -127,9 +127,14 @@ export default function TopNav() {
     React.useEffect(() => {
         const el = navRef.current;
         if (!el) return;
-        const ro = new ResizeObserver(() => setNavH(el.offsetHeight));
-        ro.observe(el);
-        return () => ro.disconnect();
+        const measure = () => setNavH(el.offsetHeight);
+        // border-box: on iOS cold launch the safe-area padding can arrive after first layout,
+        // and a padding-only change doesn't fire a content-box observer (header covered the page top).
+        const ro = new ResizeObserver(measure);
+        ro.observe(el, { box: "border-box" });
+        window.addEventListener("resize", measure);
+        measure();
+        return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
     }, [forceHidden, pathname]);
 
     // Hide nav when the Quran reader modal marks the body
