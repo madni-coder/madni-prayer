@@ -32,6 +32,8 @@ pub fn run() {
       app.handle().plugin(tauri_plugin_sign_in_with_apple::init())?;
       #[cfg(target_os = "ios")]
       grant_motion_permission(app);
+      #[cfg(target_os = "ios")]
+      draw_under_status_bar(app);
       if cfg!(debug_assertions) {
         app.handle().plugin(
           tauri_plugin_log::Builder::default()
@@ -77,5 +79,24 @@ fn grant_motion_permission(app: &tauri::App) {
     );
     // WebKit caches which delegate methods exist when the delegate is set, so set it again.
     let _: () = msg_send![webview, setUIDelegate: delegate];
+  });
+}
+
+/// Header: WKWebView's scroll view auto-insets content below the status bar, so that strip showed
+/// the page background above TopNav. Turn that off; the page pads itself with
+/// env(safe-area-inset-top) (viewport-fit=cover, set for iOS in layout.js).
+#[cfg(target_os = "ios")]
+fn draw_under_status_bar(app: &tauri::App) {
+  use objc2::msg_send;
+  use objc2::runtime::AnyObject;
+  use tauri::Manager;
+
+  let Some(window) = app.get_webview_window("main") else { return };
+  let _ = window.with_webview(|wv| unsafe {
+    let webview = wv.inner() as *mut AnyObject;
+    let scroll_view: *mut AnyObject = msg_send![webview, scrollView];
+    if !scroll_view.is_null() {
+      let _: () = msg_send![scroll_view, setContentInsetAdjustmentBehavior: 2isize]; // UIScrollViewContentInsetAdjustmentNever
+    }
   });
 }
