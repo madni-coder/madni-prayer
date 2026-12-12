@@ -1,12 +1,12 @@
 "use client";
-// Login / signup UI used by /myProfile: phone OTP, Google, Apple, email-or-phone
-// password, forgot password (OTP → new password) and the "complete profile" step.
+// Login / signup UI used by /myProfile: phone OTP, Google, Apple
+// and the "complete profile" step.
 // API: /api/auth/{otp/send,otp/verify,oauth,login,register}. Saves `userData`
 // in localStorage like the old flow, so tasbih/zikr keep working.
 import { useEffect, useRef, useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { SiApple } from "react-icons/si"; // official Apple mark
-import { Phone, Lock, Mail, KeyRound, ArrowLeft, Eye, EyeOff, User, MapPin, ShieldCheck, Timer, RotateCw, Check } from "lucide-react";
+import { Phone, ArrowLeft, User, MapPin, ShieldCheck, Timer, RotateCw, Check } from "lucide-react";
 import apiClient from "../lib/apiClient";
 import RhLoader from "./RhLoader.client";
 import AreaMasjidSelect from "./AreaMasjidSelect.client";
@@ -132,26 +132,6 @@ function OtpHeader({ title, to, onChange }) {
     );
 }
 
-function PasswordInput({ value, onChange, placeholder = "Password", autoComplete = "current-password" }) {
-    const [show, setShow] = useState(false);
-    return (
-        <Field icon={Lock}>
-            <input
-                type={show ? "text" : "password"}
-                autoComplete={autoComplete}
-                placeholder={placeholder}
-                className={`${inputCls} pl-11 pr-12`}
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-            />
-            <button type="button" aria-label={show ? "Hide password" : "Show password"} onClick={() => setShow((s) => !s)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full text-base-content/60">
-                {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
-        </Field>
-    );
-}
-
 function ResendButton({ left, onResend, busy }) {
     const waiting = left > 0;
     return (
@@ -192,14 +172,10 @@ const BackLink = ({ onClick }) => (
 );
 
 export default function AuthPanel({ returnTo, onLoggedIn, onStepChange }) {
-    // start | otp | password | forgot | forgot-otp | social
+    // start | otp | social
     const [step, setStep] = useState("start");
     const [phone, setPhone] = useState("");
     const [code, setCode] = useState("");
-    const [identifier, setIdentifier] = useState("");
-    const [password, setPassword] = useState("");
-    const [newPassword, setNewPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
     const [busy, setBusy] = useState(false); // true, or "google"/"apple" so only that button spins
     const [error, setError] = useState(null);
     const [info, setInfo] = useState(null);
@@ -222,16 +198,10 @@ export default function AuthPanel({ returnTo, onLoggedIn, onStepChange }) {
         onLoggedIn?.(data.user, data);
     };
 
-    // Body for otp/send + otp/verify from what the user typed.
-    const target = (s = step) => {
-        if (s === "otp") return { phone };
-        return identifier.includes("@") ? { email: identifier.trim() } : { phone: identifier };
-    };
-
     async function sendOtp(purpose, nextStep) {
         setError(null); setInfo(null); setBusy(true);
         try {
-            const body = { ...target(nextStep), purpose };
+            const body = { phone, purpose };
             const { data } = await apiClient.post("/api/auth/otp/send", body);
             setResendLeft(data.resendIn || 30);
             setInfo(data.bypass ? "Enter any 4 digits to continue." : data.channel === "email" ? "OTP sent to your email. Check inbox/spam." : "OTP sent by SMS.");
@@ -256,37 +226,6 @@ export default function AuthPanel({ returnTo, onLoggedIn, onStepChange }) {
             setError(apiError(e)); setCode("");
         } finally {
             verifying.current = false; setBusy(false);
-        }
-    }
-
-    async function resetPassword(e) {
-        e.preventDefault();
-        if (code.length !== 4) return setError("Enter the 4-digit OTP.");
-        if (newPassword.length < 6) return setError("Password must be at least 6 characters.");
-        if (newPassword !== confirmPassword) return setError("Passwords do not match.");
-        setBusy(true); setError(null);
-        try {
-            const { data } = await apiClient.post("/api/auth/otp/verify", { ...target("forgot"), code, purpose: "reset", newPassword });
-            finish(data);
-        } catch (err) {
-            setError(apiError(err));
-        } finally {
-            setBusy(false);
-        }
-    }
-
-    async function passwordLogin(e) {
-        e.preventDefault();
-        if (!identifier.trim() || !password) return setError("Enter your email/mobile and password.");
-        setBusy(true); setError(null);
-        try {
-            const { data } = await apiClient.post("/api/auth/login", { identifier: identifier.trim(), password });
-            if (data?.session) try { localStorage.setItem("userSession", JSON.stringify(data.session)); } catch { }
-            finish(data);
-        } catch (err) {
-            setError(apiError(err));
-        } finally {
-            setBusy(false);
         }
     }
 
@@ -425,55 +364,6 @@ export default function AuthPanel({ returnTo, onLoggedIn, onStepChange }) {
         );
     }
 
-    if (step === "password") {
-        return (
-            <form className={card} onSubmit={passwordLogin}>
-                <BackLink onClick={() => go("start")} />
-                <Title sub="Use the email or mobile number of your account.">Login with password</Title>
-                <Field icon={Mail}>
-                    <input type="text" autoComplete="username" placeholder="Email or mobile number" className={`${inputCls} pl-11`}
-                        value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
-                </Field>
-                <PasswordInput value={password} onChange={setPassword} />
-                <Msg error={error} info={info} />
-                {submitBtn("Login")}
-                <button type="button" onClick={() => go("forgot")} className="text-sm font-semibold text-primary underline mx-auto block">
-                    Forgot password?
-                </button>
-            </form>
-        );
-    }
-
-    if (step === "forgot") {
-        return (
-            <form className={card} onSubmit={(e) => { e.preventDefault(); sendOtp("reset", "forgot-otp"); }}>
-                <BackLink onClick={() => go("password")} />
-                <Title sub="We'll send an OTP to your registered mobile number or email.">Forgot password</Title>
-                <Field icon={KeyRound}>
-                    <input type="text" autoComplete="username" placeholder="Email or mobile number" className={`${inputCls} pl-11`}
-                        value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
-                </Field>
-                <Msg error={error} info={info} />
-                {submitBtn("Send OTP")}
-            </form>
-        );
-    }
-
-    if (step === "forgot-otp") {
-        return (
-            <form className={card} onSubmit={resetPassword}>
-                <BackLink onClick={() => go("forgot")} />
-                <OtpHeader title="Set new password" to={identifier} onChange={() => go("forgot")} />
-                <OtpInput value={code} onChange={setCode} />
-                <PasswordInput value={newPassword} onChange={setNewPassword} placeholder="New password (min 6 characters)" autoComplete="new-password" />
-                <PasswordInput value={confirmPassword} onChange={setConfirmPassword} placeholder="Confirm new password" autoComplete="new-password" />
-                <Msg error={error} info={info} />
-                {submitBtn("Save password & Login")}
-                <ResendButton left={resendLeft} busy={busy} onResend={() => sendOtp("reset", "forgot-otp")} />
-            </form>
-        );
-    }
-
     // start
     return (
         <div className="w-full max-w-md mx-auto">
@@ -509,11 +399,6 @@ export default function AuthPanel({ returnTo, onLoggedIn, onStepChange }) {
                     </button>
                 )}
             </div>
-
-            <button type="button" onClick={() => go("password")}
-                className="mt-2 mx-auto flex items-center gap-2 text-sm font-semibold text-primary py-2 px-3">
-                <Lock className="w-4 h-4" /> Login with email / password
-            </button>
 
             <p className="text-xs text-base-content/50 text-center mt-2">
                 By continuing you agree to our{" "}
