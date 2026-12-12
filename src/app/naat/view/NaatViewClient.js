@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import PageHeader from "../../../components/PageHeader.client";
+import { PenLine, Tag, ZoomIn, ZoomOut } from "lucide-react";
+import { BackButton } from "../../../components/PageHeader.client";
 import RhLoader from "../../../components/RhLoader.client";
 import apiClient from "../../../lib/apiClient";
 
@@ -21,18 +22,48 @@ export default function NaatViewClient() {
     }, [slug]);
 
     return (
-        <main className="min-h-screen px-4 py-4 max-w-2xl mx-auto">
-            <PageHeader
-                title={k?.title || "Kalaam"}
-                subtitle={k && [k.poet, k.category].filter(Boolean).join(" · ")}
-                right={
-                    <div className="flex gap-1">
-                        <button className="btn btn-xs btn-outline" onClick={() => setSize((s) => Math.max(14, s - 2))}>A-</button>
-                        <button className="btn btn-xs btn-outline" onClick={() => setSize((s) => Math.min(34, s + 2))}>A+</button>
+        <main className="min-h-screen px-4 pt-4 pb-24 max-w-2xl mx-auto">
+            <div className="flex items-center justify-between">
+                <BackButton />
+                <div className="flex items-center gap-1 rounded-full bg-primary/10 border border-primary/25 p-1">
+                    <button
+                        aria-label="Smaller text"
+                        className="w-8 h-8 grid place-items-center rounded-full text-primary active:bg-primary/20"
+                        onClick={() => setSize((s) => Math.max(14, s - 2))}
+                    >
+                        <ZoomOut className="w-4 h-4" />
+                    </button>
+                    <span className="w-px h-5 bg-primary/25" />
+                    <button
+                        aria-label="Larger text"
+                        className="w-8 h-8 grid place-items-center rounded-full text-primary active:bg-primary/20"
+                        onClick={() => setSize((s) => Math.min(34, s + 2))}
+                    >
+                        <ZoomIn className="w-4 h-4" />
+                    </button>
+                </div>
+            </div>
+
+            {k && (
+                <header className="mt-6 mb-6 text-center">
+                    <h1 className="rh-heading text-2xl sm:text-3xl leading-snug break-words">{k.title}</h1>
+                    <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs">
+                        {k.poet && (
+                            <span className="flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 text-base-content/70">
+                                <PenLine className="w-3 h-3 text-primary" /> {k.poet}
+                            </span>
+                        )}
+                        {k.category && (
+                            <span className="flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 text-base-content/70">
+                                <Tag className="w-3 h-3 text-primary" /> {k.category}
+                            </span>
+                        )}
                     </div>
-                }
-            />
-            {error && <p className="text-error text-sm">{error}</p>}
+                    <div className="mx-auto mt-5 h-px w-24 bg-primary/40" />
+                </header>
+            )}
+
+            {error && <p className="mt-6 text-error text-sm">{error}</p>}
             {!k && !error && <RhLoader message="Loading..." />}
             {k && (
                 <>

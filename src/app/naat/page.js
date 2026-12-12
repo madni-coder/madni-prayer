@@ -180,7 +180,7 @@ export default function NaatPage() {
                     )}
 
                     <Section title="Recently Added" icon={Clock3} onMore={() => open({ title: "All Kalaam", all: 1 })}>
-                        {home.recent.map((k) => <Row key={k.id} k={k} />)}
+                        {home.recent.slice(0, 6).map((k) => <Row key={k.id} k={k} />)}
                     </Section>
                 </>
             )}
