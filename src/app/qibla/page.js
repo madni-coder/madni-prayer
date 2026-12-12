@@ -126,7 +126,19 @@ export default function Qibla() {
                 const loc = await getLocation(); // native Tauri plugin in the app, browser API on web
                 latitude = loc.lat;
                 longitude = loc.lon;
+                try { localStorage.setItem("prayer_last_gps", JSON.stringify({ lat: latitude, lon: longitude })); } catch { }
             } catch (error) {
+                console.warn("[qibla] location failed", error);
+                // Fall back to the last fix saved by the home prayer widget (Qibla barely changes within a city)
+                let last = null;
+                try { last = JSON.parse(localStorage.getItem("prayer_last_gps") || "null"); } catch { }
+                if (last && isFinite(last.lat) && isFinite(last.lon)) {
+                    latitude = Number(last.lat);
+                    longitude = Number(last.lon);
+                }
+            }
+            if (latitude === undefined) {
+                const error = null;
                 setLocationError(
                     error?.code === 3
                         ? "Location request timed out. Please try again."
