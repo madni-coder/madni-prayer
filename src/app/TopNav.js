@@ -2,6 +2,7 @@
 import React from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
@@ -104,6 +105,32 @@ const navLinks = [
 export default function TopNav() {
     const pathname = usePathname() || "";
     const [forceHidden, setForceHidden] = React.useState(false);
+    const navRef = React.useRef(null);
+    const [navH, setNavH] = React.useState(88);
+    // Hide on scroll down, show on scroll up (and always near the top).
+    const [navHidden, setNavHidden] = React.useState(false);
+    React.useEffect(() => {
+        const last = new WeakMap();
+        // capture:true also catches scrolling inside inner containers, not just window
+        const onScroll = (e) => {
+            const t = e.target;
+            const y = t === document ? window.scrollY : t.scrollTop;
+            if (!last.has(t)) { last.set(t, y); return; }
+            const prev = last.get(t);
+            if (Math.abs(y - prev) < 6) return;
+            setNavHidden(y > prev && y > 60);
+            last.set(t, y);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+        return () => window.removeEventListener("scroll", onScroll, true);
+    }, []);
+    React.useEffect(() => {
+        const el = navRef.current;
+        if (!el) return;
+        const ro = new ResizeObserver(() => setNavH(el.offsetHeight));
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, [forceHidden, pathname]);
 
     // Hide nav when the Quran reader modal marks the body
     React.useEffect(() => {
@@ -188,15 +215,22 @@ export default function TopNav() {
     // Hide only on admin pages and login page
     const isAdmin = pathname.startsWith("/admin");
     const isLogin = pathname === "/login" || pathname.startsWith("/login/");
-    const isNotice = pathname.startsWith("/notice");
     const isPdfViewer = pathname.startsWith("/pdf-viewer");
     if (isAdmin || isLogin || isPdfViewer || forceHidden) return null;
 
+    // position:fixed + spacer (sticky kept breaking under html/body overflow rules).
     return (
-        <nav
+        <>
+        <div aria-hidden style={{ height: navH }} />
+        <motion.nav
+            ref={navRef}
+            initial={false}
+            // flap: hinges on the top edge, folds up out of view and drops back down
+            style={{ transformOrigin: "top center", transformPerspective: 800 }}
+            animate={{ rotateX: navHidden ? -90 : 0, opacity: navHidden ? 0 : 1 }}
+            transition={{ type: "spring", stiffness: 180, damping: 14, mass: 0.8 }}
             data-app-top-nav
-            className={`${isNotice ? "relative w-full z-50" : "sticky top-0 z-50"
-                } bg-base-100 backdrop-blur border-b border-base-300 shadow-sm rounded-2xl`}
+            className={`fixed top-0 inset-x-0 z-50 bg-base-100 backdrop-blur border-b border-base-300 shadow-sm rounded-2xl`}
         >
             <div className="w-full px-4 lg:px-8 py-2 mt-6 flex items-center justify-between gap-3">
                 <Link href="/" className="flex items-center gap-2 flex-shrink-0">
@@ -297,6 +331,7 @@ export default function TopNav() {
                     </div>
                 </>
             )}
-        </nav>
+        </motion.nav>
+        </>
     );
 }
