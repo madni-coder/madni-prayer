@@ -35,6 +35,7 @@ export default function MyProfilePage() {
     const [fullName, setFullName] = useState("");
     const [address, setAddress] = useState("");
     const [areaMasjid, setAreaMasjid] = useState("");
+    const [areaRaipur, setAreaRaipur] = useState(); // city of the picked area masjid, drives the address tab
     const [mobileValue, setMobileValue] = useState("");
     const [email, setEmail] = useState("");
     const [showSuccessToast, setShowSuccessToast] = useState(false);
@@ -223,11 +224,11 @@ export default function MyProfilePage() {
                                                         <div className={`text-base font-semibold break-words mt-0.5 ${value ? 'text-base-content' : 'text-base-content/45 font-normal'}`}>{value || 'Not provided'}</div>
                                                     ) : field === 'areaMasjid' ? (
                                                         <div className="mt-1">
-                                                            <AreaMasjidSelect value={draft.areaMasjid} onChange={(v) => setDraft((d) => ({ ...d, areaMasjid: v }))} />
+                                                            <AreaMasjidSelect value={draft.areaMasjid} onChange={(v) => setDraft((d) => ({ ...d, areaMasjid: v }))} onCityChange={setAreaRaipur} />
                                                         </div>
                                                     ) : field === 'address' ? (
                                                         <div className="mt-1">
-                                                            <AddressSelect value={draft.address} onChange={(v) => setDraft((d) => ({ ...d, address: v }))} />
+                                                            <AddressSelect value={draft.address} onChange={(v) => setDraft((d) => ({ ...d, address: v }))} raipur={areaRaipur} />
                                                         </div>
                                                     ) : (
                                                         <input

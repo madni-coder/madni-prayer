@@ -204,6 +204,35 @@ export default function JamatTimesPage() {
         }
     }, [savedMasjid, hasLoadedSavedMasjid]);
 
+    // Use the profile's area masjid when it is new: first login, or changed in My Profile.
+    // "areaMasjidApplied" remembers the last value used, so a masjid picked by hand here is not overridden.
+    useEffect(() => {
+        if (!masjids.length) return;
+        try {
+            const area = JSON.parse(localStorage.getItem("userData") || "null")?.areaMasjid;
+            if (!area || localStorage.getItem("areaMasjidApplied") === area) return;
+            // areaMasjid is "Masjid name, Colony" (see AreaMasjidSelect)
+            const m = masjids.find(
+                (x) => [x.masjidName, x.colony].map((s) => s?.trim()).filter(Boolean).join(", ") === area.trim()
+            );
+            if (!m) return;
+            const data = {
+                id: m.id, city: m.city, masjidName: m.masjidName, colony: m.colony, locality: m.locality || "",
+                fazar: m.fazar, zuhar: m.zuhar, asar: m.asar, maghrib: m.maghrib, isha: m.isha, juma: m.juma,
+                pasteMapUrl: m.pasteMapUrl || "", savedAt: new Date().toISOString(),
+            };
+            localStorage.setItem("savedMasjidData", JSON.stringify(data));
+            localStorage.setItem("areaMasjidApplied", area);
+            setSelectedMasjid(data.masjidName);
+            setSelectedMasjidData(data);
+            setOnlyRaipur((m.city || "").toLowerCase() === "raipur"); // toggle follows the masjid's city
+            setSavedMasjid(data);
+            setMasjidTopic(m.id);
+        } catch (e) {
+            console.warn("Failed to apply profile area masjid", e);
+        }
+    }, [masjids]); // eslint-disable-line react-hooks/exhaustive-deps
+
     // Sync updated API data with the locally saved masjid (runs when API data arrives)
     useEffect(() => {
         if (hasLoadedSavedMasjid && savedMasjid && masjids.length > 0) {
@@ -826,7 +855,7 @@ export default function JamatTimesPage() {
                         <button
                             onClick={handleAutoLocate}
                             disabled={autoLocating}
-                            className="btn flex-1 min-w-0 h-11 min-h-0 px-3 text-[13px] whitespace-nowrap flex-nowrap rounded-full border border-amber-300/25 bg-gradient-to-b from-emerald-700/60 to-emerald-900/60 text-amber-50 font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:from-emerald-700/80"
+                            className="btn btn-primary flex-1 min-w-0 h-11 min-h-0 px-3 text-[13px] whitespace-nowrap flex-nowrap rounded-full font-semibold"
                         >
                             {autoLocating ? (
                                 <>

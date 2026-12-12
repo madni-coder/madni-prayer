@@ -414,6 +414,7 @@ export function CompleteProfile({ user, onDone }) {
     const [fullName, setFullName] = useState(user?.fullName || "");
     const [gender, setGender] = useState(user?.gender || "");
     const [areaMasjid, setAreaMasjid] = useState(user?.areaMasjid || "");
+    const [areaRaipur, setAreaRaipur] = useState();
     const [address, setAddress] = useState(user?.address || "");
     const [mobile, setMobile] = useState(user?.mobile || "");
     const [busy, setBusy] = useState(false);
@@ -461,9 +462,9 @@ export function CompleteProfile({ user, onDone }) {
             {!user.phone && <Labeled label="Mobile number" hint="optional">
                 <PhoneInput value={mobile} onChange={setMobile} />
             </Labeled>}
-            <AreaMasjidSelect label="Area masjid" value={areaMasjid} onChange={setAreaMasjid} />
+            <AreaMasjidSelect label="Area masjid" value={areaMasjid} onChange={setAreaMasjid} onCityChange={setAreaRaipur} />
             <Labeled label="Address" required>
-                <AddressSelect value={address} onChange={setAddress} />
+                <AddressSelect value={address} onChange={setAddress} raipur={areaRaipur} />
             </Labeled>
             <Msg error={error} />
             <button type="submit" disabled={busy} className="btn btn-primary w-full h-12 rounded-xl text-base">

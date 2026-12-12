@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, MapPin } from "lucide-react";
 // Hardcoded mohalla dropdown (Bilaspur + Raipur). Every area is its own entry, none nested.
 // Value is a plain string "Mohalla, City", same as User.address.
@@ -15,10 +15,12 @@ const parse = (s, city) =>
 const GROUPS = [["Bilaspur", parse(BILASPUR, "Bilaspur")], ["Raipur", parse(RAIPUR, "Raipur")]];
 
 
-export default function AddressSelect({ value, onChange }) {
+export default function AddressSelect({ value, onChange, raipur: raipurHint }) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
     const [raipur, setRaipur] = useState(() => !!value?.endsWith(", Raipur"));
+    // follow the area masjid's city when it is picked
+    useEffect(() => { if (raipurHint !== undefined) setRaipur(raipurHint); }, [raipurHint]);
     const q = query.trim().toLowerCase();
     const matches = GROUPS[raipur ? 1 : 0][1].filter((a) => a.toLowerCase().includes(q));
     const pick = (v) => { onChange(v); setOpen(false); setQuery(""); };

@@ -7,7 +7,7 @@ import apiClient from "../lib/apiClient";
 
 const label = (m) => [m.masjidName, m.colony].map((s) => s?.trim()).filter(Boolean).join(", ");
 
-export default function AreaMasjidSelect({ value, onChange, label: title }) {
+export default function AreaMasjidSelect({ value, onChange, onCityChange, label: title }) {
     const [raipur, setRaipur] = useState(false);
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
@@ -37,7 +37,7 @@ export default function AreaMasjidSelect({ value, onChange, label: title }) {
 
     const q = query.trim().toLowerCase();
     const matches = list.filter((m) => `${label(m)} ${m.locality || ""}`.toLowerCase().includes(q));
-    const pick = (v) => { onChange(v); setOpen(false); setQuery(""); };
+    const pick = (v) => { onChange(v); onCityChange?.(raipur); setOpen(false); setQuery(""); };
 
     return (
         <div className="w-full min-w-0 space-y-2">
