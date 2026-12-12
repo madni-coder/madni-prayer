@@ -932,10 +932,3 @@ html.rh-intro-seen .rh-intro { display: none; }
 
 /* Instant tap feedback for home cards (CardLink): press-in + top progress bar */
 .rh-card-tapped { transform: scale(0.95) !important; opacity: 0.8; transition: transform 0.12s ease-out, opacity 0.12s ease-out !important; }
-.rh-nav-bar {
-    position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 10000;
-    background: linear-gradient(90deg, #d4af37, #f3dc8a);
-    box-shadow: 0 0 8px rgba(212, 175, 55, 0.7);
-    animation: rh-nav-bar 8s cubic-bezier(0.1, 0.6, 0.2, 1) forwards;
-}
-@keyframes rh-nav-bar { to { width: 92%; } }

@@ -313,7 +313,8 @@ export default function Home() {
                         "shadow-[0_12px_30px_rgba(2,6,23,0.6),inset_0_1px_0_rgba(255,255,255,0.02)] " +
                         "hover:shadow-[0_16px_40px_rgba(2,6,23,0.7),inset_0_1px_0_rgba(255,255,255,0.03)] " +
                         "active:shadow-[0_6px_16px_rgba(0,0,0,0.8),inset_4px_4px_10px_rgba(0,0,0,0.5)] " +
-                        "transform transition-all duration-300 ease-[cubic-bezier(0.25,0.8,0.25,1)] " +
+                        // only animate transform (cheap, GPU): transition-all re-painted the blurred shadows every frame on tap
+                        "transform transition-transform duration-150 ease-out active:filter-none " +
                         "hover:-translate-y-2 hover:scale-[1.03] active:translate-y-1 active:scale-95 " +
                         "h-[140px] sm:h-[180px] w-full overflow-hidden " +
                         // light mode: plain white card, soft shadow

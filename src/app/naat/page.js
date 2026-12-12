@@ -2,43 +2,75 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search, ChevronRight } from "lucide-react";
+import {
+    Search, ChevronRight, MoonStar, Heart, Sparkles, HandHeart, ScrollText, Feather,
+    BookOpen, Users, Star, Clock3, PenLine, Music2, X,
+} from "lucide-react";
 import PageHeader from "../../components/PageHeader.client";
 import RhLoader from "../../components/RhLoader.client";
 import apiClient from "../../lib/apiClient";
 
 const get = (params) => apiClient.get("/api/naat", { params }).then((r) => r.data);
 
+const ICONS = {
+    naat: MoonStar, manqabat: Heart, hamd: Sparkles, salaam: HandHeart,
+    qasida: ScrollText, tazmeen: Feather,
+};
+const iconFor = (name) => ICONS[(name || "").toLowerCase()] || Music2;
+
 function Row({ k }) {
+    const Icon = iconFor(k.category);
     return (
         <Link
             href={`/naat/view?slug=${encodeURIComponent(k.slug)}`}
-            className="flex items-center gap-3 py-3 border-b border-base-content/10"
+            className="flex items-center gap-3 py-3.5 border-b border-base-content/5 last:border-0 active:opacity-70"
         >
+            <span className="w-10 h-10 shrink-0 rounded-xl bg-primary/15 text-primary grid place-items-center">
+                <Icon className="w-5 h-5" />
+            </span>
             <div className="min-w-0 flex-1">
-                <p className="font-semibold leading-snug break-words">{k.title}</p>
-                <p className="text-xs text-base-content/60 mt-0.5">
-                    {[k.poet, k.category].filter(Boolean).join(" · ")}
+                <p className="font-semibold text-[15px] leading-snug line-clamp-2">{k.title}</p>
+                <p className="flex items-center gap-1 text-xs text-base-content/55 mt-1 truncate">
+                    {k.poet && <PenLine className="w-3 h-3 shrink-0" />}
+                    <span className="truncate">{[k.poet, k.category].filter(Boolean).join(" · ")}</span>
                 </p>
             </div>
-            <ChevronRight className="w-4 h-4 shrink-0 text-base-content/40" />
+            <ChevronRight className="w-4 h-4 shrink-0 text-base-content/30" />
         </Link>
     );
 }
 
-function Section({ title, onMore, children }) {
+function Section({ title, icon: Icon, onMore, children }) {
     return (
-        <section className="mt-6">
-            <div className="flex items-center justify-between">
-                <h2 className="rh-heading text-lg">{title}</h2>
+        <section className="mt-8">
+            <div className="flex items-center justify-between mb-2">
+                <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-base-content/70">
+                    <Icon className="w-4 h-4 text-primary" />
+                    {title}
+                </h2>
                 {onMore && (
-                    <button onClick={onMore} className="text-sm text-primary">
-                        View all →
+                    <button onClick={onMore} className="flex items-center text-xs font-semibold text-primary">
+                        View all <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                 )}
             </div>
             {children}
         </section>
+    );
+}
+
+function Tile({ icon: Icon, label, count, onClick }) {
+    return (
+        <button
+            onClick={onClick}
+            className="flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl bg-primary/10 border border-primary/20 active:scale-95 transition"
+        >
+            <span className="w-10 h-10 rounded-full bg-primary/20 text-primary grid place-items-center">
+                <Icon className="w-5 h-5" />
+            </span>
+            <span className="text-sm font-semibold leading-none">{label}</span>
+            <span className="text-[11px] text-base-content/50 leading-none">{count ?? "\u00a0"}</span>
+        </button>
     );
 }
 
@@ -91,22 +123,32 @@ export default function NaatPage() {
     };
 
     return (
-        <main className="min-h-screen px-4 pt-20 pb-24 max-w-2xl mx-auto">
+        <main className="min-h-screen px-4 pt-4 pb-24 max-w-2xl mx-auto">
             <PageHeader
                 title={view?.title || (view?.poets ? "Poets" : "Naat Lyrics")}
-                subtitle={view ? undefined : "Naat, Manqabat, Hamd, Salaam & Qasida — no ads"}
+                subtitle={view ? undefined : "Naat · Manqabat · Hamd · Salaam"}
                 onBack={view ? () => setView(null) : undefined}
             />
 
-            <form onSubmit={search} className="flex items-center gap-2 border-b border-base-content/20 pb-2">
-                <Search className="w-4 h-4 text-base-content/50" />
+            <form onSubmit={search} className="relative">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
                 <input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search any kalaam..."
-                    className="flex-1 bg-transparent outline-none py-1"
+                    placeholder="Search kalaam, poet..."
+                    enterKeyHint="search"
+                    className="w-full h-12 pl-11 pr-11 rounded-full bg-primary/10 border border-primary/25 outline-none focus:border-primary text-[15px] placeholder:text-base-content/40"
                 />
-                <button className="btn btn-primary btn-sm">Search</button>
+                {query && (
+                    <button
+                        type="button"
+                        onClick={() => setQuery("")}
+                        aria-label="Clear"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 grid place-items-center rounded-full text-base-content/50"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                )}
             </form>
 
             {error && <p className="mt-4 text-error text-sm">{error}</p>}
@@ -115,33 +157,29 @@ export default function NaatPage() {
             {/* HOME */}
             {!view && home && (
                 <>
-                    <Section title="Explore by Category">
-                        <div className="flex flex-wrap gap-2 mt-3">
-                            <button className="btn btn-sm btn-outline" onClick={() => open({ title: "All Kalaam", all: 1 })}>
-                                All Kalaam
-                            </button>
+                    <Section title="Categories" icon={BookOpen}>
+                        <div className="grid grid-cols-3 gap-2.5">
+                            <Tile icon={BookOpen} label="All" onClick={() => open({ title: "All Kalaam", all: 1 })} />
                             {home.categories.map((c) => (
-                                <button
+                                <Tile
                                     key={c.slug}
-                                    className="btn btn-sm btn-outline"
+                                    icon={iconFor(c.name)}
+                                    label={c.name}
+                                    count={c.count}
                                     onClick={() => open({ title: c.name, category: c.name })}
-                                >
-                                    {c.icon} {c.name} <span className="opacity-60">{c.count}</span>
-                                </button>
+                                />
                             ))}
-                            <button className="btn btn-sm btn-outline" onClick={() => open({ poets: true })}>
-                                By Poet
-                            </button>
+                            <Tile icon={Users} label="Poets" onClick={() => open({ poets: true })} />
                         </div>
                     </Section>
 
                     {home.featured.length > 0 && (
-                        <Section title="⭐ Beloved Kalaams">
+                        <Section title="Beloved Kalaams" icon={Star}>
                             {home.featured.map((k) => <Row key={k.id} k={k} />)}
                         </Section>
                     )}
 
-                    <Section title="Recently Added" onMore={() => open({ title: "All Kalaam", all: 1 })}>
+                    <Section title="Recently Added" icon={Clock3} onMore={() => open({ title: "All Kalaam", all: 1 })}>
                         {home.recent.map((k) => <Row key={k.id} k={k} />)}
                     </Section>
                 </>
@@ -149,15 +187,18 @@ export default function NaatPage() {
 
             {/* POETS */}
             {view?.poets && (
-                <div className="mt-2">
+                <div className="mt-4">
                     {(poets || []).map((p) => (
                         <button
                             key={p.poet}
                             onClick={() => open({ title: p.poet, poet: p.poet })}
-                            className="w-full flex items-center justify-between py-3 border-b border-base-content/10 text-left"
+                            className="w-full flex items-center gap-3 py-3.5 border-b border-base-content/5 text-left active:opacity-70"
                         >
-                            <span className="font-semibold">{p.poet}</span>
-                            <span className="text-xs text-base-content/60">{p.count}</span>
+                            <span className="w-10 h-10 shrink-0 rounded-full bg-primary/15 text-primary grid place-items-center">
+                                <PenLine className="w-4 h-4" />
+                            </span>
+                            <span className="flex-1 min-w-0 font-semibold truncate">{p.poet}</span>
+                            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary">{p.count}</span>
                         </button>
                     ))}
                 </div>
@@ -166,10 +207,10 @@ export default function NaatPage() {
             {/* LIST */}
             {view && !view.poets && !loading && (
                 <div className="mt-2">
-                    <p className="text-xs text-base-content/60 py-2">{list.total} kalaams</p>
+                    <p className="text-xs uppercase tracking-wider text-base-content/50 pt-4 pb-1">{list.total} kalaams</p>
                     {list.items.map((k) => <Row key={k.id} k={k} />)}
                     {list.items.length < list.total && (
-                        <button onClick={more} className="btn btn-outline btn-sm mt-4 w-full">
+                        <button onClick={more} className="btn btn-primary btn-outline rounded-full mt-6 w-full">
                             Load more
                         </button>
                     )}

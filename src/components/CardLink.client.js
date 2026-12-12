@@ -28,12 +28,11 @@ export default function CardLink({ href, children, onDelayedShow, delay = 800, c
     const removeOverlay = () => {
         if (typeof document === "undefined") return;
         cardRef.current?.classList.remove("rh-card-tapped");
-        document.getElementById("rh-nav-bar")?.remove();
         const el = document.getElementById("global-navigation-loader");
         if (el) el.remove();
     };
 
-    const handleClick = async (e) => {
+    const handleClick = (e) => {
         e.preventDefault();
 
         // call optional tap handler (used for vibration feedback)
@@ -43,14 +42,8 @@ export default function CardLink({ href, children, onDelayedShow, delay = 800, c
             // ignore
         }
 
-        // instant feedback (the full loader only fades in after 350 ms): card press + top progress bar
+        // instant feedback (the full loader only fades in after 350 ms): card press
         cardRef.current?.classList.add("rh-card-tapped");
-        if (!document.getElementById("rh-nav-bar")) {
-            const bar = document.createElement("div");
-            bar.id = "rh-nav-bar";
-            bar.className = "rh-nav-bar";
-            document.body.appendChild(bar);
-        }
 
         // show a global overlay spinner so it remains visible during navigation
         if (!noLoader) createOverlay("Please wait...");
@@ -58,38 +51,38 @@ export default function CardLink({ href, children, onDelayedShow, delay = 800, c
         // capture current URL so we can detect a successful navigation
         const startHref = typeof window !== "undefined" ? window.location.href : "";
 
-        // navigate - await if router.push returns a promise
-        try {
-            const pushResult = router.push(href);
-            // if push returns a promise, await it
-            if (pushResult && typeof pushResult.then === "function") {
-                try {
-                    await pushResult;
-                } catch (e) {
-                    // ignore; we'll detect nav via href change below or remove on error
-                }
+        // Let the press-in paint BEFORE router.push: rendering the next
+        // page blocks the main thread, which used to freeze the card mid-press ("hang").
+        requestAnimationFrame(() => setTimeout(() => {
+            try {
+                router.push(href);
+            } catch (err) {
+                removeOverlay();
+                if (onDelayedShow) onDelayedShow(false);
+                return;
             }
-        } catch (err) {
-            removeOverlay();
-            if (onDelayedShow) onDelayedShow(false);
-            return;
-        }
 
-        // poll until the URL changes (client navigation finished), then remove overlay
-        const checkInterval = setInterval(() => {
-            if (typeof window === "undefined") return;
-            if (window.location.href !== startHref) {
+            // poll until the URL changes (client navigation finished), then remove overlay
+            const checkInterval = setInterval(() => {
+                if (window.location.href !== startHref) {
+                    removeOverlay();
+                    clearInterval(checkInterval);
+                }
+            }, 100);
+
+            // safety: remove overlay after 10s to avoid stuck state
+            setTimeout(() => {
                 removeOverlay();
                 clearInterval(checkInterval);
-            }
-        }, 100);
-
-        // safety: remove overlay after 10s to avoid stuck state
-        setTimeout(() => {
-            removeOverlay();
-            clearInterval(checkInterval);
-        }, 10000);
+            }, 10000);
+        }, 0));
     };
+
+    // Prefetch the target page's code once the home page is idle, so the tap doesn't wait on a download.
+    useEffect(() => {
+        const t = setTimeout(() => { try { router.prefetch(href); } catch {} }, 1000);
+        return () => clearTimeout(t);
+    }, [href, router]);
 
     useEffect(() => {
         return () => {

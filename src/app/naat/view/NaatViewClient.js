@@ -21,7 +21,7 @@ export default function NaatViewClient() {
     }, [slug]);
 
     return (
-        <main className="min-h-screen px-4 pt-20 pb-24 max-w-2xl mx-auto">
+        <main className="min-h-screen px-4 py-4 max-w-2xl mx-auto">
             <PageHeader
                 title={k?.title || "Kalaam"}
                 subtitle={k && [k.poet, k.category].filter(Boolean).join(" · ")}
