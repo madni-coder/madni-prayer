@@ -3,7 +3,7 @@ import React, { useState, useCallback, useEffect, useRef } from "react";
 import PageHeader from "../../components/PageHeader.client";
 import { haptic } from "../../lib/haptics";
 import { toast } from "react-toastify";
-import { RotateCw, Trash2, Palette, ChevronRight, ChevronDown, BookOpen } from "lucide-react";
+import { Trash2, Palette, ChevronRight, ChevronDown, BookOpen } from "lucide-react";
 import { PiFingerprint } from "react-icons/pi";
 import { TbMosque } from "react-icons/tb";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { addToNekiCache } from "../../lib/neki";
 import apiClient from "../../lib/apiClient";
 import AnimatedLooader from "../../components/animatedLooader";
-import { TallyCounter, WaterCounter, BeadsCounter, GemstoneCounter } from "./counters";
+import { TallyCounter, WaterCounter, BeadsCounter, GemstoneCounter, ResetButton } from "./counters";
 
 // Counter skins the user can switch between (more types get added here one by one).
 const COUNTER_TYPES = [
@@ -508,23 +508,6 @@ export default function Tasbih() {
             <div
                 className="w-full max-w-3xl  p-4 flex flex-col items-center "
             >
-                {/* Header row with label and reset button */}
-                <div
-                    className="w-full flex items-center justify-end mb-2"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    <button
-                        aria-label="Reset"
-                        className="btn btn-circle border border-white/10 bg-gradient-to-b from-white/10 to-white/[0.02] shadow-[0_6px_14px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] text-base-content light:border-base-300 light:bg-none light:bg-base-100 light:shadow-[0_6px_18px_rgba(15,23,42,0.07)]"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            setShowResetConfirm(true);
-                        }}
-                    >
-                        <RotateCw className="h-6 w-6" />
-                    </button>
-                </div>
                 <div className="h-px w-full bg-gradient-to-r from-transparent via-primary/40 to-transparent my-2" />
 
                 {/* Target setter - Beautiful Dropdown */}
@@ -748,7 +731,7 @@ export default function Tasbih() {
                     <BeadsCounter count={count} target={target} tapButton={tapButton} onTap={increment} onReset={() => setShowResetConfirm(true)} />
                 ) : counterType === "4" ? (
                     <GemstoneCounter count={count} target={target} onTap={increment} onReset={() => setShowResetConfirm(true)} />
-                ) : (<>
+                ) : (<div className="relative w-full flex flex-col items-center">
                 {/* Tasbih dial: progress ticks + gold stars, mosque medallion on top, count in the centre */}
                 <div className="tb-dial mt-6 mb-2 flex items-center justify-center">
                     <svg viewBox="-110 -110 220 220" width="100%" height="100%" overflow="visible" className="absolute inset-0 pointer-events-none text-white light:text-base-content" aria-hidden="true">
@@ -820,7 +803,8 @@ export default function Tasbih() {
                         <span className="h-px w-8 bg-gradient-to-l from-transparent to-yellow-500/70" />
                     </div>
                 </div>
-                </>)}
+                <ResetButton onReset={() => setShowResetConfirm(true)} />
+                </div>)}
             </div>
 
             {/* Limit reached modal */}

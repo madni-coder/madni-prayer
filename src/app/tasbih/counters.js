@@ -54,7 +54,7 @@ const spin = (deg) => ({ transform: `rotate(${deg}deg)`, transformOrigin: "0px 0
 const serif = "Georgia, 'Times New Roman', serif";
 
 // Round gold-outlined reset button pinned to the bottom-left of a counter (parent must be `relative`).
-const ResetButton = ({ onReset }) => (
+export const ResetButton = ({ onReset }) => (
     <button type="button" aria-label="Reset counter" onClick={onReset}
         className="absolute left-1 bottom-8 w-10 h-10 rounded-full border border-yellow-500/40 bg-black/30 text-warning flex items-center justify-center text-lg light:bg-base-200">
         ↻
