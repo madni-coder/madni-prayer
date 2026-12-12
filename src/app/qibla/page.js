@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import PageHeader from "../../components/PageHeader.client";
 import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
 import { getLocation } from "../../lib/geo";
 
 export default function Qibla() {
@@ -117,6 +118,13 @@ export default function Qibla() {
         };
         checkIOS();
     }, []);
+
+    // Location problem -> 3 s toast with a close button (instead of an inline banner)
+    useEffect(() => {
+        if (!locationError) return;
+        toast.warning(isAndroid ? "Please enable location services for accurate Qibla direction." : locationError,
+            { toastId: "qibla-location", autoClose: 3000, closeButton: true });
+    }, [locationError, isAndroid]);
 
     // Get user's location and fetch Qibla direction
     useEffect(() => {
@@ -289,26 +297,6 @@ export default function Qibla() {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
                     <span>{permissionError}</span>
-                </div>
-            )}
-
-            {locationError && !isAndroid && (
-                <div className="alert alert-error mb-4 max-w-2xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>{locationError}</span>
-                </div>
-            )}
-
-            {/* Android GPS error - show inline message only, no button */}
-            {isAndroid && locationError && (
-                <div className="alert alert-warning mb-4 max-w-2xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <span>Please enable location services for accurate Qibla direction.</span>
                 </div>
             )}
 
