@@ -192,7 +192,9 @@ export default function TopNav() {
     const isPdfViewer = pathname.startsWith("/pdf-viewer");
     // Header only on home; inner pages use their own Back button. (Hooks above still run, so theme stays applied.)
     const isHome = /^\/(index(\.html)?)?$/.test(pathname);
-    if (!isHome || isAdmin || isLogin || isPdfViewer || forceHidden) return null;
+    if (isAdmin || isLogin || isPdfViewer || forceHidden) return null;
+    // Inner pages: no header, just a gap equal to the old header height (mt-6 + py-2 + 48px button = 88px).
+    if (!isHome) return <div aria-hidden style={{ height: 88 }} />;
 
     return (
         <nav
