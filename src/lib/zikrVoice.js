@@ -145,19 +145,21 @@ async function startNative(lang, counter, onText, onMic, gate) {
     let restartT;
     let deafT;
     let lastStart = Date.now();
-    // iOS: SFSpeechRecognizer keeps one session open through silence, and its AVAudioEngine
-    // crashes / hangs the app when stopped and restarted quickly (stale cancel callbacks kill the
-    // new session → restart loop). So on iOS the mic stays on for the whole round, and native
-    // restarts (only when iOS ends the session itself, ~1 min) are spaced at least 3 s apart.
+    // iOS: we never stop/start the mic ourselves during a round. But SFSpeechRecognizer ends the
+    // session by itself after a short pause (final result → idle), often right after the 1st zikr
+    // of a ladi. That end must not count as "mic closed" (it used to drop the ladi, so the 2nd and
+    // 3rd zikr scored as wrong against the next one), and the restart has to be quick or the next
+    // zikr is said into a dead mic. The patched plugin (vendor/) makes a fresh engine per session
+    // and ignores stale callbacks, so a ~1 s spacing is safe.
     const ios = isIOS();
     const config = { language: lang, interimResults: true, continuous: true };
     const restart = () => {
         clearTimeout(restartT);
-        const wait = ios ? Math.max(1500, lastStart + 3000 - Date.now()) : 600;
+        const wait = ios ? Math.max(250, lastStart + 1000 - Date.now()) : 600;
         restartT = setTimeout(() => {
             if (!running) return;
             lastStart = Date.now();
-            stt.startListening(config).then(() => (running ? (gate.deaf = false) : stt.stopListening())).catch(() => {});
+            stt.startListening(config).then(() => (running ? (gate.deaf = false) : stt.stopListening())).catch(() => ios && running && restart());
         }, wait);
     };
     // One plugin call at a time: store binaries ≤10.0.x (tauri 2.10.3) deadlock the main thread when
@@ -182,7 +184,8 @@ async function startNative(lang, counter, onText, onMic, gate) {
                 seg++;
                 if (!ios) gate.deaf = false;
             }
-            if (s.state !== "processing") onMic?.(s.state === "listening");
+            // iOS: a self-ended session isn't the player closing the mic (see above), so it stays "on".
+            if (s.state !== "processing" && !(ios && s.state === "idle")) onMic?.(s.state === "listening");
             clearTimeout(restartT);
             if (running && s.state === "idle") restart();
         }),
