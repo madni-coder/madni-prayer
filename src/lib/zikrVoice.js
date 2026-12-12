@@ -160,8 +160,11 @@ async function startNative(lang, counter, onText, onMic, gate) {
             stt.startListening(config).then(() => (running ? (gate.deaf = false) : stt.stopListening())).catch(() => {});
         }, wait);
     };
-    const unlisten = await Promise.all([
-        stt.onResult((r) => {
+    // One plugin call at a time: store binaries ≤10.0.x (tauri 2.10.3) deadlock the main thread when
+    // a plugin response and a new invoke overlap, so no Promise.all over plugin calls here.
+    const unlisten = [];
+    unlisten.push(
+        await stt.onResult((r) => {
             const n = counter.feed(seg, r.transcript);
             onText?.(n ? "" : r.transcript);
             if (r.isFinal) {
@@ -169,10 +172,12 @@ async function startNative(lang, counter, onText, onMic, gate) {
                 if (!ios) onMic?.(false); // Android restarts the recognizer after a final result
             }
         }),
+    );
+    unlisten.push(
         // The plugin restarts itself in continuous mode, but gives up after repeated
         // errors (silence) and goes idle — restart it ourselves while the game is on.
         // New utterance starts on "listening" ("processing" arrives before the final result).
-        stt.onStateChange((s) => {
+        await stt.onStateChange((s) => {
             if (s.state === "listening") {
                 seg++;
                 if (!ios) gate.deaf = false;
@@ -181,7 +186,7 @@ async function startNative(lang, counter, onText, onMic, gate) {
             clearTimeout(restartT);
             if (running && s.state === "idle") restart();
         }),
-    ]);
+    );
     await stt.startListening(config);
     const stop = () => {
         running = false;

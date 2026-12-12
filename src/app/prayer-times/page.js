@@ -4,8 +4,9 @@ import PageHeader from "../../components/PageHeader.client";
 import { Calendar, X, Hourglass, Sunrise, Sun, CloudSun, Sunset, Moon, MoonStar } from "lucide-react";
 import { FaPeriscope, FaMapMarkerAlt, FaClock } from "react-icons/fa";
 import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
 import { getTimings } from "../../lib/prayerTimes";
-import { getLocation } from "../../lib/geo";
+import { getLocation, locationHelp, openAppSettings } from "../../lib/geo";
 import { placeName, searchCities } from "../../lib/indiaCities";
 
 const initialPrayerTimes = [
@@ -123,6 +124,7 @@ export default function PrayerTimesPage() {
     const [locationStatus, setLocationStatus] = useState("Detecting your location...");
     const [showGpsPrompt, setShowGpsPrompt] = useState(false);
     const [gpsError, setGpsError] = useState(null); // 1=permission denied, 2=GPS/location off
+    const [locHelp, setLocHelp] = useState(null); // Retry failed → popup telling the user how to turn location on
     const [modalLoading, setModalLoading] = useState(false); // loading inside location modal
     const [modalGpsError, setModalGpsError] = useState(null); // error inside location modal
 
@@ -721,6 +723,49 @@ export default function PrayerTimesPage() {
             })
             .replace(/^0/, "");
 
+    // Banner Retry: ask for location again; if it still fails, explain how to turn it on.
+    const retryLocation = () => {
+        setLocHelp(null);
+        setShowGpsPrompt(false);
+        setGpsError(null);
+        setLoading(true);
+        setLocationStatus("Detecting your location...");
+        navigator.geolocation.getCurrentPosition(
+            async (pos) => {
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
+                setLocationStatus("Fetching prayer times...");
+                let displayName = "";
+                displayName = await placeName(lat, lon);
+                const today = new Date();
+                const y = today.getFullYear();
+                const m = String(today.getMonth() + 1).padStart(2, "0");
+                const d = String(today.getDate()).padStart(2, "0");
+                const dateStr = `${y}-${m}-${d}`;
+                try {
+                    const json = { timings: getTimings(lat, lon) };
+                    const loc = displayName || json?.location?.name || json?.meta?.timezone || json?.city || "";
+                    setLocationName(loc);
+                    const timings = json.timings || {};
+                    const tkMap = { Fajr: ["fajr"], "Sun Rise": ["sunrise", "sun rise", "sun"], Zuhr: ["dhuhr", "zuhr", "zuhur"], Asr: ["asr"], Maghrib: ["maghrib"], Isha: ["isha", "isya"] };
+                    const findKey = (n) => { const cands = Object.keys(timings); for (const t of (tkMap[n] || [n.toLowerCase()])) { const f = cands.find(k => k.toLowerCase().includes(t)); if (f) return f; } return cands.find(k => k.toLowerCase() === n.toLowerCase()) || null; };
+                    const cleaned = (v) => typeof v === "string" ? v.replace(/\s*\(.*?\)/, "").trim() : v;
+                    setPrayerTimes(prev => prev.map(p => { const key = findKey(p.name); const av = key ? cleaned(timings[key]) : null; return { ...p, time: av ? formatTo12Hour(av) : p.time, displayName: av ? p.name : "" }; }));
+                    try { localStorage.setItem(LS_KEY, JSON.stringify({ lat: String(lat), lon: String(lon), display_name: loc })); } catch (e) { }
+                    try { localStorage.setItem(LS_PRAYER_DATA_KEY, JSON.stringify({ timings, location: loc, date: dateStr, lat: String(lat), lon: String(lon) })); } catch (e) { }
+                } catch (e) { console.error(e); }
+                setLoading(false);
+            },
+            (err) => {
+                setGpsError(err.code || 1);
+                setLoading(false);
+                setShowGpsPrompt(true);
+                setLocHelp(locationHelp(err));
+            },
+            { timeout: 10000, maximumAge: 0 }
+        );
+    };
+
     return (
         <div className="w-full min-h-screen bg-base-200 light:bg-[#f3f4f1]">
 
@@ -743,48 +788,32 @@ export default function PrayerTimesPage() {
                             </div>
                             <button
                                 className="shrink-0 bg-warning text-warning-content text-xs font-bold px-2.5 py-1 rounded-lg hover:bg-warning/80 transition-colors"
-                                onClick={() => {
-                                    setShowGpsPrompt(false);
-                                    setGpsError(null);
-                                    setLoading(true);
-                                    setLocationStatus("Detecting your location...");
-                                    navigator.geolocation.getCurrentPosition(
-                                        async (pos) => {
-                                            const lat = pos.coords.latitude;
-                                            const lon = pos.coords.longitude;
-                                            setLocationStatus("Fetching prayer times...");
-                                            let displayName = "";
-                                            displayName = await placeName(lat, lon);
-                                            const today = new Date();
-                                            const y = today.getFullYear();
-                                            const m = String(today.getMonth() + 1).padStart(2, "0");
-                                            const d = String(today.getDate()).padStart(2, "0");
-                                            const dateStr = `${y}-${m}-${d}`;
-                                            try {
-                                                const json = { timings: getTimings(lat, lon) };
-                                                const loc = displayName || json?.location?.name || json?.meta?.timezone || json?.city || "";
-                                                setLocationName(loc);
-                                                const timings = json.timings || {};
-                                                const tkMap = { Fajr: ["fajr"], "Sun Rise": ["sunrise", "sun rise", "sun"], Zuhr: ["dhuhr", "zuhr", "zuhur"], Asr: ["asr"], Maghrib: ["maghrib"], Isha: ["isha", "isya"] };
-                                                const findKey = (n) => { const cands = Object.keys(timings); for (const t of (tkMap[n] || [n.toLowerCase()])) { const f = cands.find(k => k.toLowerCase().includes(t)); if (f) return f; } return cands.find(k => k.toLowerCase() === n.toLowerCase()) || null; };
-                                                const cleaned = (v) => typeof v === "string" ? v.replace(/\s*\(.*?\)/, "").trim() : v;
-                                                setPrayerTimes(prev => prev.map(p => { const key = findKey(p.name); const av = key ? cleaned(timings[key]) : null; return { ...p, time: av ? formatTo12Hour(av) : p.time, displayName: av ? p.name : "" }; }));
-                                                try { localStorage.setItem(LS_KEY, JSON.stringify({ lat: String(lat), lon: String(lon), display_name: loc })); } catch (e) { }
-                                                try { localStorage.setItem(LS_PRAYER_DATA_KEY, JSON.stringify({ timings, location: loc, date: dateStr, lat: String(lat), lon: String(lon) })); } catch (e) { }
-                                            } catch (e) { console.error(e); }
-                                            setLoading(false);
-                                        },
-                                        (err) => {
-                                            setGpsError(err.code || 1);
-                                            setLoading(false);
-                                            setShowGpsPrompt(true);
-                                        },
-                                        { timeout: 10000, maximumAge: 0 }
-                                    );
-                                }}
+                                onClick={retryLocation}
                             >
                                 Retry
                             </button>
+                        </div>
+                    )}
+
+                    {locHelp && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4" onClick={() => setLocHelp(null)}>
+                            <div className="bg-base-100 rounded-2xl shadow-2xl w-full max-w-sm border border-base-300 p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+                                <div className="flex items-start justify-between gap-3">
+                                    <h3 className="text-lg font-bold text-base-content flex items-center gap-2">
+                                        <FaMapMarkerAlt className="text-warning shrink-0" />{locHelp.title}
+                                    </h3>
+                                    <button className="p-1 -m-1" onClick={() => setLocHelp(null)} aria-label="Close"><X className="w-5 h-5" /></button>
+                                </div>
+                                <p className="text-sm text-base-content/80">{locHelp.steps}</p>
+                                <div className="flex gap-2">
+                                    {locHelp.settings && (
+                                        <button className="btn btn-primary flex-1" onClick={async () => { if (await openAppSettings()) setLocHelp(null); else toast.info("Please open the Settings app manually."); }}>
+                                            Open Settings
+                                        </button>
+                                    )}
+                                    <button className="btn btn-secondary flex-1" onClick={retryLocation}>Try Again</button>
+                                </div>
+                            </div>
                         </div>
                     )}
 

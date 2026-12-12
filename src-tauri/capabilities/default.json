@@ -16,6 +16,7 @@
         "geolocation:allow-get-current-position",
         "geolocation:allow-watch-position",
         "geolocation:allow-request-permissions",
+        "geolocation:allow-check-permissions",
         "stt:allow-is-available",
         "stt:allow-check-permission",
         "stt:allow-request-permission",
@@ -29,6 +30,7 @@
             "allow": [
                 { "url": "comgooglemaps:*" },
                 { "url": "geo:*" },
+                { "url": "app-settings:*" },
                 { "url": "google.navigation:*" },
                 { "url": "https://*" },
                 { "url": "http://*" },
