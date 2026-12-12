@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import PageHeader from "../../components/PageHeader.client";
 import { useRouter } from "next/navigation";
+import { getLocation } from "../../lib/geo";
 
 export default function Qibla() {
     const router = useRouter();
@@ -120,56 +121,41 @@ export default function Qibla() {
     // Get user's location and fetch Qibla direction
     useEffect(() => {
         const getLocationAndQibla = async () => {
-            if (!navigator.geolocation) {
-                setLocationError("Geolocation is not supported by your browser");
+            let latitude, longitude;
+            try {
+                const loc = await getLocation(); // native Tauri plugin in the app, browser API on web
+                latitude = loc.lat;
+                longitude = loc.lon;
+            } catch (error) {
+                setLocationError(
+                    error?.code === 3
+                        ? "Location request timed out. Please try again."
+                        : error?.code === 2
+                            ? "Location information is unavailable. Please try again."
+                            : "Failed to get your location. Please enable location services."
+                );
                 return;
             }
+            setLocation({ latitude, longitude });
+            setLocationError(null);
 
-            const geolocationOptions = {
-                enableHighAccuracy: true,
-                timeout: 10000, // 10 seconds
-                maximumAge: 0
-            };
+            try {
+                // Fetch Qibla direction from Aladhan API
+                const response = await fetch(
+                    `https://api.aladhan.com/v1/qibla/${latitude}/${longitude}`
+                );
+                const data = await response.json();
 
-            navigator.geolocation.getCurrentPosition(
-                async (position) => {
-                    const { latitude, longitude } = position.coords;
-                    setLocation({ latitude, longitude });
-                    setLocationError(null); // Clear any previous errors
-
-                    try {
-                        // Fetch Qibla direction from Aladhan API
-                        const response = await fetch(
-                            `https://api.aladhan.com/v1/qibla/${latitude}/${longitude}`
-                        );
-                        const data = await response.json();
-
-                        if (data.code === 200 && data.data && data.data.direction) {
-                            setQiblaDirection(data.data.direction);
-                            setIsApproximateQibla(false);
-                        } else {
-                            const computedDirection = computeQiblaDirectionFromLocation(latitude, longitude);
-                            setQiblaDirection(computedDirection);
-                            setIsApproximateQibla(false);
-                        }
-                    } catch (error) {
-                        console.error("Error fetching Qibla direction:", error);
-                        const computedDirection = computeQiblaDirectionFromLocation(latitude, longitude);
-                        setQiblaDirection(computedDirection);
-                        setIsApproximateQibla(false);
-                    }
-                },
-                (error) => {
-                    setLocationError(
-                        error.code === error.TIMEOUT
-                            ? "Location request timed out. Please try again."
-                            : error.code === error.POSITION_UNAVAILABLE
-                                ? "Location information is unavailable. Please try again."
-                                : "Failed to get your location. Please enable location services."
-                    );
-                },
-                geolocationOptions
-            );
+                if (data.code === 200 && data.data && data.data.direction) {
+                    setQiblaDirection(data.data.direction);
+                } else {
+                    setQiblaDirection(computeQiblaDirectionFromLocation(latitude, longitude));
+                }
+            } catch (error) {
+                console.error("Error fetching Qibla direction:", error);
+                setQiblaDirection(computeQiblaDirectionFromLocation(latitude, longitude));
+            }
+            setIsApproximateQibla(false);
         };
 
         getLocationAndQibla();
