@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "react-toastify";
-import { Check, ChevronDown, Lock, HandHeart, HeartHandshake, Gamepad2, Plus, RefreshCw, Search, Trophy, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Lock, HandHeart, HeartHandshake, Gamepad2, Plus, RefreshCw, Search, Trophy, X } from "lucide-react";
 import { GiPrayerBeads } from "react-icons/gi";
 import RhLoader from "../../components/RhLoader.client";
 import { addDeeds, buildNeki, DEED_OPTIONS, fetchNeki, localDeeds, localGames, NEKI_CACHE_KEY } from "../../lib/neki";
@@ -140,7 +140,7 @@ export default function NekiDashboard({ user, adminView = false, guest = false, 
             </div>
             {error && SECTIONS.some((s) => neki[s.id].total) && <p className="text-xs text-error mt-2">{error} Showing saved data.</p>}
 
-            {!guest && !adminView && SECTIONS.every((s) => !neki[s.id].total) && <StartNeki onAddNeki={() => setTab("deeds")} />}
+            {!guest && !adminView && SECTIONS.some((s) => !neki[s.id].total) && <StartNeki neki={neki} onAddNeki={() => setTab("deeds")} />}
 
             {/* Section picker = today's three numbers */}
             <div role="tablist" className="grid grid-cols-4 gap-2 mt-4">
@@ -187,18 +187,45 @@ export default function NekiDashboard({ user, adminView = false, guest = false, 
 }
 
 // Brand-new account, everything at zero: nudge them to start.
-function StartNeki({ onAddNeki }) {
-    // DaisyUI forest's original info/success/warning/error (our theme overrides some of them globally).
-    const btn = "btn h-12 rounded-full gap-2 [--btn-fg:#000]";
+function StartNeki({ neki, onAddNeki }) {
+    // DaisyUI forest's original success/info/error/warning colours (our theme overrides some globally).
+    const steps = [
+        { id: "durood", label: "Read Durood", href: "/tasbih", Icon: TasbihIcon, color: "oklch(64.8% 0.15 160)" },
+        { id: "zikr", label: "Do Zikr", href: "/zikr", Icon: GiPrayerBeads, color: "oklch(72.06% 0.191 231.6)" },
+        { id: "games", label: "Play Zikr Games", href: "/games", Icon: Gamepad2, color: "oklch(71.76% 0.221 22.18)" },
+        { id: "deeds", label: "Add a Neki", Icon: HeartHandshake, color: "oklch(84.71% 0.199 83.87)" },
+    ];
+    const done = steps.filter((x) => neki[x.id].total).length;
+    const row = "flex items-center gap-3 py-3 w-full text-left active:opacity-70";
     return (
-        <div className="mt-5 text-center">
-            <h2 className="rh-heading font-serif text-xl">Come, let&apos;s do some neki today!</h2>
-            <p className="text-sm text-base-content/70 mt-1">Every Durood, every Zikr and every good deed counts. Start with one, and watch your nekiyaan grow here.</p>
-            <div className="grid grid-cols-2 gap-2 mt-4">
-                <Link href="/tasbih" className={`${btn} [--btn-color:oklch(64.8%_0.15_160)]`}><TasbihIcon className="w-4 h-4" /> Read Durood</Link>
-                <Link href="/zikr" className={`${btn} [--btn-color:oklch(72.06%_0.191_231.6)]`}><GiPrayerBeads className="w-4 h-4" /> Do Zikr</Link>
-                <Link href="/games" className={`${btn} [--btn-color:oklch(71.76%_0.221_22.18)]`}><Gamepad2 className="w-4 h-4" /> Zikr Games</Link>
-                <button type="button" onClick={onAddNeki} className={`${btn} [--btn-color:oklch(84.71%_0.199_83.87)]`}><HeartHandshake className="w-4 h-4" /> Add Neki</button>
+        <div className="mt-5">
+            <div className="flex items-baseline justify-between">
+                <h2 className="rh-heading font-serif text-xl leading-snug">Complete these steps</h2>
+                <span className="text-xs font-semibold text-secondary tabular-nums">{done}/{steps.length} done</span>
+            </div>
+            <div className="h-1.5 rounded-full bg-base-content/10 mt-2 overflow-hidden">
+                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(done / steps.length) * 100}%` }} />
+            </div>
+            <p className="font-serif text-[13px] italic leading-snug text-base-content/80 mt-3">
+                <span className="text-secondary not-italic font-semibold">Hadees: </span>
+                Jab bhi kuch log Allah ka zikr karne ke liye baithte hain, Farishte unhein gher lete hain, Rahmat unhein dhaanp leti hai aur un par sukoon nazil hota hai.
+                <span className="block text-[11px] not-italic text-secondary/80 mt-1">— Sahih Muslim 2700</span>
+            </p>
+            <div className="mt-2 divide-y divide-primary/10">
+                {steps.map(({ id, label, href, Icon, color }, i) => {
+                    if (neki[id].total) return null; // step done -> hide it
+                    const inner = (
+                        <>
+                            <span className="w-6 text-sm font-bold text-base-content/40 tabular-nums">{i + 1}</span>
+                            <span className="w-9 h-9 rounded-xl flex items-center justify-center text-black shrink-0" style={{ background: color }}><Icon className="w-5 h-5" /></span>
+                            <span className="flex-1 font-semibold text-base-content">{label}</span>
+                            <ChevronRight className="w-5 h-5 text-base-content/40" />
+                        </>
+                    );
+                    return href
+                        ? <Link key={id} href={href} className={row}>{inner}</Link>
+                        : <button key={id} type="button" onClick={onAddNeki} className={row}>{inner}</button>;
+                })}
             </div>
         </div>
     );
