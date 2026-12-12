@@ -230,9 +230,15 @@ export default function TopNav() {
             animate={{ rotateX: navHidden ? -90 : 0, opacity: navHidden ? 0 : 1 }}
             transition={{ type: "spring", stiffness: 180, damping: 14, mass: 0.8 }}
             data-app-top-nav
-            className={`fixed top-0 inset-x-0 z-50 bg-base-100 backdrop-blur border-b border-base-300 shadow-sm rounded-2xl`}
+            className="fixed top-0 inset-x-0 z-50 bg-base-100/55 light:bg-white/55 backdrop-blur-xl backdrop-saturate-150 rounded-b-3xl border-x border-b border-white/10 light:border-white/70 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.7),inset_0_-1px_0_rgba(255,255,255,0.06)] light:shadow-[0_8px_24px_rgba(15,23,42,0.08)]"
         >
-            <div className="w-full px-4 lg:px-8 py-2 mt-6 flex items-center justify-between gap-3">
+            {/* spans, not divs: globals.css styles every `nav > div` on iOS */}
+            <span aria-hidden className="pointer-events-none absolute inset-0 rounded-b-3xl bg-[radial-gradient(ellipse_at_top,rgba(30,184,84,0.12),transparent_70%)]" />
+            {/* glass sheen: light catching the top half */}
+            <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/[0.07] to-transparent light:from-white/60" />
+            <span aria-hidden className="pointer-events-none absolute bottom-0 inset-x-6 h-px bg-gradient-to-r from-transparent via-rh-gold/60 to-transparent light:via-secondary/50" />
+            <span aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 w-1.5 h-1.5 -translate-x-1/2 translate-y-1/2 rotate-45 bg-rh-gold light:bg-secondary" />
+            <div className="relative w-full px-4 lg:px-8 py-2 mt-6 flex items-center justify-between gap-3">
                 <Link href="/" className="flex items-center gap-2 flex-shrink-0">
                     <img
                         src="/logo-sm.webp"
@@ -290,7 +296,7 @@ export default function TopNav() {
                         type="button"
                         onClick={toggleHomeTheme}
                         aria-label={homeLight ? "Switch to dark mode" : "Switch to light mode"}
-                        className="ml-auto md:ml-0 btn btn-circle btn-ghost flex-shrink-0 border border-base-300 bg-base-200/60"
+                        className="ml-auto md:ml-0 btn btn-circle btn-ghost flex-shrink-0 border border-rh-gold/35 light:border-secondary/40 bg-white/5 light:bg-white/60 backdrop-blur shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
                     >
                         <span key={homeLight ? "moon" : "sun"} className="rh-theme-icon flex">
                             {homeLight ? <Moon className="w-5 h-5 text-slate-700" /> : <Sun className="w-5 h-5 text-yellow-400" />}
