@@ -6,6 +6,7 @@ import apiClient from "../../lib/apiClient";
 import AuthPanel, { CompleteProfile, needsSetup } from "../../components/AuthPanel.client";
 import RhLoader from "../../components/RhLoader.client";
 import AnimatedLooader from "../../components/animatedLooader";
+import AddressSelect from "../../components/AddressSelect.client";
 import AreaMasjidSelect from "../../components/AreaMasjidSelect.client";
 import ErrorPopup from "../../components/ErrorPopup";
 import NekiDashboard from "./NekiDashboard";
@@ -223,6 +224,10 @@ export default function MyProfilePage() {
                                                     ) : field === 'areaMasjid' ? (
                                                         <div className="mt-1">
                                                             <AreaMasjidSelect value={draft.areaMasjid} onChange={(v) => setDraft((d) => ({ ...d, areaMasjid: v }))} />
+                                                        </div>
+                                                    ) : field === 'address' ? (
+                                                        <div className="mt-1">
+                                                            <AddressSelect value={draft.address} onChange={(v) => setDraft((d) => ({ ...d, address: v }))} />
                                                         </div>
                                                     ) : (
                                                         <input

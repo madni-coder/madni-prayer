@@ -6,9 +6,10 @@
 import { useEffect, useRef, useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { SiApple } from "react-icons/si"; // official Apple mark
-import { Phone, ArrowLeft, User, MapPin, ShieldCheck, Timer, RotateCw, Check } from "lucide-react";
+import { Phone, ArrowLeft, User, ShieldCheck, Timer, RotateCw, Check } from "lucide-react";
 import apiClient from "../lib/apiClient";
 import RhLoader from "./RhLoader.client";
+import AddressSelect from "./AddressSelect.client";
 import AreaMasjidSelect from "./AreaMasjidSelect.client";
 
 const WEB_BASE = process.env.NEXT_PUBLIC_API_BASE_URL?.trim() || "https://raahehidayat.vercel.app";
@@ -462,9 +463,7 @@ export function CompleteProfile({ user, onDone }) {
             </Labeled>}
             <AreaMasjidSelect label="Area masjid" value={areaMasjid} onChange={setAreaMasjid} />
             <Labeled label="Address" required>
-                <Field icon={MapPin}>
-                    <input type="text" autoComplete="street-address" aria-label="Address" placeholder="Colony, Area, City" className={`${inputCls} pl-11`} value={address} onChange={(e) => setAddress(e.target.value)} />
-                </Field>
+                <AddressSelect value={address} onChange={setAddress} />
             </Labeled>
             <Msg error={error} />
             <button type="submit" disabled={busy} className="btn btn-primary w-full h-12 rounded-xl text-base">
