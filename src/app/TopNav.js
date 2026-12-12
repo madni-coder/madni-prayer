@@ -190,7 +190,9 @@ export default function TopNav() {
     const isLogin = pathname === "/login" || pathname.startsWith("/login/");
     const isNotice = pathname.startsWith("/notice");
     const isPdfViewer = pathname.startsWith("/pdf-viewer");
-    if (isAdmin || isLogin || isPdfViewer || forceHidden) return null;
+    // Header only on home; inner pages use their own Back button. (Hooks above still run, so theme stays applied.)
+    const isHome = /^\/(index(\.html)?)?$/.test(pathname);
+    if (!isHome || isAdmin || isLogin || isPdfViewer || forceHidden) return null;
 
     return (
         <nav
