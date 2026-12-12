@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 export default function CardLink({ href, children, onDelayedShow, delay = 800, className, onTap, noLoader, ...props }) {
     const router = useRouter();
     const timerRef = useRef();
+    const cardRef = useRef();
 
     const createOverlay = (text) => {
         if (typeof document === "undefined") return;
@@ -26,6 +27,8 @@ export default function CardLink({ href, children, onDelayedShow, delay = 800, c
 
     const removeOverlay = () => {
         if (typeof document === "undefined") return;
+        cardRef.current?.classList.remove("rh-card-tapped");
+        document.getElementById("rh-nav-bar")?.remove();
         const el = document.getElementById("global-navigation-loader");
         if (el) el.remove();
     };
@@ -38,6 +41,15 @@ export default function CardLink({ href, children, onDelayedShow, delay = 800, c
             if (typeof onTap === "function") onTap(e);
         } catch (err) {
             // ignore
+        }
+
+        // instant feedback (the full loader only fades in after 350 ms): card press + top progress bar
+        cardRef.current?.classList.add("rh-card-tapped");
+        if (!document.getElementById("rh-nav-bar")) {
+            const bar = document.createElement("div");
+            bar.id = "rh-nav-bar";
+            bar.className = "rh-nav-bar";
+            document.body.appendChild(bar);
         }
 
         // show a global overlay spinner so it remains visible during navigation
@@ -86,7 +98,7 @@ export default function CardLink({ href, children, onDelayedShow, delay = 800, c
     }, []);
 
     return (
-        <a href={href} {...props} onClick={handleClick} className={className}>
+        <a ref={cardRef} href={href} {...props} onClick={handleClick} className={className}>
             {children}
         </a>
     );
