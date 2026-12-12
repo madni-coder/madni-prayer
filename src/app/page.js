@@ -19,6 +19,7 @@ import {
     FaPuzzlePiece,
 } from "react-icons/fa";
 import { FaUserGroup } from 'react-icons/fa6'
+import { MdOutlineLyrics } from "react-icons/md";
 import { Megaphone, UsersRound, CalendarRange } from "lucide-react";
 import Image from "next/image";
 import TasbihSvgIcon from "../components/TasbihSvgIcon";
@@ -107,7 +108,7 @@ const sections = [
     {
         name: "Naat Lyrics",
         href: "/naat",
-        icon: <FaQuran className="text-4xl lg:text-5xl text-amber-300 drop-shadow-[0_0_15px_rgba(252,211,77,0.5)]" />,
+        icon: <MdOutlineLyrics className="text-4xl lg:text-5xl text-amber-300 drop-shadow-[0_0_15px_rgba(252,211,77,0.5)]" />,
         accent: '#fcd34d',
     },
     {
