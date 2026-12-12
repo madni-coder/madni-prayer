@@ -3,17 +3,27 @@ import { useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "react-toastify";
-import { Check, ChevronDown, Lock, HandHeart, HeartHandshake, Gamepad2, Plus, RefreshCw, Search, Sparkles, Trophy, X } from "lucide-react";
+import { Check, ChevronDown, Lock, HandHeart, HeartHandshake, Gamepad2, Plus, RefreshCw, Search, Trophy, X } from "lucide-react";
+import { GiPrayerBeads } from "react-icons/gi";
 import RhLoader from "../../components/RhLoader.client";
 import { addDeeds, buildNeki, DEED_OPTIONS, fetchNeki, localDeeds, localGames, NEKI_CACHE_KEY } from "../../lib/neki";
+
+// Tasbih counter: body, little display, big press button.
+const TasbihIcon = (props) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+        <rect x="5" y="2.5" width="14" height="19" rx="5" />
+        <rect x="8.5" y="6" width="7" height="3.5" rx="1" />
+        <circle cx="12" cy="15.5" r="2.5" />
+    </svg>
+);
 
 // Server data is fetched once and kept on the device; Refresh reloads all three sections together.
 // Durood/zikr submits update the kept copy themselves (addToNekiCache), so they show up without Refresh.
 const SECTIONS = [
-    { id: "durood", label: "Durood", title: "Durood Sharif", unit: "Durood", Icon: HandHeart },
-    { id: "zikr", label: "Zikr", title: "Zikr", unit: "Zikr", Icon: Sparkles },
+    { id: "durood", label: "Durood", title: "Durood Sharif", unit: "Durood", Icon: TasbihIcon },
+    { id: "zikr", label: "Zikr", title: "Zikr", unit: "Zikr", Icon: GiPrayerBeads },
     { id: "games", label: "Games", title: "Games", unit: "Games", Icon: Gamepad2 },
-    { id: "deeds", label: "Neki", title: "Add Neki", unit: "Neki", Icon: HeartHandshake },
+    { id: "deeds", label: "Neki", title: "Add Neki", unit: "Neki", Icon: HandHeart },
 ];
 const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
 const LABEL = "text-[11px] uppercase tracking-[0.15em] font-semibold text-yellow-400 light:text-yellow-700";
@@ -144,10 +154,10 @@ export default function NekiDashboard({ user, adminView = false, guest = false, 
                             aria-selected={on}
                             type="button"
                             onClick={() => setTab(id)}
-                            className={`flex flex-col items-center rounded-3xl px-1 py-2.5 border transition-colors ${on ? "bg-primary/20 border-primary" : "bg-primary/5 border-primary/20"}`}
+                            className={`flex flex-col items-center rounded-2xl px-1 pt-3 pb-2.5 border transition-all active:scale-95 ${on ? "bg-primary/20 border-primary shadow-md shadow-primary/20 -translate-y-0.5" : "bg-base-content/5 border-base-content/10"}`}
                         >
-                            <span className={`w-8 h-8 rounded-full flex items-center justify-center ${on ? "bg-primary text-primary-content" : "bg-primary/15 text-primary"}`}>
-                                <Icon className="w-[18px] h-[18px]" />
+                            <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${on ? "bg-primary text-primary-content" : "bg-primary/15 text-primary"}`}>
+                                <Icon className="w-5 h-5" />
                             </span>
                             <span className="text-xl font-bold tabular-nums text-base-content mt-1.5 leading-none">{fmt(neki[id].today)}</span>
                             <span className={`text-[10px] leading-tight text-center mt-1 ${on ? "text-base-content font-semibold" : "text-base-content/60"}`}>{label} today</span>
@@ -185,8 +195,8 @@ function StartNeki({ onAddNeki }) {
             <h2 className="rh-heading font-serif text-xl">Come, let&apos;s do some neki today!</h2>
             <p className="text-sm text-base-content/70 mt-1">Every Durood, every Zikr and every good deed counts. Start with one, and watch your nekiyaan grow here.</p>
             <div className="grid grid-cols-2 gap-2 mt-4">
-                <Link href="/tasbih" className={`${btn} [--btn-color:oklch(64.8%_0.15_160)]`}><HandHeart className="w-4 h-4" /> Read Durood</Link>
-                <Link href="/zikr" className={`${btn} [--btn-color:oklch(72.06%_0.191_231.6)]`}><Sparkles className="w-4 h-4" /> Do Zikr</Link>
+                <Link href="/tasbih" className={`${btn} [--btn-color:oklch(64.8%_0.15_160)]`}><TasbihIcon className="w-4 h-4" /> Read Durood</Link>
+                <Link href="/zikr" className={`${btn} [--btn-color:oklch(72.06%_0.191_231.6)]`}><GiPrayerBeads className="w-4 h-4" /> Do Zikr</Link>
                 <Link href="/games" className={`${btn} [--btn-color:oklch(71.76%_0.221_22.18)]`}><Gamepad2 className="w-4 h-4" /> Zikr Games</Link>
                 <button type="button" onClick={onAddNeki} className={`${btn} [--btn-color:oklch(84.71%_0.199_83.87)]`}><HeartHandshake className="w-4 h-4" /> Add Neki</button>
             </div>
