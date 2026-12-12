@@ -5,7 +5,7 @@ import { Calendar, X, Hourglass, Sunrise, Sun, CloudSun, Sunset, Moon, MoonStar 
 import { FaPeriscope, FaMapMarkerAlt, FaClock } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import { getTimings } from "../../lib/prayerTimes";
-import { getLocation, getLocationQuietly } from "../../lib/geo";
+import { getLocation } from "../../lib/geo";
 import { placeName, searchCities } from "../../lib/indiaCities";
 
 const initialPrayerTimes = [
@@ -475,8 +475,7 @@ export default function PrayerTimesPage() {
         // Auto-detect location using native Tauri plugin (Android: FusedLocationProvider ≈ 1-2s)
         // Falls back to browser navigator.geolocation on web
         if (!hasCachedLocation) setLocationStatus("Detecting your location...");
-        // Saved city → re-check silently, no permission dialog. No city yet → GPS is needed, so ask.
-        (hasCachedLocation ? getLocationQuietly : getLocation)()
+        getLocation()
             .then(async ({ lat, lon }) => {
                 // ~0.05 degrees ≈ 5 km threshold — skip re-fetch if user hasn't moved
                 const THRESHOLD = 0.05;
