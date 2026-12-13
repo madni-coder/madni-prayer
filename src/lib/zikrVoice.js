@@ -146,8 +146,9 @@ async function startNative(lang, counter, onText, onMic, gate) {
     let silenceT;
     // iOS follows Android's rules and timing. Android's recognizer ends an utterance after 3 s of
     // silence (SILENCE_LENGTH in the plugin) → mic off, an unfinished ladi is missed, restart in
-    // 600 ms. SFSpeechRecognizer has no such setting and may keep listening through the pause, so
-    // on iOS that 3 s cut is done here. Stop/start right away is safe on iOS with the patched
+    // 600 ms. SFSpeechRecognizer has no such setting: it may keep listening through a long pause, or
+    // end the session after a short one. So on iOS only this 3 s timer ends an utterance; a session
+    // iOS ends by itself is just restarted, the ladi stays. Stop/start right away is safe on iOS with the patched
     // plugin (vendor/: fresh engine per session, stale callbacks ignored).
     const ios = isIOS();
     const SILENCE_MS = 3000;
@@ -175,8 +176,9 @@ async function startNative(lang, counter, onText, onMic, gate) {
             const n = counter.feed(seg, r.transcript);
             onText?.(n ? "" : r.transcript);
             if (r.isFinal) {
-                clearTimeout(silenceT);
                 seg++;
+                if (ios) return; // iOS: only the silence timer ends the utterance
+                clearTimeout(silenceT);
                 onMic?.(false); // the recognizer restarts after a final result
             } else if (ios) {
                 clearTimeout(silenceT);
@@ -193,9 +195,9 @@ async function startNative(lang, counter, onText, onMic, gate) {
                 seg++;
                 gate.deaf = false;
             }
-            if (s.state !== "processing") onMic?.(s.state === "listening");
+            if (s.state !== "processing" && !(ios && s.state === "idle")) onMic?.(s.state === "listening");
             clearTimeout(restartT);
-            if (s.state === "idle") clearTimeout(silenceT);
+            if (s.state === "idle" && !ios) clearTimeout(silenceT);
             if (running && s.state === "idle") restart();
         }),
     );

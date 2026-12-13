@@ -73,7 +73,12 @@ async function main() {
     const key = process.env.OTA_SIGNING_KEY || path.join(os.homedir(), ".raahe-ota/hot-update.key");
     if (!fs.existsSync(key)) throw new Error(`Signing key not found: ${key}`);
 
-    const shell = JSON.parse(fs.readFileSync(path.join(root, "src-tauri/tauri.conf.json"), "utf8")).version;
+    // Highest store version on any platform: tauri.ios.conf.json / tauri.android.conf.json can override
+    // it, and a bundle that isn't newer than the installed binary is ignored (iOS 10.1.0 vs OTA 10.0.32).
+    const shell = ["tauri.conf.json", "tauri.ios.conf.json", "tauri.android.conf.json"]
+        .map((f) => { try { return JSON.parse(fs.readFileSync(path.join(root, "src-tauri", f), "utf8")).version; } catch { return null; } })
+        .filter(Boolean)
+        .reduce((a, b) => (semverCmp(b, a) > 0 ? b : a));
     const minShell = process.env.OTA_MIN_SHELL || MIN_SHELL;
     const current = await publishedVersion(base);
     // Must be strictly newer than both the store build and the last OTA.
