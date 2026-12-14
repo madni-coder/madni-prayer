@@ -528,7 +528,7 @@ export default function Page() {
                 {showReader && (
                     <div className="fixed inset-0 z-[120] bg-base-100 light:bg-[#faf6ea]">
                         <div className="flex flex-col h-screen w-screen">
-                            <header className="flex items-center justify-between px-3 py-3 bg-base-100 light:bg-[#faf6ea] border-b border-primary/20 light:border-black/10 mt-10">
+                            <header className="flex items-center justify-between px-3 pb-3 bg-base-100 light:bg-[#faf6ea] border-b border-primary/20 light:border-black/10" style={{ paddingTop: "max(2.75rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))" }}>
                                 <div className="flex-1 min-w-0 mr-3">
                                     <span className="rh-heading text-primary font-bold text-lg leading-snug block truncate">
                                         {currentTitle || `Para ${currentPara ?? 2}`}
