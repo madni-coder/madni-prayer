@@ -6,26 +6,16 @@ import { CHAIN_BONUS, HIT, WRONG, isIOS, newChain, startListening, stepChain } f
 import GameShell, { AR_FONT } from "./GameShell";
 import { correctSound as _correct, unlockSound as _unlock, wrongSound as _wrong } from "./sounds";
 
-// iOS: by default WebKit switches the app's audio session to playback whenever WebAudio plays,
-// which kills the speech recognizer's mic (and could crash the app). iOS 17+ WebViews have
-// navigator.audioSession: "play-and-record" makes WebKit share the recognizer's session instead.
-// Older iOS has no such switch, so Zikr Bolo stays silent there. Haptics play everywhere.
+// iOS: any WebAudio playback reconfigures the app's audio session, which silently stops the
+// speech plugin's mic engine. On a real iPhone the first "correct" chime killed the mic, so the
+// rest of the ladi was always missed (the simulator uses the Mac's audio and hides this).
+// navigator.audioSession = "play-and-record" did NOT prevent it. So Zikr Bolo is silent on iOS;
+// haptics still play everywhere.
 const IOS = isIOS();
-const SOUND = !IOS || (typeof navigator !== "undefined" && "audioSession" in navigator);
-const setSession = (type) => {
-    try {
-        if (IOS && SOUND) navigator.audioSession.type = type;
-    } catch {
-        // optional
-    }
-};
+const SOUND = !IOS;
 const correctSound = () => SOUND && _correct();
 const wrongSound = () => SOUND && _wrong();
-const unlockSound = () => {
-    if (!SOUND) return;
-    setSession("play-and-record");
-    _unlock();
-};
+const unlockSound = () => SOUND && _unlock();
 
 const ZIKR = [
     { ar: "سُبْحَانَ اللَّهِ", en: "SubhanAllah" },
@@ -83,7 +73,6 @@ export default function VoiceGame({ onDone, onExit }) {
             stopRef.current?.();
             clearTimeout(wrongT.current);
             clearTimeout(holdT.current);
-            setSession("auto"); // other games play as normal media again
         };
     }, []);
 
