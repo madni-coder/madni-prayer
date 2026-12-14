@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import AdminLoader from "../components/AdminLoader";
 import {
     CalendarRange, Plus, Pencil, Trash2, Eye,
     FileText, Clock, Users, ChevronRight, Search, ToggleLeft, ToggleRight,
@@ -396,8 +397,7 @@ export default function AdminEventsPage() {
             {/* Pages List */}
             {loading ? (
                 <div className="text-center py-16 bg-white border border-dashed border-gray-200 rounded-2xl">
-                    <div className="w-8 h-8 border-4 border-violet-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-                    <h3 className="text-gray-700 opacity-60 font-medium">Loading events...</h3>
+                    <AdminLoader inline message="Loading events..." />
                 </div>
             ) : filtered.length === 0 ? (
                 <div className="text-center py-16 bg-white border border-dashed border-gray-200 rounded-2xl">
@@ -421,7 +421,7 @@ export default function AdminEventsPage() {
                                 <div className={`w-1.5 rounded-l-xl self-stretch ${page.isActive ? "bg-violet-600" : "bg-red-600"}`} />
 
                                 <div className="flex-1 p-4">
-                                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                                    <div className="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-3">
                                         {/* Info */}
                                         <div className="min-w-0">
                                             <div className="flex items-center gap-2 flex-wrap">
@@ -449,7 +449,7 @@ export default function AdminEventsPage() {
                                         </div>
 
                                         {/* Actions */}
-                                        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:flex-shrink-0">
+                                        <div className="flex items-center gap-2 flex-wrap xl:flex-nowrap xl:flex-shrink-0">
                                             {/* Move up/down controls (also supports drag/drop above) */}
                                             <button onClick={() => moveUp(page.slug)} title="Move up"
                                                 className="p-1 text-gray-700 opacity-60 hover:text-gray-900 rounded hover:bg-gray-50 transition">

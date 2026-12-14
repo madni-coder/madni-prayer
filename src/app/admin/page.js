@@ -27,49 +27,34 @@ export default async function AdminDashboard() {
         prisma.user.count({ where: { createdAt: { gte: startOfMonth } } }),
     ]);
 
+    const stats = [
+        { label: "Total Users", value: totalUsers, icon: Users, tone: "bg-emerald-50 text-emerald-700 ring-emerald-100" },
+        { label: "Registered This Week", value: weekUsers, icon: CalendarDays, tone: "bg-amber-50 text-amber-700 ring-amber-100" },
+        { label: "Registered This Month", value: monthUsers, icon: Calendar, tone: "bg-slate-50 text-slate-700 ring-slate-200" },
+    ];
+
     return (
-        <div className="space-y-6">
+        <div className="space-y-6 max-w-6xl">
             <div>
-                <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-                <p className="mt-2 text-gray-600">Overview of user registrations.</p>
+                <h1 className="text-2xl md:text-3xl font-bold">Dashboard</h1>
+                <p className="mt-1 text-sm md:text-base text-gray-600">Overview of user registrations.</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                    <div className="flex items-center">
-                        <div className="p-3 rounded-full bg-blue-100">
-                            <Users className="w-8 h-8 text-blue-600" />
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600">Total Users</p>
-                            <p className="text-2xl font-bold text-gray-900">{formatNumber(totalUsers)}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                    <div className="flex items-center">
-                        <div className="p-3 rounded-full bg-green-100">
-                            <CalendarDays className="w-8 h-8 text-green-600" />
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600">This Week Registered</p>
-                            <p className="text-2xl font-bold text-gray-900">{formatNumber(weekUsers)}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                {stats.map(({ label, value, icon: Icon, tone }) => (
+                    <div key={label} className="relative overflow-hidden bg-white rounded-2xl shadow-sm p-5 md:p-6 transition-transform duration-200 hover:-translate-y-0.5">
+                        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-700 via-amber-400 to-emerald-700" />
+                        <div className="flex items-center gap-4">
+                            <div className={`p-3 rounded-xl ring-1 ${tone}`}>
+                                <Icon className="w-7 h-7" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">{label}</p>
+                                <p className="mt-1 text-3xl font-bold text-gray-900 tabular-nums">{formatNumber(value)}</p>
+                            </div>
                         </div>
                     </div>
-                </div>
-
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                    <div className="flex items-center">
-                        <div className="p-3 rounded-full bg-purple-100">
-                            <Calendar className="w-8 h-8 text-purple-600" />
-                        </div>
-                        <div className="ml-4">
-                            <p className="text-sm font-medium text-gray-600">This Month Registered</p>
-                            <p className="text-2xl font-bold text-gray-900">{formatNumber(monthUsers)}</p>
-                        </div>
-                    </div>
-                </div>
+                ))}
             </div>
         </div>
     );

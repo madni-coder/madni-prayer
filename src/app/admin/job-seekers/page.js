@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useJobSeekerContext } from "../../../context/JobSeekerContext";
+import AdminLoader from "../components/AdminLoader";
 
 export default function JobSeekersAdminPage() {
     const router = useRouter();
@@ -36,7 +37,7 @@ export default function JobSeekersAdminPage() {
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+                <AdminLoader inline message="Loading..." />
             </div>
         );
     }
@@ -49,10 +50,7 @@ export default function JobSeekersAdminPage() {
 
             <div className="p-4">
                 {seekersLoading ? (
-                    <div className="flex items-center gap-2">
-                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
-                        <span>Loading job seekers...</span>
-                    </div>
+                    <AdminLoader inline message="Loading job seekers..." />
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full border-collapse">

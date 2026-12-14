@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import Link from "next/link";
 import { ArrowLeft, Inbox } from "lucide-react";
+import AdminLoader from "../../../../components/AdminLoader";
 
 // --- Helpers to render submission values in a user-friendly way ---
 function prettifyKey(key) {
@@ -115,8 +116,7 @@ export default function SubmissionDetailPage({ slug: propSlug, id: propId }) {
 
             {loading ? (
                 <div className="bg-white border border-gray-200 rounded-2xl py-20 flex flex-col items-center justify-center gap-3">
-                    <div className="w-8 h-8 border-4 border-violet-500 border-t-transparent rounded-full animate-spin" />
-                    <p className="text-sm text-gray-500">Loading submission...</p>
+                    <AdminLoader inline message="Loading submission..." />
                 </div>
             ) : error ? (
                 <div className="bg-red-50 border border-red-200 rounded-2xl py-10 text-center">

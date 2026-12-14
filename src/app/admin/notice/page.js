@@ -11,6 +11,7 @@ import Underline from "@tiptap/extension-underline";
 import html2canvas from "html2canvas";
 import dynamic from "next/dynamic";
 import { useNoticeContext } from "../../../context/NoticeContext";
+import AdminLoader from "../components/AdminLoader";
 import apiClient from "../../../lib/apiClient"; // kept for masjid-committee endpoints
 import "../../tiptap.css";
 
@@ -553,7 +554,7 @@ export default function NoticeAdmin() {
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+                <AdminLoader inline message="Loading..." />
             </div>
         );
     }

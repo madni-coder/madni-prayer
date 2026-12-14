@@ -1,0 +1,397 @@
+/* ==========================================================================
+   ADMIN PANEL — classic emerald & gold shell.
+   Web-only (the admin folder is parked out of the Tauri build).
+   Pages keep their own Tailwind classes; this file:
+     1. re-maps the stray palette colours (blue/indigo/sky/cyan → emerald,
+        violet/purple → gold) so every page shares one professional look,
+     2. styles the shell (sidebar, top bar, drawer, progress line),
+     3. adds page open/close animations, loaders and touch feedback.
+   Generic element rules live in @layer base so page utilities still win.
+   ========================================================================== */
+
+.admin-shell {
+    --admin-sidebar-w: 264px;
+    --admin-topbar-h: 64px;
+    --admin-ink: #0f2a20;
+    --admin-gold: #d4af37;
+    --admin-bg: #f6f5f0;
+    --admin-line: #e6e2d6;
+
+    /* Palette re-map (Tailwind 4 utilities read these variables) */
+    --color-blue-50: #eef8f3;
+    --color-blue-100: #d6efe2;
+    --color-blue-200: #aedfc6;
+    --color-blue-300: #7cc8a5;
+    --color-blue-400: #3fa47a;
+    --color-blue-500: #0f7a55;
+    --color-blue-600: #0b6446;
+    --color-blue-700: #08513a;
+    --color-blue-800: #063f2d;
+    --color-blue-900: #042f22;
+    --color-indigo-50: var(--color-blue-50);
+    --color-indigo-100: var(--color-blue-100);
+    --color-indigo-500: var(--color-blue-500);
+    --color-indigo-600: var(--color-blue-600);
+    --color-indigo-700: var(--color-blue-700);
+    --color-sky-50: var(--color-blue-50);
+    --color-sky-100: var(--color-blue-100);
+    --color-sky-500: var(--color-blue-500);
+    --color-sky-600: var(--color-blue-600);
+    --color-sky-700: var(--color-blue-700);
+    --color-cyan-50: var(--color-blue-50);
+    --color-cyan-100: var(--color-blue-100);
+    --color-cyan-200: var(--color-blue-200);
+    --color-cyan-300: var(--color-blue-300);
+    --color-cyan-400: var(--color-blue-400);
+    --color-cyan-500: var(--color-blue-500);
+    --color-cyan-600: var(--color-blue-600);
+    --color-cyan-700: var(--color-blue-700);
+    --color-cyan-800: var(--color-blue-800);
+    --color-violet-50: #fbf7ea;
+    --color-violet-100: #f5ecc9;
+    --color-violet-200: #ecd993;
+    --color-violet-300: #e2c35c;
+    --color-violet-400: #d4af37;
+    --color-violet-500: #b8901f;
+    --color-violet-600: #9a7518;
+    --color-violet-700: #7c5d14;
+    --color-violet-800: #5f4710;
+    --color-violet-900: #46340c;
+    --color-purple-50: var(--color-violet-50);
+    --color-purple-100: var(--color-violet-100);
+    --color-purple-200: var(--color-violet-200);
+    --color-purple-500: var(--color-violet-500);
+    --color-purple-600: var(--color-violet-600);
+    --color-purple-700: var(--color-violet-700);
+    --color-purple-800: var(--color-violet-800);
+    --color-gray-50: var(--admin-bg);
+
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--admin-bg);
+    color: #1f2937;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Shell components sit in @layer components so utilities like lg:hidden still win. */
+@layer components {
+/* ---------- Sidebar ---------- */
+.admin-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    width: var(--admin-sidebar-w);
+    max-width: 85vw;
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(120% 60% at 0% 0%, rgba(212, 175, 55, 0.08), transparent 60%),
+        linear-gradient(180deg, #0f2f23 0%, #0b241b 55%, #091c15 100%);
+    color: #e7efe9;
+    border-right: 1px solid rgba(212, 175, 55, 0.18);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateX(-100%);
+    transition: transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.32s;
+}
+.admin-sidebar.is-open {
+    transform: none;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+@media (min-width: 1024px) {
+    .admin-sidebar { transform: none; max-width: none; }
+}
+.admin-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 16px 16px 18px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+}
+.admin-sidebar-logo {
+    width: 64px;
+    height: 24px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+.admin-sidebar-title {
+    font-family: var(--font-cinzel), Georgia, serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    color: #f3d98a;
+    white-space: nowrap;
+}
+.admin-sidebar-sub {
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(231, 239, 233, 0.55);
+    white-space: nowrap;
+}
+.admin-sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 10px 10px 16px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, 0.25) transparent;
+}
+.admin-nav-group + .admin-nav-group { margin-top: 14px; }
+.admin-nav-label {
+    padding: 8px 12px 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(212, 175, 55, 0.6);
+}
+.admin-nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    margin: 2px 0;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(231, 239, 233, 0.78);
+    touch-action: manipulation;
+    transition: background-color 0.18s, color 0.18s, transform 0.12s;
+}
+.admin-nav-link:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.admin-nav-link:active { transform: scale(0.98); background: rgba(255, 255, 255, 0.09); }
+.admin-nav-link.is-active {
+    background: linear-gradient(90deg, rgba(212, 175, 55, 0.18), rgba(212, 175, 55, 0.04));
+    color: #f6e7b6;
+}
+.admin-nav-link.is-active::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--admin-gold);
+}
+.admin-nav-link.is-active svg { color: var(--admin-gold); }
+.admin-nav-link:focus-visible { outline: 2px solid rgba(212, 175, 55, 0.7); outline-offset: 1px; }
+.admin-sidebar-foot {
+    padding: 10px;
+    border-top: 1px solid rgba(212, 175, 55, 0.14);
+}
+.admin-logout { color: #fca5a5; }
+.admin-logout:hover { background: rgba(248, 113, 113, 0.12); color: #fecaca; }
+
+.admin-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(6, 20, 14, 0.5);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
+.admin-overlay.is-open { opacity: 1; pointer-events: auto; }
+
+/* ---------- Top bar + content ---------- */
+@media (min-width: 1024px) {
+    .admin-body { padding-left: var(--admin-sidebar-w); }
+}
+.admin-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--admin-topbar-h);
+    padding: env(safe-area-inset-top) 16px 0;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--admin-line);
+}
+@media (min-width: 768px) { .admin-topbar { padding-inline: 28px; } }
+.admin-crumb {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8f6a1c;
+}
+.admin-crumb span { margin: 0 4px; color: #c9b98a; }
+.admin-topbar-title {
+    font-family: var(--font-cinzel), Georgia, serif;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1.25;
+    color: var(--admin-ink);
+}
+.admin-date {
+    font-size: 13px;
+    color: #6b7280;
+    padding: 6px 12px;
+    border: 1px solid var(--admin-line);
+    border-radius: 9999px;
+    background: #fff;
+    white-space: nowrap;
+}
+.admin-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    color: #374151;
+    touch-action: manipulation;
+    transition: background-color 0.15s, transform 0.12s;
+}
+.admin-icon-btn:hover { background: rgba(15, 42, 32, 0.06); }
+.admin-icon-btn:active { transform: scale(0.92); }
+
+.admin-main {
+    padding: 12px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+@media (min-width: 768px) { .admin-main { padding: 20px 24px 32px; } }
+@media (min-width: 1280px) { .admin-main { padding: 24px 32px 40px; } }
+
+} /* end @layer components */
+
+/* Pages that ask for a full screen shouldn't add an extra scroll under the top bar */
+.admin-main .min-h-screen { min-height: calc(100dvh - var(--admin-topbar-h) - 48px); }
+
+/* ---------- Page open / close animations ---------- */
+/* fill-mode `backwards` (not `both`): no transform remains after the animation,
+   so `position: fixed` modals inside pages still cover the viewport. */
+.admin-page-enter { animation: admin-enter 0.38s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+.admin-main.is-leaving { opacity: 0.35; transform: translateY(6px); pointer-events: none; }
+@keyframes admin-enter {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+.admin-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 70;
+    height: 3px;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(90deg, #0f7a55, var(--admin-gold), #0f7a55);
+    background-size: 200% 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+.admin-progress.is-active {
+    opacity: 1;
+    animation: admin-progress 1.6s cubic-bezier(0.1, 0.7, 0.3, 1) forwards, admin-shine 1.2s linear infinite;
+}
+@keyframes admin-progress { from { transform: scaleX(0); } to { transform: scaleX(0.85); } }
+@keyframes admin-shine { to { background-position: -200% 0; } }
+
+/* Modals / dialogs inside pages pop in */
+.admin-main :is(.modal-box, [role="dialog"]) { animation: admin-pop 0.22s cubic-bezier(0.22, 0.61, 0.36, 1) backwards; }
+@keyframes admin-pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ---------- Loaders ---------- */
+.admin-loader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100dvh - var(--admin-topbar-h) - 64px);
+    animation: rh-fade-in 0.2s ease-out 0.15s both;
+}
+.admin-loader-inline { min-height: 0; padding: 36px 0; }
+.admin-loader .rh-loader-logo { width: min(48vw, 170px); }
+.admin-loader-inline .rh-loader-logo { width: 120px; }
+
+/* Old per-page spinners (sizes ≥ 40px) re-skinned to match */
+.admin-main .animate-spin.rounded-full:is(.h-10, .h-12, .h-16, .h-32) {
+    width: 44px !important;
+    height: 44px !important;
+    border: 3px solid rgba(15, 122, 85, 0.15) !important;
+    border-top-color: var(--admin-gold) !important;
+    border-right-color: #0f7a55 !important;
+}
+
+/* Cards / panels used by pages: softer, classic borders */
+.admin-main .bg-white:is(.shadow, .shadow-sm, .shadow-md, .shadow-lg) {
+    border: 1px solid var(--admin-line);
+    box-shadow: 0 1px 2px rgba(15, 42, 32, 0.04), 0 4px 14px -6px rgba(15, 42, 32, 0.08);
+}
+
+/* ---------- Generic element polish (overridable by page utilities) ---------- */
+@layer base {
+    .admin-main h1 {
+        font-family: var(--font-cinzel), Georgia, serif;
+        letter-spacing: 0.02em;
+        color: var(--admin-ink);
+    }
+    .admin-shell :is(button, a, [role="button"], select, label, summary, input[type="checkbox"], input[type="radio"]) {
+        touch-action: manipulation;
+    }
+    .admin-shell :is(button, [role="button"]):not(:disabled) { cursor: pointer; }
+    .admin-main :is(button, [role="button"], .btn) {
+        transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+    }
+    .admin-main :is(button, [role="button"], .btn):not(:disabled):active { transform: scale(0.97); }
+    .admin-main :is(button, .btn):disabled { cursor: not-allowed; }
+
+    .admin-main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .admin-main :is(input, select, textarea):focus-visible {
+        outline: none;
+        border-color: #0f7a55;
+        box-shadow: 0 0 0 3px rgba(15, 122, 85, 0.16);
+    }
+    .admin-main :is(button, a, .btn):focus-visible {
+        outline: 2px solid rgba(15, 122, 85, 0.5);
+        outline-offset: 2px;
+    }
+
+    .admin-main table { border-collapse: collapse; }
+    .admin-main thead th {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #4b5563;
+        background: #faf9f5;
+        white-space: nowrap;
+    }
+    .admin-main tbody tr { transition: background-color 0.15s; }
+    .admin-main tbody tr:hover { background: #f4f8f5; }
+    .admin-main :is(.overflow-x-auto, .overflow-auto) {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+    }
+
+    /* Bigger touch targets on phones/tablets */
+    @media (pointer: coarse) {
+        .admin-main :is(button, .btn, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])) {
+            min-height: 40px;
+        }
+        .admin-main input:not([type="checkbox"]):not([type="radio"]), .admin-main select, .admin-main textarea {
+            font-size: max(16px, 1em);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-page-enter, .admin-main :is(.modal-box, [role="dialog"]) { animation: none; }
+    .admin-sidebar, .admin-overlay, .admin-main { transition: none; }
+}

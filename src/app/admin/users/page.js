@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import apiClient from "../../../lib/apiClient";
+import AdminLoader from "../components/AdminLoader";
 
 // 1 … 4 5 6 … 20 — keeps the pager short for any page count
 function pageList(cur, total) {
@@ -162,7 +163,7 @@ export default function UsersPage() {
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                 {loading ? (
-                    <div className="p-8 text-center text-sm text-gray-600">Loading...</div>
+                    <AdminLoader inline />
                 ) : error ? (
                     <div className="p-8 text-center text-sm text-red-600">{error}</div>
                 ) : filteredUsers.length === 0 ? (

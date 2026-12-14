@@ -5,6 +5,7 @@ import { FaCheckCircle } from "react-icons/fa";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { useAllMasjidContext } from "../../../../context/AllMasjidContext";
+import AdminLoader from "../../components/AdminLoader";
 
 const prayers = [
     { name: "Fajr", defaultTime: "5:00" },
@@ -20,7 +21,7 @@ export default function EditJamatTimePageWrapper() {
         <Suspense
             fallback={
                 <div className="min-h-screen bg-white flex items-center justify-center">
-                    <div className="text-xl text-gray-600">Loading...</div>
+                    <AdminLoader inline />
                 </div>
             }
         >
@@ -215,7 +216,7 @@ function EditJamatTimePage() {
     if (loading) {
         return (
             <div className="min-h-screen bg-white flex items-center justify-center">
-                <div className="text-xl text-gray-600">Loading...</div>
+                <AdminLoader inline />
             </div>
         );
     }

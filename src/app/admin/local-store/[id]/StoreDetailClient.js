@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLocalStoreContext } from "../../../../context/LocalStoreContext";
 import { toast } from "react-toastify";
 import { ArrowLeft } from "lucide-react";
+import AdminLoader from "../../components/AdminLoader";
 
 export default function StoreDetailClient({ id }) {
     const router = useRouter();
@@ -63,7 +64,7 @@ export default function StoreDetailClient({ id }) {
             </div>
 
             {loading ? (
-                <div className="text-sm text-gray-500">Loading...</div>
+                <AdminLoader inline />
             ) : !store ? (
                 <div className="text-sm text-gray-500">Store not found.</div>
             ) : (

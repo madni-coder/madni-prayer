@@ -3,6 +3,7 @@ import React, { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {  FiPhone, FiMapPin, FiMail, FiClock, FiCalendar, FiHash, FiArrowLeft } from 'react-icons/fi';
 import { FaBitcoin } from 'react-icons/fa';
+import AdminLoader from "../../components/AdminLoader";
 
 function ViewTasbihCountsContent() {
     const router = useRouter();
@@ -50,8 +51,7 @@ function ViewTasbihCountsContent() {
         return (
             <div className="flex items-center justify-center min-h-screen bg-gray-50">
                 <div className="text-center">
-                    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#5fb923]"></div>
-                    <p className="mt-4 text-gray-600">Loading user details...</p>
+                    <AdminLoader inline message="Loading user details..." />
                 </div>
             </div>
         );
@@ -264,8 +264,7 @@ export default function ViewTasbihCounts() {
         <Suspense fallback={
             <div className="flex items-center justify-center min-h-screen bg-gray-50">
                 <div className="text-center">
-                    <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#5fb923]"></div>
-                    <p className="mt-4 text-gray-600">Loading...</p>
+                    <AdminLoader inline message="Loading..." />
                 </div>
             </div>
         }>

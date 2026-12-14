@@ -6,6 +6,7 @@ import { useLocalStoreContext } from "../../../context/LocalStoreContext";
 import { toast } from "react-toastify";
 import { ArrowLeft, Trash } from "lucide-react";
 import SocialMediaImageUpload from "../../../components/SocialMediaImageUpload";
+import AdminLoader from "../components/AdminLoader";
 
 export default function EditStoreClient() {
     const router = useRouter();
@@ -81,7 +82,7 @@ export default function EditStoreClient() {
             </div>
 
             {loading ? (
-                <div className="text-sm text-gray-500">Loading...</div>
+                <AdminLoader inline />
             ) : (
                 <div className="bg-white rounded-md shadow-sm p-6 max-w-3xl">
                     <form onSubmit={handleSubmit} className="space-y-4">

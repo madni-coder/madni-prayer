@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useZikrContext } from "../../../context/ZikrContext";
+import AdminLoader from "../components/AdminLoader";
 // no icon needed for this table view
 
 export const dynamic = 'force-static';
@@ -102,7 +103,7 @@ export default function ZikrCountsPage() {
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+                <AdminLoader inline message="Loading..." />
             </div>
         );
     }
@@ -132,10 +133,7 @@ export default function ZikrCountsPage() {
                     )}
                 </div>
                 {zikrLoading ? (
-                    <div className="flex items-center gap-2">
-                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
-                        <span>Loading zikr records...</span>
-                    </div>
+                    <AdminLoader inline message="Loading zikr records..." />
                 ) : grouped.length === 0 ? (
                     <div className="text-sm text-gray-500">No zikr records found.</div>
                 ) : filteredGrouped.length === 0 ? (

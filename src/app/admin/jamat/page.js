@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { useAllMasjidContext } from "../../../context/AllMasjidContext";
 import { useJamatTimeContext } from "../../../context/JamatTimeContext";
 import { useRouter } from "next/navigation";
+import AdminLoader from "../components/AdminLoader";
 
 const prayers = [
     { name: "Fajr", defaultTime: "6:00" },
@@ -160,7 +161,7 @@ export default function JamatTimesPage() {
     if (authLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+                <AdminLoader inline message="Loading..." />
             </div>
         );
     }

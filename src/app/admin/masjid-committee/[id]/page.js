@@ -6,6 +6,7 @@ import {
     ArrowLeft, Plus, Trash2, FileText, Image as ImageIcon,
     X, CheckCircle2, Send, Paperclip, Save, Loader2
 } from "lucide-react";
+import AdminLoader from "../../components/AdminLoader";
 
 // ─── Colour presets (same as create page) ────────────────────────────────────
 const BTN_COLORS = [
@@ -125,8 +126,7 @@ export default function EditEventPage() {
     if (loading) return (
         <div className="min-h-screen bg-gray-50 flex items-center justify-center">
             <div className="flex flex-col items-center gap-3">
-                <Loader2 className="w-8 h-8 text-emerald-600 animate-spin" />
-                <p className="text-sm text-gray-500">Loading event…</p>
+                <AdminLoader inline message="Loading event…" />
             </div>
         </div>
     );

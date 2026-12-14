@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import { useLocalStoreContext } from "../../../context/LocalStoreContext";
+import AdminLoader from "../components/AdminLoader";
 
 export default function LocalStoreListPage() {
     const router = useRouter();
@@ -41,7 +42,7 @@ export default function LocalStoreListPage() {
                     </thead>
                     <tbody className="bg-white">
                         {loading ? (
-                            <tr><td colSpan={5} className="px-6 py-4 text-sm text-gray-500">Loading...</td></tr>
+                            <tr><td colSpan={5}><AdminLoader inline /></td></tr>
                         ) : stores.length === 0 ? (
                             <tr>
                                 <td colSpan={5} className="px-6 py-8 text-center text-sm text-gray-500">No stores found.</td>

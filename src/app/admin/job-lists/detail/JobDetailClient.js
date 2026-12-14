@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useJobListContext } from "../../../../context/JobListContext";
+import AdminLoader from "../../components/AdminLoader";
 
 export default function JobDetailClient() {
     const searchParams = useSearchParams();
@@ -71,7 +72,7 @@ export default function JobDetailClient() {
     };
 
     if (loading || contextLoading) {
-        return <div className="p-6 text-center">Loading...</div>;
+        return <AdminLoader inline />;
     }
 
     if (error) {

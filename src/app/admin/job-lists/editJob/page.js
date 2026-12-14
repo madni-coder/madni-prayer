@@ -2,6 +2,7 @@
 import React, { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useJobListContext } from "../../../../context/JobListContext";
+import AdminLoader from "../../components/AdminLoader";
 
 function EditJobContent() {
     const router = useRouter();
@@ -108,7 +109,7 @@ function EditJobContent() {
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-500"></div>
+                <AdminLoader inline message="Loading..." />
             </div>
         );
     }
@@ -184,7 +185,7 @@ export default function EditJobPage() {
     return (
         <Suspense fallback={
             <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-500"></div>
+                <AdminLoader inline message="Loading..." />
             </div>
         }>
             <EditJobContent />

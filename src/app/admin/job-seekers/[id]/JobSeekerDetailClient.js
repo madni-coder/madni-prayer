@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useJobSeekerContext } from "../../../../context/JobSeekerContext";
 import { ArrowLeft, Trash2, Mail, Phone, Copy, MapPin, Briefcase, DollarSign, Clock, Award, Home, Calendar, Users } from "lucide-react";
+import AdminLoader from "../../components/AdminLoader";
 
 // Calculate age from dd/mm/yyyy string
 function calculateAge(dob) {
@@ -73,7 +74,7 @@ export default function JobSeekerDetailClient({ id }) {
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+                <AdminLoader inline message="Loading..." />
             </div>
         );
     }

@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import apiClient from "../../../../lib/apiClient";
 import { FiUser, FiPhone, FiMapPin, FiHome, FiClock, FiTag, FiHash, FiMail } from 'react-icons/fi';
+import AdminLoader from "../../components/AdminLoader";
 
 export default function Page({ params }) {
     const id = params?.id;
@@ -100,7 +101,7 @@ export default function Page({ params }) {
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-500"></div>
+                <AdminLoader inline message="Loading..." />
             </div>
         );
     }

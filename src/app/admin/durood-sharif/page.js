@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import apiClient from "../../../lib/apiClient";
 import { useTasbihUserContext } from "../../../context/TasbihUserContext";
 import { useRewardContext } from "../../../context/RewardContext";
+import AdminLoader from "../components/AdminLoader";
 
 const ToastContext = React.createContext(null);
 
@@ -173,7 +174,7 @@ export default function DuroodSharifPage() {
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+                <AdminLoader inline message="Loading..." />
             </div>
         );
     }

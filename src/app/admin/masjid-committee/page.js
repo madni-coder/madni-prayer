@@ -6,6 +6,7 @@ import {
     RefreshCw, PlusCircle, Trash2, CalendarCheck2,
     ImageIcon, FileText, ChevronRight, Users, Pencil
 } from "lucide-react";
+import AdminLoader from "../components/AdminLoader";
 
 export default function MasjidCommitteePage() {
     const router = useRouter();
@@ -62,7 +63,7 @@ export default function MasjidCommitteePage() {
     if (authLoading)
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-emerald-500" />
+                <AdminLoader inline message="Loading..." />
             </div>
         );
     if (!isAuthenticated) return null;
@@ -110,8 +111,7 @@ export default function MasjidCommitteePage() {
             {/* Loading */}
             {eventsLoading && (
                 <div className="flex items-center gap-2 py-8 text-gray-400 text-sm justify-center">
-                    <div className="w-5 h-5 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
-                    Loading events…
+                    <AdminLoader inline message="Loading events…" />
                 </div>
             )}
 

@@ -10,6 +10,7 @@ import {
     CheckSquare, List, MousePointerClick, Bell, Layers,
     Minus, Heading, Upload, Copy, MapPin, Moon, Link as LinkIcon, Users
 } from "lucide-react";
+import AdminLoader from "../../components/AdminLoader";
 
 // ─── Field type definitions ───────────────────────────────────────────────────
 export const FIELD_TYPES = [
@@ -696,6 +697,7 @@ export default function EventPageBuilder({ slug: propSlug }) {
     const [showJson, setShowJson] = useState(false);
     const [showPreviewModal, setShowPreviewModal] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
+    const [loadingSchema, setLoadingSchema] = useState(slug !== "new-event");
     const dragIndexRef = useRef(null);
     const [dragIndex, setDragIndex] = useState(null);
 
@@ -728,7 +730,8 @@ export default function EventPageBuilder({ slug: propSlug }) {
                     .catch((err) => {
                         console.error("Failed to load schema:", err);
                         // Fallback to demo/blank if not found
-                    });
+                    })
+                    .finally(() => setLoadingSchema(false));
             });
         }
     }, [slug]);
@@ -803,6 +806,8 @@ export default function EventPageBuilder({ slug: propSlug }) {
             setIsSaving(false);
         }
     };
+
+    if (loadingSchema) return <AdminLoader message="Loading event..." />;
 
     return (
         <div className="min-h-screen bg-gray-50">

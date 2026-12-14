@@ -5,6 +5,7 @@ import Link from "next/link";
 import { RefreshCw, X, Pencil, Copy, Check } from "lucide-react";
 import { useAllMasjidContext } from "../../../context/AllMasjidContext";
 import { useRouter } from "next/navigation";
+import AdminLoader from "../components/AdminLoader";
 
 export default function Page() {
     const router = useRouter();
@@ -105,7 +106,7 @@ export default function Page() {
     if (authLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+                <AdminLoader inline message="Loading..." />
             </div>
         );
     }
@@ -188,9 +189,7 @@ export default function Page() {
                 </div>
             </div>
             {loading && (
-                <div className="mb-4 p-3 bg-gray-100 border border-gray-300 text-gray-600 text-xs md:text-sm rounded">
-                    Loading masjids...
-                </div>
+                <AdminLoader inline message="Loading masjids..." />
             )}
 
             {/* Filters */}

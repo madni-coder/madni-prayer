@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useJobListContext } from "../../../../context/JobListContext";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import AdminLoader from "../../components/AdminLoader";
 
 export default function CreateJobPage() {
     const router = useRouter();
@@ -101,7 +102,7 @@ export default function CreateJobPage() {
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+                <AdminLoader inline message="Loading..." />
             </div>
         );
     }

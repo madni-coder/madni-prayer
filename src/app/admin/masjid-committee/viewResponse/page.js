@@ -6,6 +6,7 @@ import {
     ArrowLeft, CheckCircle2, XCircle, MessageSquare,
     RefreshCw, FileText, Users, CalendarCheck2
 } from "lucide-react";
+import AdminLoader from "../../components/AdminLoader";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -121,8 +122,7 @@ export default function ViewResponsePage() {
             {/* ── Loading ── */}
             {loading && (
                 <div className="flex flex-col items-center justify-center py-20 gap-3">
-                    <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-                    <p className="text-gray-400 text-sm">Loading responses…</p>
+                    <AdminLoader inline message="Loading responses…" />
                 </div>
             )}
 

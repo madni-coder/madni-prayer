@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
     ArrowLeft, Users, CalendarRange, Clock, Download, Search, Inbox
 } from "lucide-react";
+import AdminLoader from "../../../components/AdminLoader";
 
 // ─── Value Display ─────────────────────────────────────────────────────────────
 function formatValue(val) {
@@ -220,8 +221,7 @@ export default function SubmissionsPage({ slug: propSlug }) {
             {/* Content */}
             {loading ? (
                 <div className="bg-white border border-gray-200 rounded-2xl py-20 flex flex-col items-center justify-center gap-3">
-                    <div className="w-8 h-8 border-4 border-violet-500 border-t-transparent rounded-full animate-spin" />
-                    <p className="text-sm text-gray-500">Loading submissions...</p>
+                    <AdminLoader inline message="Loading submissions..." />
                 </div>
             ) : error ? (
                 <div className="bg-red-50 border border-red-200 rounded-2xl py-10 text-center">
