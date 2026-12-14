@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import PageHeader from "../../components/PageHeader.client";
 import { useRouter } from "next/navigation";
+import { ImageOff } from "lucide-react";
 import { useNoticeContext } from "../../context/NoticeContext";
 
 export default function NoticeFeed() {
@@ -43,6 +44,16 @@ export default function NoticeFeed() {
                         <span className="mt-2 text-primary font-semibold">
                             Loading Elaan...
                         </span>
+                    </div>
+                ) : images.length === 0 && !error ? (
+                    <div className="flex flex-col items-center justify-center min-h-[50vh] text-center">
+                        <ImageOff className="w-12 h-12 text-primary mb-3" />
+                        <p className="text-lg font-semibold text-base-content">
+                            No Aelan Posted
+                        </p>
+                        <p className="text-sm text-base-content/60 mt-1">
+                            Abhi koi aelan nahi hai
+                        </p>
                     </div>
                 ) : (
                     images.map((img, idx) => (
