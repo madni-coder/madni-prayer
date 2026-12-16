@@ -421,7 +421,7 @@ export default function Page() {
                 <div
                     className={
                         view === "para"
-                            ? "grid grid-cols-3 sm:grid-cols-5 gap-x-3 gap-y-5"
+                            ? "grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-5"
                             : "grid grid-cols-1 sm:grid-cols-2 gap-3"
                     }
                 >
@@ -479,7 +479,7 @@ export default function Page() {
                                     <span className="para-book-cover">
                                         <span className="para-book-num">{p.number}</span>
                                         <span className="para-book-title" dir="rtl">{p.arabic}</span>
-                                        <span className="para-book-label">PARA</span>
+                                        <span className="para-book-name">{p.name}</span>
                                     </span>
                                 </button>
                             );

@@ -1162,7 +1162,7 @@ html.rh-intro-seen .rh-intro { display: none; }
     justify-content: center;
     gap: 6px;
     height: 100%;
-    padding: 12px 8px 10px 16px; /* left padding clears the spine */
+    padding: 14px 12px 12px 22px; /* left padding clears the spine */
     border-radius: 4px 12px 12px 4px;
     background:
         radial-gradient(120% 70% at 35% 0%, rgb(255 255 255 / 0.12), transparent 60%),
@@ -1193,7 +1193,7 @@ html.rh-intro-seen .rh-intro { display: none; }
 .para-book-cover::after {
     content: "";
     position: absolute;
-    inset: 6px 6px 6px 15px;
+    inset: 8px 8px 8px 17px;
     border: 1px solid color-mix(in oklab, var(--foil) 70%, transparent);
     outline: 1px solid color-mix(in oklab, var(--foil) 30%, transparent);
     outline-offset: -4px;
@@ -1214,17 +1214,24 @@ html.rh-intro-seen .rh-intro { display: none; }
 }
 .para-book-title {
     max-width: 100%;
-    font-size: 17px;
+    font-size: 22px;
     font-weight: 700;
-    line-height: 1.35;
+    line-height: 1.4;
     text-align: center;
     color: var(--foil);
     /* debossed foil */
     text-shadow: 0 -1px 0 rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.15);
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2; /* narrow portrait cover: wrap long names instead of cutting them */
-    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere; /* full name, wraps instead of being cut */
+}
+.para-book-name {
+    max-width: 100%;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    letter-spacing: 0.03em;
+    color: color-mix(in oklab, var(--foil) 80%, transparent);
+    overflow-wrap: anywhere;
 }
 .para-book-label {
     font-size: 9px;
