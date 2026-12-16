@@ -955,7 +955,10 @@ html.rh-intro-seen .rh-intro { display: none; }
     aspect-ratio: 1.08 / 1;
     padding: 18px 14px 16px;
     border-radius: 30px;
-    box-shadow: 0 10px 28px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.25);
+    /* 3D: solid darker "edge" under the tile + soft drop shadow */
+    box-shadow:
+        0 5px 0 color-mix(in srgb, var(--glow) 18%, rgb(10 12 16)),
+        0 10px 18px rgb(0 0 0 / 0.35);
     color: #fff;
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.3s ease-out, filter 0.18s ease-out;
@@ -970,22 +973,16 @@ html.rh-intro-seen .rh-intro { display: none; }
     pointer-events: none;
 }
 .home-card::before {
-    background:
-        radial-gradient(140% 55% at 50% -8%, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 60%, transparent 61%),
-        radial-gradient(90% 75% at 15% 0%, color-mix(in srgb, var(--glow) 30%, transparent), transparent 70%),
-        radial-gradient(80% 70% at 100% 100%, color-mix(in srgb, var(--glow) 14%, transparent), transparent 70%),
-        linear-gradient(160deg, color-mix(in srgb, var(--glow) 14%, rgb(40 44 52 / 0.5)), color-mix(in srgb, var(--glow) 8%, rgb(16 19 24 / 0.65)));
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
-    backdrop-filter: blur(22px) saturate(180%);
-    box-shadow:
-        inset 0 1px 1px rgb(255 255 255 / 0.25),
-        inset 0 -1px 1px rgb(255 255 255 / 0.06),
-        inset 0 0 24px rgb(255 255 255 / 0.04);
+    /* flat, professional tile: solid surface + faint accent tint, no glossy/neon effects */
+    background: linear-gradient(180deg,
+        color-mix(in srgb, var(--glow) 10%, rgb(44 49 57)),
+        color-mix(in srgb, var(--glow) 7%, rgb(28 32 38)));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -2px 0 rgb(0 0 0 / 0.2);
 }
-/* light rim: gradient border via mask (bright at top-left and bottom-right corners) */
+/* thin uniform 1px border */
 .home-card::after {
     padding: 1.2px;
-    background: linear-gradient(135deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.12) 30%, rgb(255 255 255 / 0.06) 60%, rgb(255 255 255 / 0.35));
+    background: rgb(255 255 255 / 0.08);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -998,8 +995,7 @@ html.rh-intro-seen .rh-intro { display: none; }
     width: 90px; height: 90px;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 18%, transparent), transparent);
-    opacity: 0.8;
+    display: none;
 }
 .home-card-icon {
     flex: none;
@@ -1008,7 +1004,6 @@ html.rh-intro-seen .rh-intro { display: none; }
     align-items: center;
     justify-content: center;
     color: var(--accent);
-    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 40%, transparent));
 }
 .home-card-icon > svg.hc-icon { width: 100%; height: 100%; }
 .home-card-label {
@@ -1043,22 +1038,25 @@ html.rh-intro-seen .rh-intro { display: none; }
 /* Light mode: the dark translucent glass turned muddy grey on the light page —
    use a bright frosted tile with a soft accent tint and dark label instead. */
 [data-theme=rh-light] .home-card {
-    box-shadow: 0 8px 22px rgb(15 23 42 / 0.08), 0 1px 3px rgb(15 23 42 / 0.06);
+    box-shadow:
+        0 5px 0 color-mix(in srgb, var(--glow) 22%, #cbd5e1),
+        0 10px 16px rgb(15 23 42 / 0.10);
 }
 [data-theme=rh-light] .home-card::before {
-    background:
-        radial-gradient(90% 75% at 15% 0%, color-mix(in srgb, var(--glow) 16%, transparent), transparent 70%),
-        radial-gradient(80% 70% at 100% 100%, color-mix(in srgb, var(--glow) 8%, transparent), transparent 70%),
-        linear-gradient(160deg, rgb(255 255 255 / 0.95), color-mix(in srgb, var(--glow) 6%, rgb(255 255 255 / 0.85)));
-    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.9);
+    background: linear-gradient(180deg, #fff, color-mix(in srgb, var(--glow) 6%, #f8fafc));
+    box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgb(15 23 42 / 0.04);
 }
 [data-theme=rh-light] .home-card::after {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--glow) 35%, transparent), rgb(15 23 42 / 0.06) 40%, rgb(15 23 42 / 0.06) 60%, color-mix(in srgb, var(--glow) 25%, transparent));
+    background: rgb(15 23 42 / 0.08);
 }
 [data-theme=rh-light] .home-card-label { color: #1e293b; }
 /* pale accents (Zikr cream, yellows) vanish on white → use the deeper --glow tone */
-[data-theme=rh-light] .home-card-icon { color: var(--glow); filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--glow) 30%, transparent)); }
+[data-theme=rh-light] .home-card-icon { color: var(--glow); }
 @media (hover: hover) { .home-card:hover { transform: scale(1.02); } }
+[data-theme=rh-light] .home-card:active,
+[data-theme=rh-light] .home-card.rh-card-tapped {
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--glow) 22%, #cbd5e1), 0 3px 6px rgb(15 23 42 / 0.08) !important;
+}
 /* Tap: card sinks a little and brightens, a light sheen sweeps across, icon pops */
 .home-card-glow { transition: transform 0.25s ease-out, opacity 0.25s ease-out; }
 .home-card-shine {
@@ -1085,9 +1083,10 @@ html.rh-intro-seen .rh-intro { display: none; }
 }
 .home-card:active,
 .home-card.rh-card-tapped {
-    transform: scale(0.96) !important;
-    filter: brightness(1.15);
-    box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+    /* pressed: tile sinks onto its edge */
+    transform: translateY(4px) !important;
+    filter: brightness(1.08);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--glow) 18%, rgb(10 12 16)), 0 3px 6px rgb(0 0 0 / 0.3);
     opacity: 1;
     transition: transform 0.18s ease-out, filter 0.18s, box-shadow 0.18s !important;
 }
