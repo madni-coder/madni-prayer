@@ -96,6 +96,7 @@ export default function Page() {
     const [currentObjectUrl, setCurrentObjectUrl] = useState(null);
     const [kanzulLoading, setKanzulLoading] = useState(false);
     const [isLight, setIsLight] = useState(false);
+    const [openingPara, setOpeningPara] = useState(null); // para whose cover is mid "open book" animation
     const router = useRouter();
 
     // Theme note: allow user to record how many para they completed
@@ -420,7 +421,7 @@ export default function Page() {
                 <div
                     className={
                         view === "para"
-                            ? "grid grid-cols-2 sm:grid-cols-4 gap-3"
+                            ? "grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-4"
                             : "grid grid-cols-1 sm:grid-cols-2 gap-3"
                     }
                 >
@@ -460,38 +461,27 @@ export default function Page() {
                     ) : view === "para" ? (
                         filteredParas.map((p) => {
                             return (
-                                <div
+                                <button
+                                    type="button"
                                     key={p.number}
-                                    className="neumorph-card flex flex-col items-center justify-between transition hover:scale-105 active:scale-95 hover:shadow-lg active:shadow-md cursor-pointer bg-base-100 border border-primary light:bg-white light:border-primary/40 light:shadow-[0_6px_18px_rgba(15,23,42,0.07)]"
-                                    style={{
-                                        minHeight: 140,
-                                        height: 140,
-                                        maxHeight: 140,
-                                        minWidth: 0,
-                                        width: "100%",
-                                        borderRadius: 12,
-                                        position: "relative",
-                                        padding: 12,
+                                    className={"para-book" + (openingPara === p.number ? " is-opening" : "")}
+                                    aria-label={`Para ${p.number}`}
+                                    onClick={() => {
+                                        if (openingPara) return;
+                                        setOpeningPara(p.number);
+                                        // let the cover swing open, then show the reader
+                                        setTimeout(() => { openReader(p); setOpeningPara(null); }, 600);
                                     }}
-                                    onClick={() => openReader(p)}
                                 >
-                                    <div className="w-full flex justify-between items-start">
-                                        <span className="text-lg font-bold text-primary">{p.number}</span>
-                                        <span className="text-xs text-primary" style={{ fontFamily: "serif" }}>
-                                            ◤
-                                        </span>
-                                    </div>
-
-                                    <span className="text-2xl mb-1 mt-2 text-center text-white light:text-base-content" style={{ fontWeight: 600 }}>
-                                        {p.arabic}
+                                    <span className="para-book-pages" aria-hidden="true">
+                                        {openingPara === p.number && <span className="loading loading-spinner loading-md text-primary" />}
                                     </span>
-
-                                    <div className="w-full flex justify-end items-end mt-auto">
-                                        <span className="text-xs text-primary" style={{ fontFamily: "serif" }}>
-                                            ◢
-                                        </span>
-                                    </div>
-                                </div>
+                                    <span className="para-book-cover">
+                                        <span className="para-book-num">{p.number}</span>
+                                        <span className="para-book-title" dir="rtl">{p.arabic}</span>
+                                        <span className="para-book-label">PARA</span>
+                                    </span>
+                                </button>
                             );
                         })
                     ) : (

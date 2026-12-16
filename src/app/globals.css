@@ -1135,3 +1135,150 @@ html.rh-intro-seen .rh-intro { display: none; }
     color: #2b2a25;
 }
 [data-theme=rh-light] .rh-btn-3d:active { box-shadow: 0 0 0 color-mix(in oklab, var(--color-base-300) 88%, black), 0 1px 2px rgb(60 50 30 / 0.08) !important; }
+
+/* /quran Para list: each para is a real hardcover book (spine, gilt frame, stacked page edges).
+   Dark = emerald leather + yellow foil; light = ivory leather + emerald foil. */
+.para-book {
+    display: block;
+    width: 100%;
+    height: 158px;
+    padding: 0 4px 4px 0; /* room for the page edges */
+    position: relative;
+    perspective: 900px;
+    -webkit-tap-highlight-color: transparent;
+    --cover-a: color-mix(in oklab, var(--color-primary) 52%, black);
+    --cover-b: color-mix(in oklab, var(--color-primary) 30%, black);
+    --spine: color-mix(in oklab, var(--color-primary) 22%, black);
+    --foil: #facc15;
+    --page: #f4eedc;
+    --page-line: #cdbf98;
+    --drop: rgb(0 0 0 / 0.5);
+}
+.para-book-cover {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 100%;
+    padding: 14px 12px 12px 20px; /* left padding clears the spine */
+    border-radius: 4px 12px 12px 4px;
+    background:
+        radial-gradient(120% 70% at 35% 0%, rgb(255 255 255 / 0.12), transparent 60%),
+        linear-gradient(150deg, var(--cover-a), var(--cover-b));
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.12),
+        inset -2px 0 0 rgb(0 0 0 / 0.2),
+        1px 1px 0 var(--page), 2px 2px 0 var(--page-line),
+        3px 3px 0 var(--page),
+        6px 10px 14px var(--drop);
+    transform: rotateY(-4deg);
+    transform-origin: left center;
+    transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
+}
+/* spine: rounded leather with two raised foil bands */
+.para-book-cover::before {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    width: 10px;
+    border-radius: 3px 0 0 3px;
+    background:
+        linear-gradient(180deg, transparent 12%, var(--foil) 12% 14.5%, transparent 14.5% 85.5%, var(--foil) 85.5% 88%, transparent 88%),
+        linear-gradient(90deg, rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.18) 45%, rgb(0 0 0 / 0.35)),
+        var(--spine);
+}
+/* gilt double frame on the cover */
+.para-book-cover::after {
+    content: "";
+    position: absolute;
+    inset: 8px 8px 8px 18px;
+    border: 1px solid color-mix(in oklab, var(--foil) 70%, transparent);
+    outline: 1px solid color-mix(in oklab, var(--foil) 30%, transparent);
+    outline-offset: -4px;
+    border-radius: 6px;
+    pointer-events: none;
+}
+.para-book-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--foil);
+    color: var(--foil);
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35);
+}
+.para-book-title {
+    max-width: 100%;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    color: var(--foil);
+    /* debossed foil */
+    text-shadow: 0 -1px 0 rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.15);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.para-book-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: color-mix(in oklab, var(--foil) 75%, transparent);
+}
+@media (hover: hover) { .para-book:hover .para-book-cover { transform: rotateY(-14deg); } }
+.para-book:active .para-book-cover {
+    transform: rotateY(-2deg) translateY(2px);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.12),
+        1px 1px 0 var(--page),
+        3px 5px 8px var(--drop);
+}
+[data-theme=rh-light] .para-book {
+    --cover-a: #fbf7ec;
+    --cover-b: #ece3cb;
+    --spine: color-mix(in oklab, var(--color-primary) 55%, black);
+    --foil: color-mix(in oklab, var(--color-primary) 62%, black);
+    --page: #ffffff;
+    --page-line: #d9d0b8;
+    --drop: rgb(60 50 30 / 0.22);
+}
+[data-theme=rh-light] .para-book-cover { box-shadow:
+        inset 0 1px 0 #fff,
+        inset -2px 0 0 rgb(60 50 30 / 0.08),
+        1px 1px 0 var(--page), 2px 2px 0 var(--page-line),
+        3px 3px 0 var(--page),
+        6px 10px 14px var(--drop); }
+[data-theme=rh-light] .para-book-cover::before {
+    /* yellow bands on the green spine stay gold, not the green foil */
+    background:
+        linear-gradient(180deg, transparent 12%, #eab308 12% 14.5%, transparent 14.5% 85.5%, #eab308 85.5% 88%, transparent 88%),
+        linear-gradient(90deg, rgb(0 0 0 / 0.35), rgb(255 255 255 / 0.2) 45%, rgb(0 0 0 / 0.3)),
+        var(--spine);
+}
+[data-theme=rh-light] .para-book-title { text-shadow: 0 1px 0 rgb(255 255 255 / 0.8); }
+@media (prefers-reduced-motion: reduce) { .para-book-cover { transition: none; } }
+
+/* Tap: cover swings open on the spine, revealing the first page (lines of text) */
+.para-book-pages {
+    position: absolute;
+    top: 0; left: 0; right: 4px; bottom: 4px;
+    border-radius: 3px 10px 10px 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(90deg, rgb(0 0 0 / 0.18), transparent 14px), var(--page);
+}
+.para-book-cover { z-index: 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.para-book.is-opening { z-index: 5; }
+.para-book.is-opening .para-book-cover {
+    transform: rotateY(-165deg) !important;
+    box-shadow: none;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) { .para-book.is-opening .para-book-cover { transform: none !important; } }
