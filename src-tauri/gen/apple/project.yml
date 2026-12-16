@@ -37,6 +37,9 @@ targets:
               buildPhase: resources
               type: folder
             - path: LaunchScreen.storyboard
+            # Namaz voice alerts: must sit at the bundle root for UNNotificationSound.
+            - path: Sounds
+              buildPhase: resources
         info:
             path: raaheHidayat_iOS/Info.plist
             properties:

@@ -16,6 +16,8 @@ export default function AppInitializer({ children }) {
 
     useEffect(() => {
         fetchAllMasjids?.();
+        // Keep the next 7 days of namaz voice alerts scheduled.
+        import("../lib/prayerAnnounce").then((m) => m.syncAnnouncements());
 
         // Back online after an offline launch: refresh the context-backed lists
         // (masjidLists, notice) that may be showing cached data.

@@ -1,13 +1,14 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import PageHeader from "../../components/PageHeader.client";
-import { Calendar, X, Hourglass, Sunrise, Sun, CloudSun, Sunset, Moon, MoonStar } from "lucide-react";
+import { Calendar, X, Hourglass, Sunrise, Sun, CloudSun, Sunset, Moon, MoonStar, Bell, BellOff } from "lucide-react";
 import { FaPeriscope, FaMapMarkerAlt, FaClock } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { getTimings } from "../../lib/prayerTimes";
 import { getLocation, locationHelp, openAppSettings } from "../../lib/geo";
 import { placeName, searchCities } from "../../lib/indiaCities";
+import { ANNOUNCE_PRAYERS, readAnnounce, saveAnnounce, syncAnnouncements, playAnnounce, isTauri } from "../../lib/prayerAnnounce";
 
 const initialPrayerTimes = [
     {
@@ -131,6 +132,42 @@ export default function PrayerTimesPage() {
     useEffect(() => {
         if (new URLSearchParams(window.location.search).get("city") === "1") setShowLocationModal(true);
     }, []);
+
+    // Per-prayer voice alert ("… ka waqt shuru ho gaya hai"), off by default.
+    // App: native scheduled notifications (work with the app closed). Browser: played by this page while open.
+    const [announce, setAnnounce] = useState({});
+    const [announceStatus, setAnnounceStatus] = useState("ok"); // ok | denied | muted
+    const playedRef = useRef({});
+    useEffect(() => setAnnounce(readAnnounce()), []);
+    // Times changed, or back from Settings → reschedule and re-check permission/channels.
+    useEffect(() => {
+        const sync = () => syncAnnouncements().then(setAnnounceStatus);
+        sync();
+        const onVis = () => document.visibilityState === "visible" && sync();
+        document.addEventListener("visibilitychange", onVis);
+        return () => document.removeEventListener("visibilitychange", onVis);
+    }, [prayerTimes]);
+
+    // Browser only: play the clip during the first minute of an enabled prayer.
+    useEffect(() => {
+        if (!now || isTauri()) return;
+        for (const p of prayerTimes) {
+            if (!announce[p.name]) continue;
+            const at = parseTimeToDate(p.time, now);
+            const key = `${now.toDateString()}-${p.name}`;
+            if (at && now >= at && now - at < 60000 && !playedRef.current[key]) {
+                playedRef.current[key] = true;
+                playAnnounce(p.name);
+            }
+        }
+    }, [now]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const toggleAnnounce = async (name) => {
+        const next = { ...announce, [name]: !announce[name] };
+        saveAnnounce(next);
+        setAnnounce(next);
+        setAnnounceStatus(await syncAnnouncements({ ask: next[name] }));
+    };
 
     useEffect(() => {
         setNow(new Date());
@@ -963,6 +1000,26 @@ export default function PrayerTimesPage() {
 
                     {/* Prayer Times List */}
                     <div className="lg:col-span-2">
+                        {announceStatus !== "ok" && Object.values(announce).some(Boolean) && (
+                            <div role="alert" className="mb-3 flex items-center gap-3 text-sm text-warning">
+                                <BellOff className="w-5 h-5 shrink-0" />
+                                <span className="flex-1">
+                                    {announceStatus === "denied"
+                                        ? "Notifications band hain, namaz ki awaaz nahi aayegi."
+                                        : "Namaz awaaz ka notification Settings me mute hai."}
+                                </span>
+                                <button type="button" className="btn btn-sm btn-primary" onClick={openAppSettings}>
+                                    Settings
+                                </button>
+                            </div>
+                        )}
+                        {Object.values(announce).some(Boolean) && (
+                            <p className="mb-3 text-xs text-base-content/50">
+                                {isTauri()
+                                    ? "Phone silent / DND par awaaz nahi aayegi. Xiaomi, Oppo, Vivo, Realme: Settings → App → Raahe Hidayat → Autostart ON aur Battery \"No restrictions\" rakhein."
+                                    : "Browser me awaaz tabhi aayegi jab ye page khula ho."}
+                            </p>
+                        )}
                         <div className="space-y-3 md:space-y-3.5">
                             {prayerTimes.map((prayer, index) => {
                                 const st = PRAYER_STYLE[prayer.name] || PRAYER_STYLE["Fajr"];
@@ -1016,6 +1073,23 @@ export default function PrayerTimesPage() {
                                         >
                                             {formatTo12Hour(prayer.time)}
                                         </span>
+                                        {ANNOUNCE_PRAYERS[prayer.name] ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleAnnounce(prayer.name)}
+                                                aria-label={`${prayer.name} awaaz ${announce[prayer.name] ? "off" : "on"} karein`}
+                                                aria-pressed={!!announce[prayer.name]}
+                                                className="shrink-0 -mr-1 p-2 rounded-full"
+                                            >
+                                                {announce[prayer.name] ? (
+                                                    <Bell className="w-5 h-5" style={{ color: c }} />
+                                                ) : (
+                                                    <BellOff className="w-5 h-5 text-base-content/35" />
+                                                )}
+                                            </button>
+                                        ) : (
+                                            <span className="shrink-0 w-8" />
+                                        )}
                                     </div>
                                 );
                             })}

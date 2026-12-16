@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DA71450A37689A38BF00E63C /* elan_fajr.caf in Resources */ = {isa = PBXBuildFile; fileRef = 3E1C4E4CDA71450A37689A38 /* elan_fajr.caf */; };
+		D6CB385AD9CAC172BDC94572 /* elan_zuhr.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9BBF7CB8D6CB385AD9CAC172 /* elan_zuhr.caf */; };
+		9C799C63D5BC9D1008299497 /* elan_asr.caf in Resources */ = {isa = PBXBuildFile; fileRef = 6DB0EF639C799C63D5BC9D10 /* elan_asr.caf */; };
+		1C88439E0A266565D6718F32 /* elan_maghrib.caf in Resources */ = {isa = PBXBuildFile; fileRef = 7A050C431C88439E0A266565 /* elan_maghrib.caf */; };
+		0F6FF76926F27BE013BD7CE5 /* elan_isha.caf in Resources */ = {isa = PBXBuildFile; fileRef = 19A5B4F70F6FF76926F27BE0 /* elan_isha.caf */; };
 		308747EFB4A027D5CEF8A609 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 76CB6FFDE25EA5936E19E378 /* MetalKit.framework */; };
 		38A8EAD11FE070E40EA8A22F /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = F3CE75CB21BC50F3538BBB7E /* main.mm */; };
 		3D2013EADE996E85BA0D160F /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 644637D0F1C1DE0099559CCF /* WebKit.framework */; };
@@ -23,6 +28,11 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		3E1C4E4CDA71450A37689A38 /* elan_fajr.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/elan_fajr.caf; sourceTree = SOURCE_ROOT; };
+		9BBF7CB8D6CB385AD9CAC172 /* elan_zuhr.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/elan_zuhr.caf; sourceTree = SOURCE_ROOT; };
+		6DB0EF639C799C63D5BC9D10 /* elan_asr.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/elan_asr.caf; sourceTree = SOURCE_ROOT; };
+		7A050C431C88439E0A266565 /* elan_maghrib.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/elan_maghrib.caf; sourceTree = SOURCE_ROOT; };
+		19A5B4F70F6FF76926F27BE0 /* elan_isha.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Sounds/elan_isha.caf; sourceTree = SOURCE_ROOT; };
 		004B08C70266F0D6A3CFB5C5 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
 		013DC2C611DAD1B79DFEAFA6 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
 		01B053CBC607F111722890F4 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
@@ -114,6 +124,11 @@
 			isa = PBXGroup;
 			children = (
 				8433286BE327FAAF9EA3729F /* assets */,
+				3E1C4E4CDA71450A37689A38 /* elan_fajr.caf */,
+				9BBF7CB8D6CB385AD9CAC172 /* elan_zuhr.caf */,
+				6DB0EF639C799C63D5BC9D10 /* elan_asr.caf */,
+				7A050C431C88439E0A266565 /* elan_maghrib.caf */,
+				19A5B4F70F6FF76926F27BE0 /* elan_isha.caf */,
 				47F451381B92817BBDA33E2E /* Assets.xcassets */,
 				19ADEF437E19AF82258D2EED /* LaunchScreen.storyboard */,
 				2A80C26C64CF808757353B8B /* Externals */,
@@ -269,6 +284,11 @@
 				C99D86FFD6CC74FB36197686 /* Assets.xcassets in Resources */,
 				C2AAE9866ADDF7402D88F5C3 /* LaunchScreen.storyboard in Resources */,
 				F62678BE8B9B1BE85347DFDB /* assets in Resources */,
+				DA71450A37689A38BF00E63C /* elan_fajr.caf in Resources */,
+				D6CB385AD9CAC172BDC94572 /* elan_zuhr.caf in Resources */,
+				9C799C63D5BC9D1008299497 /* elan_asr.caf in Resources */,
+				1C88439E0A266565D6718F32 /* elan_maghrib.caf in Resources */,
+				0F6FF76926F27BE013BD7CE5 /* elan_isha.caf in Resources */,
 				E1933796054B07D214D9711B /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
