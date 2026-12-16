@@ -137,6 +137,7 @@ export default function PrayerTimesPage() {
     // App: native scheduled notifications (work with the app closed). Browser: played by this page while open.
     const [announce, setAnnounce] = useState({});
     const [announceStatus, setAnnounceStatus] = useState("ok"); // ok | denied | muted
+    const [showAnnounceTip, setShowAnnounceTip] = useState(false); // shown each time a bell is turned on
     const playedRef = useRef({});
     useEffect(() => setAnnounce(readAnnounce()), []);
     // Times changed, or back from Settings → reschedule and re-check permission/channels.
@@ -166,6 +167,7 @@ export default function PrayerTimesPage() {
         const next = { ...announce, [name]: !announce[name] };
         saveAnnounce(next);
         setAnnounce(next);
+        setShowAnnounceTip(!!next[name]);
         setAnnounceStatus(await syncAnnouncements({ ask: next[name] }));
     };
 
@@ -1013,12 +1015,18 @@ export default function PrayerTimesPage() {
                                 </button>
                             </div>
                         )}
-                        {Object.values(announce).some(Boolean) && (
-                            <p className="mb-3 text-xs text-base-content/50">
-                                {isTauri()
-                                    ? "Phone silent / DND par awaaz nahi aayegi. Xiaomi, Oppo, Vivo, Realme: Settings → App → Raahe Hidayat → Autostart ON aur Battery \"No restrictions\" rakhein."
-                                    : "Browser me awaaz tabhi aayegi jab ye page khula ho."}
-                            </p>
+                        {showAnnounceTip && (
+                            <div role="status" className="mb-3 flex items-start gap-2 rounded-xl border border-secondary/40 bg-secondary/10 pl-3 pr-1 py-2 text-xs text-base-content/80">
+                                <Bell className="w-4 h-4 mt-0.5 shrink-0 text-secondary" />
+                                <p className="flex-1">
+                                    {isTauri()
+                                        ? "Phone silent / DND par awaaz nahi aayegi. Xiaomi, Oppo, Vivo, Realme: Settings → App → Raahe Hidayat → Autostart ON aur Battery \"No restrictions\" rakhein."
+                                        : "Browser me awaaz tabhi aayegi jab ye page khula ho."}
+                                </p>
+                                <button type="button" aria-label="Close" className="shrink-0 p-1.5 -my-1 rounded-full" onClick={() => setShowAnnounceTip(false)}>
+                                    <X className="w-4 h-4" />
+                                </button>
+                            </div>
                         )}
                         <div className="space-y-3 md:space-y-3.5">
                             {prayerTimes.map((prayer, index) => {

@@ -1,7 +1,7 @@
 {
     "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
     "productName": "Raahe Hidayat",
-    "version": "10.0.0",
+    "version": "10.2.0",
     "identifier": "com.prayer.madni",
     "build": {
         "frontendDist": "../out",
@@ -44,7 +44,7 @@
         ],
         "android": {
             "minSdkVersion": 24,
-            "versionCode": 10000
+            "versionCode": 10200
         },
         "iOS": {
             "developmentTeam": "R8953SWC87",
