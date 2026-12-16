@@ -10,6 +10,7 @@
          SCHEDULE_EXACT_ALARM by default. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- AndroidTV support -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -39,6 +40,14 @@
                 <data android:scheme="raahehidayat" />
             </intent-filter>
         </activity>
+
+        <!-- Namaz voice alerts (Elan.kt): fires at prayer time, re-arms after reboot/update -->
+        <receiver android:name=".ElanReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <provider
           android:name="androidx.core.content.FileProvider"

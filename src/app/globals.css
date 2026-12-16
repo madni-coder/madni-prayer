@@ -937,7 +937,7 @@ html.rh-intro-seen .rh-intro { display: none; }
 /* Instant tap feedback for home cards (CardLink): press-in + top progress bar */
 .rh-card-tapped { transform: scale(0.95) !important; opacity: 0.8; transition: transform 0.12s ease-out, opacity 0.12s ease-out !important; }
 
-/* ===== Home section cards (src/app/page.js) — dark in both themes, like the prayer clock =====
+/* ===== Home section cards (src/app/page.js) — dark glass; light-mode override below =====
    --accent = icon colour, --glow = card colour (defaults to accent).
    iOS "liquid glass" tile: ::before = frosted translucent body, ::after = light-catching rim
    (bright top-left + bottom-right edges). Icon sits in a small glass bubble. */
@@ -1040,6 +1040,24 @@ html.rh-intro-seen .rh-intro { display: none; }
     text-align: center;
 }
 .home-card-alert { outline: 2px solid rgb(212 175 55 / 0.7); outline-offset: 2px; }
+/* Light mode: the dark translucent glass turned muddy grey on the light page —
+   use a bright frosted tile with a soft accent tint and dark label instead. */
+[data-theme=rh-light] .home-card {
+    box-shadow: 0 8px 22px rgb(15 23 42 / 0.08), 0 1px 3px rgb(15 23 42 / 0.06);
+}
+[data-theme=rh-light] .home-card::before {
+    background:
+        radial-gradient(90% 75% at 15% 0%, color-mix(in srgb, var(--glow) 16%, transparent), transparent 70%),
+        radial-gradient(80% 70% at 100% 100%, color-mix(in srgb, var(--glow) 8%, transparent), transparent 70%),
+        linear-gradient(160deg, rgb(255 255 255 / 0.95), color-mix(in srgb, var(--glow) 6%, rgb(255 255 255 / 0.85)));
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.9);
+}
+[data-theme=rh-light] .home-card::after {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--glow) 35%, transparent), rgb(15 23 42 / 0.06) 40%, rgb(15 23 42 / 0.06) 60%, color-mix(in srgb, var(--glow) 25%, transparent));
+}
+[data-theme=rh-light] .home-card-label { color: #1e293b; }
+/* pale accents (Zikr cream, yellows) vanish on white → use the deeper --glow tone */
+[data-theme=rh-light] .home-card-icon { color: var(--glow); filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--glow) 30%, transparent)); }
 @media (hover: hover) { .home-card:hover { transform: scale(1.02); } }
 /* Tap: card sinks a little and brightens, a light sheen sweeps across, icon pops */
 .home-card-glow { transition: transform 0.25s ease-out, opacity 0.25s ease-out; }

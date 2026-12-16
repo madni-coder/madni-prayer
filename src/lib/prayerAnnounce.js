@@ -12,7 +12,6 @@ const KEY = "prayer_announce";
 // Re-synced on every app launch/resume, so it only runs dry if the app isn't opened for 12 days.
 const DAYS = 12;
 const IDS = Array.from({ length: DAYS * NAMES.length }, (_, i) => 7100 + i);
-const MUTED = new Set([0, 1, 2, "None", "Min", "Low"]); // Android channel importance with no sound
 
 export const isTauri = () => typeof window !== "undefined" && !!window.__TAURI_INTERNALS__;
 
@@ -28,67 +27,73 @@ export function playAnnounce(name) {
     try { new Audio(`/elan/${name.toLowerCase()}.mp3`).play().catch(() => {}); } catch {}
 }
 
+// Upcoming alerts for the enabled prayers: [{ id, at, key, name }].
+function upcoming() {
+    const on = readAnnounce();
+    let city = null;
+    try { city = JSON.parse(localStorage.getItem("prayer_saved_city")); } catch {}
+    if (!city?.lat || !NAMES.some((k) => on[k])) return [];
+    const out = [];
+    const now = Date.now();
+    for (let d = 0; d < DAYS; d++) {
+        const day = new Date();
+        day.setDate(day.getDate() + d);
+        const t = getTimings(city.lat, city.lon, day);
+        for (const [i, k] of NAMES.entries()) {
+            if (!on[k]) continue;
+            const [hh, mm] = t[ANNOUNCE_PRAYERS[k]].split(":").map(Number);
+            const at = new Date(day);
+            at.setHours(hh, mm, 0, 0);
+            if (at.getTime() > now) out.push({ id: IDS[d * NAMES.length + i], at: at.getTime(), key: k.toLowerCase(), name: k });
+        }
+    }
+    return out;
+}
+
 // Reschedules everything from localStorage.
-// Returns "ok" | "denied" (notification permission off) | "muted" (user silenced a channel in Android settings).
+// Returns "ok" | "denied" (iOS / old Android build: notification permission off, so no sound).
 export async function syncAnnouncements({ ask = false } = {}) {
     if (!isTauri()) return "ok";
     try {
         const n = await import("@choochmeque/tauri-plugin-notifications-api");
         await n.cancel(IDS).catch(() => {});
+        const items = upcoming();
 
-        const on = readAnnounce();
-        const enabled = NAMES.filter((k) => on[k]);
-        let city = null;
-        try { city = JSON.parse(localStorage.getItem("prayer_saved_city")); } catch {}
-        if (!enabled.length || !city?.lat) return "ok";
+        // Android 10.2.0+: native alarm plays the clip itself, no notification needed
+        // (a quiet notification is shown only when the phone is on silent/DND).
+        if (window.RhElan) {
+            window.RhElan.schedule(JSON.stringify(items.map((x) => ({
+                ...x, title: `${x.name} ka waqt`, body: `${x.name} ka waqt shuru ho gaya hai`,
+            }))));
+            if (ask && items.length && !(await n.isPermissionGranted())) await n.requestPermission().catch(() => {});
+            return "ok";
+        }
 
+        // iOS (and older Android builds): a local notification carrying the voice clip.
+        if (!items.length) return "ok";
         let granted = await n.isPermissionGranted();
         if (!granted && ask) granted = (await n.requestPermission()) === "granted";
         if (!granted) return "denied";
 
         const { platform } = await import("@tauri-apps/plugin-os");
         const ios = platform() === "ios";
-        let status = "ok";
         if (!ios) {
-            // Android 8+ takes the sound from the channel (fixed once created).
-            for (const k of enabled) {
-                await n.createChannel({
-                    id: `elan_${k.toLowerCase()}`,
-                    name: `${k} Elan`,
-                    sound: `elan_${k.toLowerCase()}`,
-                    importance: n.Importance.High,
-                    vibration: true,
-                });
-            }
-            const chans = await n.channels().catch(() => []);
-            if (chans.some((c) => enabled.some((k) => c.id === `elan_${k.toLowerCase()}`) && MUTED.has(c.importance))) {
-                status = "muted";
+            for (const k of new Set(items.map((x) => x.key))) {
+                await n.createChannel({ id: `elan_${k}`, name: "Namaz Elan", sound: `elan_${k}`, importance: n.Importance.High, vibration: true });
             }
         }
-
-        const now = Date.now();
-        for (let d = 0; d < DAYS; d++) {
-            const day = new Date();
-            day.setDate(day.getDate() + d);
-            const t = getTimings(city.lat, city.lon, day);
-            for (const [i, k] of NAMES.entries()) {
-                if (!on[k]) continue;
-                const [hh, mm] = t[ANNOUNCE_PRAYERS[k]].split(":").map(Number);
-                const at = new Date(day);
-                at.setHours(hh, mm, 0, 0);
-                if (at.getTime() <= now) continue;
-                const id = `elan_${k.toLowerCase()}`;
-                await n.sendNotification({
-                    id: IDS[d * NAMES.length + i],
-                    title: `${k} ka waqt`,
-                    body: `${k} ka waqt shuru ho gaya hai`,
-                    sound: ios ? `${id}.caf` : id,
-                    ...(ios ? {} : { channelId: id }),
-                    schedule: n.Schedule.at(at, false, true),
-                });
-            }
+        for (const x of items) {
+            const snd = `elan_${x.key}`;
+            await n.sendNotification({
+                id: x.id,
+                title: `${x.name} ka waqt`,
+                body: `${x.name} ka waqt shuru ho gaya hai`,
+                sound: ios ? `${snd}.caf` : snd,
+                ...(ios ? {} : { channelId: snd }),
+                schedule: n.Schedule.at(new Date(x.at), false, true),
+            });
         }
-        return status;
+        return "ok";
     } catch (e) {
         console.warn("[elan] schedule failed", e);
         return "ok";
