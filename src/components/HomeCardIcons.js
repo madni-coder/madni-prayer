@@ -1,6 +1,6 @@
 // Home section-card icons (64×64, drawn in currentColor = the card's --accent).
 const svg = (children) => (
-    <svg viewBox="0 0 64 64" width="64" height="64" overflow="visible" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="hc-icon" viewBox="0 0 64 64" width="64" height="64" overflow="visible" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {children}
     </svg>
 );

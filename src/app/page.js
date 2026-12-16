@@ -23,7 +23,6 @@ import HomeCardIcon from "../components/HomeCardIcons";
 // import AppTitle from "../components/AppTitle.client";
 import DownloadAppBanner from "../components/DownloadAppBanner.client";
 import apiClient from "../lib/apiClient";
-import { tickSound } from "../lib/haptics";
 import HomePrayerWidget from "../components/HomePrayerWidget.client";
 
 // icon is drawn in currentColor = accent (see .home-card in globals.css)
@@ -34,18 +33,18 @@ const sections = [
     { name: "Quran Sharif", href: "/quran", icon: <HomeCardIcon name="quran" />, accent: "#22c55e" },
     { name: "Tasbih Counter", href: "/tasbih", icon: <HomeCardIcon name="tasbih" />, accent: "#22d3ee" },
     { name: "Zikr", href: "/zikr", icon: <HomeCardIcon name="zikr" />, accent: "#fef3c7", glow: "#c8a96a" },
-    { name: "Aelaan Naama", href: "/notice", icon: <Megaphone size={34} />, accent: "#60a5fa", glow: "#4f6bed" },
+    { name: "Aelaan Naama", href: "/notice", icon: <Megaphone size={36} />, accent: "#60a5fa", glow: "#4f6bed" },
     { name: "Islamic Games", href: "/games", icon: <HomeCardIcon name="games" />, accent: "#facc15", glow: "#d99b26" },
-    { name: "Naat Lyrics", href: "/naat", icon: <MdOutlineLyrics size={34} />, accent: "#fcd34d" },
-    { name: "Weekly Rewards", href: "/rewards", icon: <FaGift size={34} />, accent: "#ec4899" },
-    { name: "Events & Programs", href: "/events", icon: <CalendarRange size={34} />, accent: "#f43f5e" },
-    { name: "Raahe Tijarat", href: "/local-stores", icon: <FaStore size={34} />, accent: "#34d399" },
-    { name: "Job Portal", href: "/jobPortal/jobLists", icon: <FaBriefcase size={34} />, accent: "#c084fc" },
-    { name: "Masjid Committee", href: "/committee", icon: <FaUserGroup size={34} />, accent: "#818cf8" },
-    { name: "All Masjids", href: "/masjidLists", icon: <FaMosque size={34} />, accent: "#2dd4bf" },
-    { name: "Contact Us", href: "/contactUs", icon: <FaRegIdBadge size={34} />, accent: "#f59e0b" },
-    { name: "Privacy Policy", href: "/privacy", icon: <FaFileAlt size={34} />, accent: "#94a3b8" },
-    { name: "My Profile", href: "/myProfile", icon: <FaUser size={34} />, accent: "#06b6d4" },
+    { name: "Naat Lyrics", href: "/naat", icon: <MdOutlineLyrics size={36} />, accent: "#fcd34d" },
+    { name: "Weekly Rewards", href: "/rewards", icon: <FaGift size={36} />, accent: "#ec4899" },
+    { name: "Events & Programs", href: "/events", icon: <CalendarRange size={36} />, accent: "#f43f5e" },
+    { name: "Raahe Tijarat", href: "/local-stores", icon: <FaStore size={36} />, accent: "#34d399" },
+    { name: "Job Portal", href: "/jobPortal/jobLists", icon: <FaBriefcase size={36} />, accent: "#c084fc" },
+    { name: "Masjid Committee", href: "/committee", icon: <FaUserGroup size={36} />, accent: "#818cf8" },
+    { name: "All Masjids", href: "/masjidLists", icon: <FaMosque size={36} />, accent: "#2dd4bf" },
+    { name: "Contact Us", href: "/contactUs", icon: <FaRegIdBadge size={36} />, accent: "#f59e0b" },
+    { name: "Privacy Policy", href: "/privacy", icon: <FaFileAlt size={36} />, accent: "#94a3b8" },
+    { name: "My Profile", href: "/myProfile", icon: <FaUser size={36} />, accent: "#06b6d4" },
 ];
 
 // ─── Supabase client (client-side, anon key only) ───────────────────────────
@@ -204,11 +203,11 @@ export default function Home() {
                                 className={"home-card" + (hasUnseen ? " home-card-alert" : "")}
                                 style={{ "--accent": section.accent, "--glow": section.glow || section.accent }}
                                 aria-label={hasUnseen ? `${section.name}, ${unseenCount} new` : undefined}
-                                onTap={tickSound}
                                 onDelayedShow={setShowLoader}
                                 noLoader={section.noLoader}
                             >
                                 <span className="home-card-glow" aria-hidden="true" />
+                                <span className="home-card-shine" aria-hidden="true" />
                                 <span className="home-card-icon">{section.icon}</span>
                                 <span className="home-card-label">{section.name}</span>
                                 {hasUnseen && (

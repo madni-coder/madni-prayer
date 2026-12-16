@@ -21,26 +21,3 @@ export async function haptic(style = "light") {
     } catch (_) { /* non-essential */ }
 }
 
-// Short "tick" click, synthesised with WebAudio (no asset file, works offline and in the WebView).
-let tickCtx;
-export function tickSound() {
-    if (typeof window === "undefined") return;
-    try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        tickCtx ||= new AC();
-        if (tickCtx.state !== "running") tickCtx.resume(); // iOS keeps it suspended until a tap
-        const t = tickCtx.currentTime;
-        const osc = tickCtx.createOscillator();
-        const gain = tickCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(1800, t);
-        osc.frequency.exponentialRampToValueAtTime(900, t + 0.03);
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(0.18, t + 0.002);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-        osc.connect(gain).connect(tickCtx.destination);
-        osc.start(t);
-        osc.stop(t + 0.06);
-    } catch (_) { /* sound is optional */ }
-}
