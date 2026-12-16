@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import PageHeader from "../../components/PageHeader.client";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
+import { Compass } from "lucide-react";
 import { getLocation } from "../../lib/geo";
 
 export default function Qibla() {
@@ -283,7 +284,7 @@ export default function Qibla() {
 
     return (
         <section className="flex flex-col items-center justify-center min-h-[70vh] px-4 animate-fade-in bg-base-100">
-            <PageHeader title="Qibla Direction" onBack={() => router.push("/")} className="self-stretch mt-2 mb-2" />
+            <PageHeader title={<span className="inline-flex items-center gap-2"><Compass className="w-6 h-6 text-secondary" aria-hidden="true" />Qibla Direction</span>} onBack={() => router.push("/")} className="self-stretch mt-2 mb-2" />
             {/* ornament divider */}
             <svg viewBox="0 0 200 12" className="w-48 h-3 mb-6" aria-hidden="true">
                 <line x1="0" y1="6" x2="80" y2="6" stroke="#d4af37" strokeOpacity="0.6" strokeWidth="0.8" />
@@ -307,9 +308,9 @@ export default function Qibla() {
                 <div className="mb-4 text-center">
                     <button
                         onClick={requestPermissionAndStartListening}
-                        className="btn btn-primary btn-lg"
+                        className="btn btn-primary btn-lg gap-2"
                     >
-                        🧭 Enable GPS
+                        <Compass className="w-5 h-5" aria-hidden="true" /> Enable GPS
                     </button>
                     <p className="text-sm mt-2 opacity-70">Tap the button above to activate the Qibla compass</p>
                 </div>

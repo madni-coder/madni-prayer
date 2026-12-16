@@ -28,18 +28,8 @@ const ICONS = {
         <path d="M32 18v14l9 7" />
     </>),
     qibla: svg(<>
-        {/* Islamic compass: ring + ticks, gold Rub el Hizb star, needle pointing at the Kaaba */}
-        <circle cx="32" cy="34" r="26" strokeWidth="3.5" />
-        <path d="M32 8v4M58 34h-4M32 60v-4M6 34h4" strokeWidth="2.5" />
-        <g stroke="#d4af37" strokeWidth="1.6" opacity=".85">
-            <rect x="22" y="24" width="20" height="20" />
-            <rect x="22" y="24" width="20" height="20" transform="rotate(45 32 34)" />
-        </g>
-        <path d="M32 21 36 34H28Z" fill="#f3d98a" stroke="none" />
-        <path d="M28 34h8l-4 13Z" fill="currentColor" stroke="none" />
-        <circle cx="32" cy="34" r="2" fill="#0b0f0d" stroke="none" />
-        <rect x="27" y="10" width="10" height="9" rx="1" fill="#0b0f0d" stroke="#d4af37" strokeWidth="1.2" />
-        <path d="M27 13h10" stroke="#d4af37" strokeWidth="1.4" />
+        <circle cx="32" cy="32" r="24" />
+        <path d="M42.2 21.8 37.1 37.1 21.8 42.2 26.9 26.9Z" fill="currentColor" />
     </>),
     quran: svg(<>
         {/* open Quran on a rehal (X stand), crescent above */}
@@ -59,10 +49,10 @@ const ICONS = {
         <path d="M32 6l1.3 3.7L37 11l-3.7 1.3L32 16l-1.3-3.7L27 11l3.7-1.3Z" fill="#f3d98a" stroke="none" />
     </>),
     tasbih: svg(<>
-        <rect x="18" y="5" width="28" height="54" rx="14" />
-        <rect x="24" y="13" width="16" height="11" rx="3" />
-        <path d="M30 17v3M34 17v3" strokeWidth="2.5" />
-        <circle cx="32" cy="41" r="7.5" fill="currentColor" stroke="none" />
+        <rect x="6" y="5" width="52" height="54" rx="18" />
+        <rect x="15" y="13" width="34" height="13" rx="3" />
+        <path d="M28 17v5M36 17v5" strokeWidth="2.5" />
+        <circle cx="32" cy="42" r="10" fill="currentColor" stroke="none" />
     </>),
     zikr: svg(<g fill="currentColor" stroke="none">
         {beads}
