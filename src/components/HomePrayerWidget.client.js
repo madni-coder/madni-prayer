@@ -77,7 +77,8 @@ function Side({ icon: Icon, color, main, sub, noTruncate }) {
             <span
                 className={`max-w-full text-[12px] font-bold text-white light:text-slate-800 ${noTruncate ? "whitespace-nowrap" : "leading-tight break-normal"}`}
                 // Wrap only between words; shrink the font so the longest word fits the column instead of splitting it.
-                style={noTruncate ? undefined : { fontSize: `min(12px, 100cqw / ${Math.max(...String(main).split(/\s+/).map((w) => w.length)) * 0.62})` }}
+                // noTruncate (the time) never wraps, so the whole string has to fit the column.
+                style={{ fontSize: `min(12px, 100cqw / ${(noTruncate ? String(main).length : Math.max(...String(main).split(/\s+/).map((w) => w.length))) * 0.62})` }}
             >{main}</span>
             {sub && <span className="max-w-full text-[10px] leading-tight font-bold text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.35)] light:text-slate-600 light:drop-shadow-none">{sub}</span>}
         </div>
