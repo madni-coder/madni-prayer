@@ -54,3 +54,7 @@ strip = true
 # (android/ is a verbatim copy of 0.2.2). Drop this when upstream fixes iOS threading.
 [patch.crates-io]
 tauri-plugin-stt = { path = "vendor/tauri-plugin-stt" }
+# iOS launch freeze (0x8BADF00D): 0.4.6's cancel/set_click_listener_active/... were sync commands,
+# so they ran on the main thread and deadlocked with Tauri's "ipc" queue (which waits on main to
+# send a WebView response). Only change: those commands in src/commands.rs are now `async`.
+tauri-plugin-notifications = { path = "vendor/tauri-plugin-notifications" }

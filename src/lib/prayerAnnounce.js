@@ -52,11 +52,16 @@ function upcoming() {
 
 // Reschedules everything from localStorage.
 // Returns "ok" | "denied" (iOS / old Android build: notification permission off, so no sound).
-export async function syncAnnouncements({ ask = false } = {}) {
+export async function syncAnnouncements({ ask = false, toggled = false } = {}) {
     if (!isTauri()) return "ok";
     try {
         const n = await import("@choochmeque/tauri-plugin-notifications-api");
-        await n.cancel(IDS).catch(() => {});
+        const { platform } = await import("@tauri-apps/plugin-os");
+        const ios = platform() === "ios";
+        // iOS store builds <= 10.4.0 run `cancel` on the main thread and can deadlock at launch
+        // (0x8BADF00D). On iOS, re-adding the same id replaces it, so cancel only when the user
+        // changes the toggles, not on every launch.
+        if (!ios || toggled) await n.cancel(IDS).catch(() => {});
         const items = upcoming();
 
         // Android 10.2.0+: native alarm plays the clip itself, no notification needed
@@ -75,8 +80,6 @@ export async function syncAnnouncements({ ask = false } = {}) {
         if (!granted && ask) granted = (await n.requestPermission()) === "granted";
         if (!granted) return "denied";
 
-        const { platform } = await import("@tauri-apps/plugin-os");
-        const ios = platform() === "ios";
         if (!ios) {
             for (const k of new Set(items.map((x) => x.key))) {
                 await n.createChannel({ id: `elan_${k}`, name: "Namaz Elan", sound: `elan_${k}`, importance: n.Importance.High, vibration: true });

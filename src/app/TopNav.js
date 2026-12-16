@@ -230,10 +230,9 @@ export default function TopNav() {
         <motion.nav
             ref={navRef}
             initial={false}
-            // flap: hinges on the top edge, folds up out of view and drops back down
-            style={{ transformOrigin: "top center", transformPerspective: 800 }}
-            animate={{ rotateX: navHidden ? -90 : 0, opacity: navHidden ? 0 : 1 }}
-            transition={{ type: "spring", stiffness: 180, damping: 14, mass: 0.8 }}
+            // slow, smooth slide up + fade out; slides back down on scroll up
+            animate={{ y: navHidden ? "-100%" : "0%", opacity: navHidden ? 0 : 1 }}
+            transition={{ duration: navHidden ? 0.9 : 0.6, ease: [0.4, 0, 0.2, 1] }}
             data-app-top-nav
             className="rh-nav-3d fixed top-0 inset-x-0 z-50 rounded-b-3xl"
         >

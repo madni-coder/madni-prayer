@@ -168,7 +168,7 @@ export default function PrayerTimesPage() {
         saveAnnounce(next);
         setAnnounce(next);
         setShowAnnounceTip(!!next[name]);
-        setAnnounceStatus(await syncAnnouncements({ ask: next[name] }));
+        setAnnounceStatus(await syncAnnouncements({ ask: next[name], toggled: true }));
     };
 
     useEffect(() => {
