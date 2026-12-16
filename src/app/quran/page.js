@@ -84,6 +84,20 @@ async function getSurahPdf(surahName) {
 
 // Kanzul helper removed — use server API to resolve file and debug access
 
+// First page revealed when a book's cover swings open: gilt frame, title cartouche, bismillah, text lines.
+function BookPage({ title, loading = false }) {
+    return (
+        <span className="para-book-pages" aria-hidden="true">
+            <span className="para-book-page">
+                <span className="para-book-page-head" dir="rtl">{title}</span>
+                <span className="para-book-bismillah" dir="rtl">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</span>
+                <span className="para-book-lines" />
+                {loading && <span className="loading loading-spinner loading-sm text-primary para-book-spinner" />}
+            </span>
+        </span>
+    );
+}
+
 export default function Page() {
     const [search, setSearch] = useState("");
     const [view, setView] = useState("para"); // "para" is now default
@@ -96,7 +110,9 @@ export default function Page() {
     const [currentObjectUrl, setCurrentObjectUrl] = useState(null);
     const [kanzulLoading, setKanzulLoading] = useState(false);
     const [isLight, setIsLight] = useState(false);
-    const [openingPara, setOpeningPara] = useState(null); // para whose cover is mid "open book" animation
+    const [openingPara, setOpeningPara] = useState(null); // book whose cover is open (stays open while reading)
+    const [readerOrigin, setReaderOrigin] = useState("50% 50%"); // reader grows out of the tapped book
+    const [snapBooks, setSnapBooks] = useState(false); // close the book instantly when the reader closes
     const router = useRouter();
 
     // Theme note: allow user to record how many para they completed
@@ -104,6 +120,35 @@ export default function Page() {
     const [completedPara, setCompletedPara] = useState("");
     const [noteSavedAt, setNoteSavedAt] = useState(null);
     const [noteHistory, setNoteHistory] = useState([]);
+
+    // reader closed → shut the open book with no animation (it shouldn't visibly close)
+    useEffect(() => {
+        if (showReader || !openingPara) return;
+        setSnapBooks(true);
+        setOpeningPara(null);
+        const id = setTimeout(() => setSnapBooks(false), 60);
+        return () => clearTimeout(id);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [showReader]);
+
+    // tap a book: cover swings open, then the reader/loader grows out of its first page
+    const openBook = (e, key, open) => {
+        if (openingPara || kanzulLoading) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        setReaderOrigin(`${Math.round(r.left + r.width * 0.55)}px ${Math.round(r.top + r.height / 2)}px`);
+        setOpeningPara(key);
+        setTimeout(async () => {
+            let ok = false;
+            try { ok = await open(); } catch { /* handled inside open() */ }
+            if (!ok) setOpeningPara(null);
+        }, 650);
+    };
+
+    // warm pdf.js while the user browses, so opening a book doesn't wait on parsing it
+    useEffect(() => {
+        const id = setTimeout(() => import(/* webpackIgnore: true */ "/pdfjs/pdf.min.mjs").catch(() => {}), 1500);
+        return () => clearTimeout(id);
+    }, []);
 
     useEffect(() => {
         try {
@@ -266,7 +311,7 @@ export default function Page() {
             const file = files.find((f) => f.id === p.number);
             if (!file) {
                 console.error('Para file not found:', p.number);
-                return;
+                return false;
             }
             url = `/api/pdf-proxy?url=${encodeURIComponent(file.fileUrl)}`;
         }
@@ -275,6 +320,7 @@ export default function Page() {
         setCurrentTitle(`Para ${p.number}`);
         setReaderUrl(url);
         setShowReader(true);
+        return true;
     };
 
     const openKanzul = async () => {
@@ -300,7 +346,7 @@ export default function Page() {
                         setCurrentTitle('Kanzul Imaan');
                         setReaderUrl(objUrl);
                         setShowReader(true);
-                        return;
+                        return true;
                     }
                 } catch (e) {
                     console.warn("Failed to parse saved Kanzul Imaan PDF", e);
@@ -322,9 +368,11 @@ export default function Page() {
             setCurrentTitle('Kanzul Imaan');
             setReaderUrl(proxied);
             setShowReader(true);
+            return true;
         } catch (err) {
             console.error('Failed to open Kanzul Imaan', err);
             alert(err.message || 'Failed to open Kanzul Imaan PDF');
+            return false;
         } finally {
             setKanzulLoading(false);
         }
@@ -420,9 +468,9 @@ export default function Page() {
                 </div>
                 <div
                     className={
-                        view === "para"
+                        (view === "para"
                             ? "grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-5"
-                            : "grid grid-cols-1 sm:grid-cols-2 gap-3"
+                            : "grid grid-cols-1 sm:grid-cols-2 gap-3") + (snapBooks ? " para-books-snap" : "")
                     }
                 >
                     {view === "surah" ? (
@@ -466,17 +514,11 @@ export default function Page() {
                                     key={p.number}
                                     className={"para-book" + (openingPara === p.number ? " is-opening" : "")}
                                     aria-label={`Para ${p.number}`}
-                                    onClick={() => {
-                                        if (openingPara) return;
-                                        setOpeningPara(p.number);
-                                        // let the cover swing open, then show the reader
-                                        setTimeout(() => { openReader(p); setOpeningPara(null); }, 600);
-                                    }}
+                                    onClick={(e) => openBook(e, p.number, () => openReader(p))}
                                 >
-                                    <span className="para-book-pages" aria-hidden="true">
-                                        {openingPara === p.number && <span className="loading loading-spinner loading-md text-primary" />}
-                                    </span>
+                                    <BookPage title={p.arabic} />
                                     <span className="para-book-cover">
+                                        <span className="para-book-inside" aria-hidden="true" />
                                         <span className="para-book-num">{p.number}</span>
                                         <span className="para-book-title" dir="rtl">{p.arabic}</span>
                                         <span className="para-book-name">{p.name}</span>
@@ -490,18 +532,11 @@ export default function Page() {
                                 type="button"
                                 className={"para-book para-book-lg" + (openingPara === "kanzul" ? " is-opening" : "")}
                                 aria-label="Open Kanzul Imaan"
-                                onClick={() => {
-                                    if (openingPara || kanzulLoading) return;
-                                    setOpeningPara("kanzul");
-                                    setTimeout(async () => {
-                                        try { await openKanzul(); } finally { setOpeningPara(null); }
-                                    }, 600);
-                                }}
+                                onClick={(e) => openBook(e, "kanzul", openKanzul)}
                             >
-                                <span className="para-book-pages" aria-hidden="true">
-                                    {(openingPara === "kanzul" || kanzulLoading) && <span className="loading loading-spinner loading-md text-primary" />}
-                                </span>
+                                <BookPage title="کنز الایمان" loading={kanzulLoading} />
                                 <span className="para-book-cover">
+                                    <span className="para-book-inside" aria-hidden="true" />
                                     <span className="para-book-title" dir="rtl">کنز الایمان</span>
                                     <span className="para-book-label">KANZUL IMAAN</span>
                                 </span>
@@ -519,7 +554,7 @@ export default function Page() {
 
                 {/* In-app full-window reader modal (mobile/tablet/web responsive) */}
                 {showReader && (
-                    <div className="fixed inset-0 z-[120] bg-base-100 light:bg-[#faf6ea]">
+                    <div className="fixed inset-0 z-[120] bg-base-100 light:bg-[#faf6ea] rh-reader-in" style={{ transformOrigin: readerOrigin }}>
                         <div className="flex flex-col h-screen w-screen">
                             <header className="flex items-center justify-between px-3 pb-3 bg-base-100 light:bg-[#faf6ea] border-b border-primary/20 light:border-black/10" style={{ paddingTop: "max(2.75rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))" }}>
                                 <div className="flex-1 min-w-0 mr-3">

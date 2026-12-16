@@ -11,7 +11,7 @@ const QuranLoader = ({
 
     return (
         <div className="fixed inset-0 z-[150] bg-base-100 light:bg-base-200 flex items-center justify-center">
-            <div className="p-8 max-w-sm w-full mx-4">
+            <div className="p-8 max-w-sm w-full mx-4 rh-fade-up">
                 {/* Islamic Pattern Decoration */}
                 <div className="flex justify-center mb-6">
                     <div className="relative">

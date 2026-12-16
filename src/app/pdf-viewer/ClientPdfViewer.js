@@ -22,7 +22,11 @@ async function renderInkMask(page) {
         d[i] = d[i + 1] = d[i + 2] = 0;
     }
     ctx.putImageData(img, 0, 0);
-    return canvas.toDataURL("image/png");
+    // toBlob encodes off the main thread and yields a short blob: URL. A multi-MB
+    // data: URL froze the WebView (sync encode + huge style strings on every re-render).
+    const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+    canvas.width = canvas.height = 0; // free the backing store now
+    return URL.createObjectURL(blob);
 }
 
 // Para/Surah PDFs are small and bundled → render every page up front.
@@ -57,6 +61,12 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
     const pageRefsRef = useRef({});
     const renderedPagesRef = useRef(new Set());
     const scrollContainerRef = useRef(null);
+    const blobUrlsRef = useRef([]); // page masks, revoked when the PDF changes / viewer closes
+    const mask = async (page) => {
+        const u = await renderInkMask(page);
+        blobUrlsRef.current.push(u);
+        return u;
+    };
 
     // Re-center horizontal scroll whenever zoom changes so
     // the page stays in the middle, not shifted to the right.
@@ -157,7 +167,7 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
                 const done = new Set();
                 const renderInto = async (i) => {
                     try {
-                        pageArray[i - 1] = await renderInkMask(await pdf.getPage(i));
+                        pageArray[i - 1] = await mask(await pdf.getPage(i));
                         done.add(i);
                     } catch (pe) {
                         console.error(`Error rendering page ${i}:`, pe);
@@ -181,6 +191,8 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
                 // memory). Huge PDFs (Kanzul Imaan) stay lazy via the observer below.
                 if (totalPagesCount <= EAGER_MAX_PAGES) {
                     for (let i = initialCount + 1; i <= totalPagesCount; i++) {
+                        await new Promise((r) => setTimeout(r, 30)); // let taps/scroll through between pages
+                        if (cancelled) return;
                         await renderInto(i);
                         if (cancelled) return;
                         setPages([...pageArray]);
@@ -196,7 +208,11 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
         }
 
         loadPdf();
-        return () => { cancelled = true; };
+        return () => {
+            cancelled = true;
+            blobUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+            blobUrlsRef.current = [];
+        };
     }, [url, retryKey]);
 
     // ── Lazy page rendering ────────────────────────────────────────────────────
@@ -204,7 +220,7 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
         async (pageNum) => {
             if (!pdfDoc || renderedPagesRef.current.has(pageNum)) return;
             try {
-                const dataUrl = await renderInkMask(await pdfDoc.getPage(pageNum));
+                const dataUrl = await mask(await pdfDoc.getPage(pageNum));
                 setPages((prev) => {
                     const n = [...prev];
                     n[pageNum - 1] = dataUrl;
@@ -256,9 +272,12 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
         );
     }
 
-    // zoom is applied as image width so layout reflows naturally — no page overlap
-    const imageWidth = `${Math.round(zoom * 100)}%`;
+    // zoom is applied as image width so layout reflows naturally — no page overlap.
+    // On web/tablet the page is capped at a book-like width instead of stretching edge to edge.
+    const PAGE_MAX = 820;
     const isZoomed = zoom > 1.01;
+    const imageWidth = `min(${Math.min(zoom, 1) * 100}%, ${Math.round(PAGE_MAX * zoom)}px)`;
+    const scrollWidth = `min(${Math.round(zoom * 100)}%, ${Math.round(PAGE_MAX * zoom)}px)`;
 
     return (
         <div
@@ -363,7 +382,7 @@ export default function ClientPdfViewer({ file: fileProp, zoom = 1 }) {
                             flexDirection: "column",
                             alignItems: "center",
                             padding: "8px 0 24px",
-                            minWidth: isZoomed ? imageWidth : "100%",
+                            minWidth: isZoomed ? scrollWidth : "100%",
                         }}
                     >
                         {pages.map((dataUrl, idx) => (

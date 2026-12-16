@@ -1287,8 +1287,79 @@ html.rh-intro-seen .rh-intro { display: none; }
 .para-book.is-opening .para-book-cover {
     transform: rotateY(-165deg) !important;
     box-shadow: none;
-    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
 }
+/* the cover is a 3D slab: front face = foil cover, back face = endpaper seen once it swings open */
+.para-book-cover { transform-style: preserve-3d; }
+.para-book-cover > *, .para-book-cover::before, .para-book-cover::after { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.para-book-inside {
+    position: absolute;
+    inset: 0;
+    border-radius: 4px 12px 12px 4px;
+    transform: rotateY(180deg) translateZ(1px);
+    background:
+        radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--foil) 35%, transparent) 0 1.5px, transparent 2px) 0 0 / 12px 12px,
+        linear-gradient(210deg, var(--cover-b), var(--spine));
+    box-shadow: inset 0 0 0 5px var(--cover-b), inset 0 0 0 6px color-mix(in oklab, var(--foil) 55%, transparent);
+}
+/* the first page */
+.para-book-page {
+    position: absolute;
+    inset: 6px 7px 6px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 7px 8px;
+    border: 2px solid #b8932f;
+    outline: 1px solid color-mix(in oklab, var(--color-primary) 55%, black);
+    outline-offset: -5px;
+    border-radius: 3px;
+    color: #1e2b22;
+    overflow: hidden;
+}
+.para-book-page-head {
+    max-width: 100%;
+    padding: 1px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #fff8dc;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--color-primary) 60%, black), color-mix(in oklab, var(--color-primary) 40%, black));
+    border: 1px solid #b8932f;
+    border-radius: 999px;
+}
+.para-book-bismillah { font-size: 10px; font-weight: 700; line-height: 1.6; text-align: center; color: color-mix(in oklab, var(--color-primary) 45%, black); }
+/* lines of script: ruled bars broken into "words" by a mask */
+.para-book-lines {
+    flex: 1;
+    width: 100%;
+    background: repeating-linear-gradient(180deg, transparent 0 5px, rgb(30 43 34 / 0.6) 5px 7px, transparent 7px 9px);
+    -webkit-mask-image: repeating-linear-gradient(270deg, #000 0 17px, transparent 17px 20px, #000 20px 29px, transparent 29px 31px, #000 31px 44px, transparent 44px 47px);
+    mask-image: repeating-linear-gradient(270deg, #000 0 17px, transparent 17px 20px, #000 20px 29px, transparent 29px 31px, #000 31px 44px, transparent 44px 47px);
+}
+.para-book-spinner { position: absolute; bottom: 10px; }
+.para-book-lg .para-book-page-head { font-size: 15px; }
+.para-book-lg .para-book-bismillah { font-size: 14px; }
+/* light: ivory endpaper with emerald dots, warm paper instead of stark white */
+[data-theme=rh-light] .para-book { --page: #fffaf0; }
+[data-theme=rh-light] .para-book-inside {
+    background:
+        radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--color-primary) 40%, transparent) 0 1.5px, transparent 2px) 0 0 / 12px 12px,
+        linear-gradient(210deg, #f6efdc, #e9dfc3);
+    box-shadow: inset 0 0 0 5px #f6efdc, inset 0 0 0 6px color-mix(in oklab, var(--color-primary) 45%, transparent);
+}
+[data-theme=rh-light] .para-book-page { border-color: #c9a646; }
+/* book → reader: the reader grows out of the opened book, loader content fades up after it */
+@keyframes rh-reader-in { from { opacity: 0; transform: scale(0.06); border-radius: 40px; } 35% { opacity: 1; } to { opacity: 1; transform: none; border-radius: 0; } }
+.para-books-snap .para-book-cover { transition: none !important; }
+@keyframes rh-fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.rh-reader-in { animation: rh-reader-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); overflow: hidden; }
+.rh-fade-up { animation: rh-fade-up 0.5s ease-out 0.2s both; }
+@media (prefers-reduced-motion: reduce) { .rh-reader-in, .rh-fade-up { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .para-book.is-opening .para-book-cover { transform: none !important; } }
 .para-book-lg { width: min(62vw, 230px); }
 .para-book-lg .para-book-title { font-size: 34px; }
