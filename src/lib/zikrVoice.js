@@ -137,8 +137,8 @@ async function startNative(lang, counter, onText, onMic, gate) {
         // Older app binaries don't have the plugin (an OTA bundle can still reach them).
         throw new Error(/not found|unknown|plugin/i.test(String(e?.message || e)) ? "Voice game ke liye app update karein" : e?.message || "Voice not available");
     }
-    const perm = await stt.requestPermission();
-    if (perm.microphone !== "granted") throw new Error("Microphone permission dijiye");
+    const mic = /Android/i.test(navigator.userAgent) ? await androidMicPermission(stt) : (await stt.requestPermission()).microphone;
+    if (mic !== "granted") throw new Error("Microphone permission dijiye (Settings → Apps → Raahe Hidayat → Permissions)");
 
     let seg = 0;
     let running = true;
@@ -217,6 +217,27 @@ async function startNative(lang, counter, onText, onMic, gate) {
         stt.stopListening().catch(() => {}).then(restart);
     };
     return stop;
+}
+
+// Android: the plugin's requestPermission never resolves after the system dialog (its result
+// callback isn't wired up), which hung the game on first install. So fire it without awaiting and
+// poll checkPermission until the answer changes. Statuses: granted | denied (can ask again) |
+// unknown (never asked, or "don't ask again").
+async function androidMicPermission(stt) {
+    const before = (await stt.checkPermission()).microphone;
+    if (before === "granted") return before;
+    const KEY = "zikr_mic_asked";
+    const asked = localStorage.getItem(KEY);
+    localStorage.setItem(KEY, "1");
+    stt.requestPermission().catch(() => {});
+    // "unknown" after an earlier ask = permanently denied: no dialog shows, so don't wait long.
+    const tries = asked && before === "unknown" ? 4 : 120; // ×500 ms
+    for (let i = 0; i < tries; i++) {
+        await new Promise((r) => setTimeout(r, 500));
+        const now = (await stt.checkPermission()).microphone;
+        if (now !== before) return now;
+    }
+    return before;
 }
 
 function startWeb(lang, counter, onText, onMic, gate) {
