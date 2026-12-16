@@ -421,7 +421,7 @@ export default function Page() {
                 <div
                     className={
                         view === "para"
-                            ? "grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-4"
+                            ? "grid grid-cols-3 sm:grid-cols-5 gap-x-3 gap-y-5"
                             : "grid grid-cols-1 sm:grid-cols-2 gap-3"
                     }
                 >
@@ -485,23 +485,26 @@ export default function Page() {
                             );
                         })
                     ) : (
-                        <div className="col-span-2 sm:col-span-4 flex justify-center">
+                        <div className="col-span-2 sm:col-span-4 flex justify-center pt-2">
                             <button
-                                className={`btn btn-primary ${kanzulLoading ? 'opacity-70 pointer-events-none' : ''}`}
-                                onClick={openKanzul}
-                                disabled={kanzulLoading}
+                                type="button"
+                                className={"para-book para-book-lg" + (openingPara === "kanzul" ? " is-opening" : "")}
+                                aria-label="Open Kanzul Imaan"
+                                onClick={() => {
+                                    if (openingPara || kanzulLoading) return;
+                                    setOpeningPara("kanzul");
+                                    setTimeout(async () => {
+                                        try { await openKanzul(); } finally { setOpeningPara(null); }
+                                    }, 600);
+                                }}
                             >
-                                {kanzulLoading ? (
-                                    <span className="flex items-center gap-2">
-                                        <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-                                        </svg>
-                                        <span>Opening...</span>
-                                    </span>
-                                ) : (
-                                    'Open Kanzul Imaan'
-                                )}
+                                <span className="para-book-pages" aria-hidden="true">
+                                    {(openingPara === "kanzul" || kanzulLoading) && <span className="loading loading-spinner loading-md text-primary" />}
+                                </span>
+                                <span className="para-book-cover">
+                                    <span className="para-book-title" dir="rtl">کنز الایمان</span>
+                                    <span className="para-book-label">KANZUL IMAAN</span>
+                                </span>
                             </button>
                         </div>
                     )}
