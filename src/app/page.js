@@ -5,10 +5,6 @@ import { createClient } from "@supabase/supabase-js";
 import CardLink from "../components/CardLink.client";
 import RhLoader from "../components/RhLoader.client";
 import {
-    FaQuran,
-    FaPeopleArrows,
-    FaClock,
-    FaRegCompass,
     FaGift,
     FaUser,
     FaStore,
@@ -16,151 +12,40 @@ import {
     FaRegIdBadge,
     FaMosque,
     FaFileAlt,
-    FaPuzzlePiece,
 } from "react-icons/fa";
 import { FaUserGroup } from 'react-icons/fa6'
 import { MdOutlineLyrics } from "react-icons/md";
-import { Megaphone, UsersRound, CalendarRange } from "lucide-react";
+import { Megaphone, CalendarRange } from "lucide-react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import TasbihSvgIcon from "../components/TasbihSvgIcon";
+import HomeCardIcon from "../components/HomeCardIcons";
 // import AppTitle from "../components/AppTitle.client";
 import DownloadAppBanner from "../components/DownloadAppBanner.client";
 import apiClient from "../lib/apiClient";
+import { tickSound } from "../lib/haptics";
 import HomePrayerWidget from "../components/HomePrayerWidget.client";
 
+// icon is drawn in currentColor = accent (see .home-card in globals.css)
 const sections = [
-    {
-        name: "Jama'at Times",
-        href: "/jamat-times",
-        noLoader: true, // opens straight away; the logo loader looked like the intro
-        icon: <FaPeopleArrows className="text-4xl lg:text-5xl text-pink-500 drop-shadow-[0_0_15px_rgba(236,72,153,0.5)]" />,
-        accent: '#ec4899',
-    },
-    {
-        name: "Prayer Times",
-        href: "/prayer-times",
-        icon: <FaClock className="text-4xl lg:text-5xl text-yellow-500 drop-shadow-[0_0_15px_rgba(234,179,8,0.5)]" />,
-        accent: '#f59e0b',
-    },
-
-
-    {
-        name: "Qibla Finder",
-        href: "/qibla",
-        icon: <FaRegCompass className="text-4xl lg:text-5xl text-blue-400 drop-shadow-[0_0_15px_rgba(96,165,250,0.5)]" />,
-        accent: '#60a5fa',
-    },
-    {
-        name: "Quran Sharif",
-        href: "/quran",
-        icon: <FaQuran className="text-4xl lg:text-5xl text-green-400 drop-shadow-[0_0_15px_rgba(74,222,128,0.5)]" />,
-        accent: '#4ade80',
-    },
-    {
-        name: "Tasbih Counter",
-        href: "/tasbih",
-        icon: <div className="drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]"><TasbihSvgIcon className="w-12 h-12 lg:w-16 lg:h-16" /></div>,
-        accent: '#06b6d4',
-    },
-    {
-        name: "Zikr",
-        href: "/zikr",
-        icon: (
-            <img src="/iconZikr.png" alt="Zikr" className="w-8 h-8 lg:w-14 lg:h-14 object-contain bg-white rounded-full p-1 drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]" />
-        ),
-        accent: '#ffffff',
-    },
-    {
-        name: "Aelaan Naama",
-        href: "/notice",
-        icon: <Megaphone className="text-4xl lg:text-5xl text-blue-400 drop-shadow-[0_0_15px_rgba(96,165,250,0.5)]" />,
-        accent: '#60a5fa',
-    },
-    {
-        name: "Islamic Games",
-        href: "/games",
-        icon: <FaPuzzlePiece className="text-4xl lg:text-5xl text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]" />,
-        accent: '#facc15',
-    },
-    {
-        name: "Naat Lyrics",
-        href: "/naat",
-        icon: <MdOutlineLyrics className="text-4xl lg:text-5xl text-amber-300 drop-shadow-[0_0_15px_rgba(252,211,77,0.5)]" />,
-        accent: '#fcd34d',
-    },
-    {
-        name: "Weekly Rewards",
-        href: "/rewards",
-        icon: <FaGift className="text-4xl lg:text-5xl text-pink-500 drop-shadow-[0_0_15px_rgba(236,72,153,0.5)]" />,
-        accent: '#ec4899',
-    },
-    {
-        name: "Events & Programs",
-        href: "/events",
-        icon: (
-            <CalendarRange className="text-4xl lg:text-5xl text-rose-500 drop-shadow-[0_0_15px_rgba(244,63,94,0.5)]" />
-        ),
-        accent: '#f43f5e',
-    },
-    {
-        name: "Raahe Tijarat",
-        href: "/local-stores",
-        icon: (
-            <FaStore className="text-4xl lg:text-5xl text-emerald-400 drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]" />
-        ),
-        accent: '#34d399',
-    },
-    {
-        name: "Job Portal",
-        href: "/jobPortal/jobLists",
-        icon: (
-            <FaBriefcase className="text-4xl lg:text-5xl text-purple-400 drop-shadow-[0_0_15px_rgba(192,132,252,0.5)]" />
-        ),
-        accent: '#c084fc',
-    },
-    {
-        name: "Masjid Committee",
-        href: "/committee",
-        icon: (
-            <FaUserGroup className="text-4xl lg:text-5xl text-indigo-400 drop-shadow-[0_0_15px_rgba(129,140,248,0.5)]" />
-        ),
-        accent: '#818cf8',
-    },
-    {
-        name: "All Masjids",
-        href: "/masjidLists",
-        icon: (
-            <FaMosque className="text-4xl lg:text-5xl text-teal-400 drop-shadow-[0_0_15px_rgba(45,212,191,0.5)]" />
-        ),
-        accent: '#2dd4bf',
-    },
-    {
-        name: "Contact Us",
-        href: "/contactUs",
-        icon: (
-            <FaRegIdBadge className="text-4xl lg:text-5xl text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]" />
-        ),
-        accent: '#f59e0b',
-    },
-
-    {
-        name: "Privacy Policy",
-        href: "/privacy",
-        icon: (
-            <FaFileAlt className="text-4xl lg:text-5xl text-slate-400 drop-shadow-[0_0_15px_rgba(148,163,184,0.5)]" />
-        ),
-        accent: '#94a3b8',
-    },
-    {
-        name: "My Profile",
-        href: "/myProfile",
-        icon: (
-            <FaUser className="text-4xl lg:text-5xl text-cyan-500 drop-shadow-[0_0_15px_rgba(6,182,212,0.5)]" />
-        ),
-        accent: '#06b6d4',
-    }
+    { name: "Jama'at Times", href: "/jamat-times", icon: <HomeCardIcon name="jamaat" />, accent: "#f43f9e", noLoader: true /* opens straight away; the logo loader looked like the intro */ },
+    { name: "Prayer Times", href: "/prayer-times", icon: <HomeCardIcon name="clock" />, accent: "#facc15", glow: "#d99b26" },
+    { name: "Qibla Finder", href: "/qibla", icon: <HomeCardIcon name="qibla" />, accent: "#60a5fa", glow: "#4f6bed" },
+    { name: "Quran Sharif", href: "/quran", icon: <HomeCardIcon name="quran" />, accent: "#22c55e" },
+    { name: "Tasbih Counter", href: "/tasbih", icon: <HomeCardIcon name="tasbih" />, accent: "#22d3ee" },
+    { name: "Zikr", href: "/zikr", icon: <HomeCardIcon name="zikr" />, accent: "#fef3c7", glow: "#c8a96a" },
+    { name: "Aelaan Naama", href: "/notice", icon: <Megaphone size={34} />, accent: "#60a5fa", glow: "#4f6bed" },
+    { name: "Islamic Games", href: "/games", icon: <HomeCardIcon name="games" />, accent: "#facc15", glow: "#d99b26" },
+    { name: "Naat Lyrics", href: "/naat", icon: <MdOutlineLyrics size={34} />, accent: "#fcd34d" },
+    { name: "Weekly Rewards", href: "/rewards", icon: <FaGift size={34} />, accent: "#ec4899" },
+    { name: "Events & Programs", href: "/events", icon: <CalendarRange size={34} />, accent: "#f43f5e" },
+    { name: "Raahe Tijarat", href: "/local-stores", icon: <FaStore size={34} />, accent: "#34d399" },
+    { name: "Job Portal", href: "/jobPortal/jobLists", icon: <FaBriefcase size={34} />, accent: "#c084fc" },
+    { name: "Masjid Committee", href: "/committee", icon: <FaUserGroup size={34} />, accent: "#818cf8" },
+    { name: "All Masjids", href: "/masjidLists", icon: <FaMosque size={34} />, accent: "#2dd4bf" },
+    { name: "Contact Us", href: "/contactUs", icon: <FaRegIdBadge size={34} />, accent: "#f59e0b" },
+    { name: "Privacy Policy", href: "/privacy", icon: <FaFileAlt size={34} />, accent: "#94a3b8" },
+    { name: "My Profile", href: "/myProfile", icon: <FaUser size={34} />, accent: "#06b6d4" },
 ];
 
 // ─── Supabase client (client-side, anon key only) ───────────────────────────
@@ -304,31 +189,9 @@ export default function Home() {
 
             <HomePrayerWidget onDelayedShow={setShowLoader} />
 
-            <div className="mt-5 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 w-full max-w-7xl relative z-15 px-0 sm:px-4">
+            <div className="mt-5 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 w-full max-w-7xl relative z-15 px-[18px] sm:px-4">
                 {(showAll ? sections : sections.slice(0, 8)).map((section, idx) => {
-                    const isNotice = section.href === "/notice";
-
-                    // Card container using header's glowing frosted-glass styling
-                    const baseClass =
-                        "group relative flex flex-col items-center justify-center gap-3 sm:gap-4 p-4 sm:p-6 rounded-3xl " +
-                        "bg-gradient-to-b from-[#0b2540]/30 via-[#072033]/25 to-[#04121a]/30 backdrop-blur-sm " +
-                        "border border-white/[0.04] " +
-                        "shadow-[0_12px_30px_rgba(2,6,23,0.6),inset_0_1px_0_rgba(255,255,255,0.02)] " +
-                        "hover:shadow-[0_16px_40px_rgba(2,6,23,0.7),inset_0_1px_0_rgba(255,255,255,0.03)] " +
-                        "active:shadow-[0_6px_16px_rgba(0,0,0,0.8),inset_4px_4px_10px_rgba(0,0,0,0.5)] " +
-                        // only animate transform (cheap, GPU): transition-all re-painted the blurred shadows every frame on tap
-                        "transform transition-transform duration-150 ease-out active:filter-none " +
-                        "hover:-translate-y-2 hover:scale-[1.03] active:translate-y-1 active:scale-95 " +
-                        "h-[140px] sm:h-[180px] w-full overflow-hidden " +
-                        // light mode: plain white card, soft shadow
-                        "light:bg-none light:bg-white light:backdrop-blur-none light:border-slate-200/80 " +
-                        "light:shadow-[0_8px_24px_rgba(15,23,42,0.07)] light:hover:shadow-[0_14px_32px_rgba(15,23,42,0.11)] " +
-                        "light:active:shadow-[0_3px_10px_rgba(15,23,42,0.08)]";
-
-                    const noticeHighlight = isNotice && unseenCount > 0
-                        ? " ring-2 ring-rh-gold/70 shadow-[0_0_20px_rgba(212,175,55,0.35)]"
-                        : "";
-
+                    const hasUnseen = section.href === "/notice" && unseenCount > 0;
                     return (
                         <motion.div
                             key={section.name}
@@ -336,57 +199,22 @@ export default function Home() {
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             transition={{ duration: 0.4, delay: idx >= 8 ? (idx - 8) * 0.05 : 0, ease: "easeOut" }}
                         >
-                        <CardLink
-                            href={section.href}
-                            className={baseClass + noticeHighlight}
-                            onDelayedShow={setShowLoader}
-                            noLoader={section.noLoader}
-                        >
-                            {/* Inner Glass Highlights Wrapper */}
-                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-3xl" style={{ backgroundImage: 'radial-gradient(circle at 50% 0%, rgba(255,255,255,0.1) 0%, transparent 60%)' }} />
-
-                            {/* Notification Badge */}
-                            {isNotice && unseenCount > 0 && (
-                                <div className="absolute top-2 right-2 sm:top-3 sm:right-3 z-30">
-                                    <span className="flex items-center justify-center bg-gradient-to-br from-red-500 to-red-700 text-white font-bold text-xs sm:text-sm py-1 px-2.5 rounded-full border-2 border-rh-surface light:border-white shadow-[0_4px_8px_rgba(239,68,68,0.6)] animate-pulse">
-                                        {unseenCount > 3 ? "3+" : unseenCount}
-                                    </span>
-                                </div>
-                            )}
-
-                            {/* Elevated Icon Container (transparent glass) */}
-                            <div className="relative z-20 flex-shrink-0 p-4 sm:p-5 w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-white/10 backdrop-blur-[14px] border border-white/[0.08] shadow-[inset_2px_2px_10px_rgba(0,0,0,0.5),inset_-1px_-1px_6px_rgba(255,255,255,0.08),0_12px_28px_rgba(0,0,0,0.65)] light:bg-[#eef1f4] light:border-white light:shadow-[inset_0_2px_6px_rgba(15,23,42,0.06),0_6px_14px_rgba(15,23,42,0.10)] transition-all duration-300 group-hover:-translate-y-1 flex items-center justify-center overflow-hidden">
-                                {/* clear glass gradient with subtle reflections */}
-                                <div className="absolute inset-0 rounded-xl pointer-events-none light:hidden" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.01) 50%, rgba(0,0,0,0.15) 100%)' }} />
-                                {/* glass corner reflection */}
-                                <div className="absolute -top-6 -left-6 w-28 h-28 rounded-full opacity-12 pointer-events-none light:hidden" style={{ background: 'radial-gradient(circle at 20% 20%, rgba(255,255,255,0.2), rgba(255,255,255,0.05) 30%, transparent 55%)' }} />
-                                {/* glass highlight bar */}
-                                <div className="absolute top-1.5 left-3 right-3 h-0.5 rounded-full opacity-20 bg-white/80 blur-[2px] pointer-events-none light:hidden" />
-
-                                <div className="relative z-10 transform transition-transform duration-300 group-hover:scale-110">
-                                    {section.icon}
-                                </div>
-
-                                {section.accent && (
-                                    <div className="absolute inset-0 flex items-end justify-center pointer-events-none">
-                                        <div
-                                            className={`rounded-full h-[3px] w-16 sm:w-12 mb-2 ${section.accent === "#ffffff" ? "light:!bg-slate-400" : ""}`}
-                                            style={{
-                                                background: section.accent,
-                                                boxShadow: `0 6px 12px ${section.accent}22`,
-                                                opacity: 0.95,
-                                            }}
-                                        />
-                                    </div>
+                            <CardLink
+                                href={section.href}
+                                className={"home-card" + (hasUnseen ? " home-card-alert" : "")}
+                                style={{ "--accent": section.accent, "--glow": section.glow || section.accent }}
+                                aria-label={hasUnseen ? `${section.name}, ${unseenCount} new` : undefined}
+                                onTap={tickSound}
+                                onDelayedShow={setShowLoader}
+                                noLoader={section.noLoader}
+                            >
+                                <span className="home-card-glow" aria-hidden="true" />
+                                <span className="home-card-icon">{section.icon}</span>
+                                <span className="home-card-label">{section.name}</span>
+                                {hasUnseen && (
+                                    <span className="home-card-badge" aria-hidden="true">{unseenCount > 3 ? "3+" : unseenCount}</span>
                                 )}
-
-                            </div>
-
-                            {/* Text */}
-                            <h2 className="relative z-20 text-xs sm:text-base font-bold text-center text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] light:text-slate-800 light:drop-shadow-none transition-colors mt-1 px-1">
-                                {section.name}
-                            </h2>
-                        </CardLink>
+                            </CardLink>
                         </motion.div>
                     );
                 })}

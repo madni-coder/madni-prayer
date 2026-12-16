@@ -164,6 +164,10 @@ export default function JamatTimesPage() {
         }
     }, []);
 
+    useEffect(() => {
+        if (isOffline) toast.error("No Internet", { toastId: "no-internet" });
+    }, [isOffline]);
+
     // Keep track of online/offline state and refetch when back online
     useEffect(() => {
         if (typeof window === "undefined") return;
@@ -792,12 +796,6 @@ export default function JamatTimesPage() {
                 </p>
 
                 <DigitalClock />
-
-                {isOffline && (
-                    <div className="alert alert-warning py-2 justify-center shadow">
-                        <span className="font-bold">No Internet</span>
-                    </div>
-                )}
 
                 {/* search + filters */}
                 <div className="rounded-2xl p-px bg-gradient-to-r from-emerald-400/30 via-white/[0.05] to-amber-300/25 shadow-[0_12px_26px_rgba(0,0,0,0.45)] light:shadow-[0_8px_24px_rgba(15,23,42,0.07)]">
