@@ -25,6 +25,10 @@ The Android/iOS apps are **not native**. They're this same Next.js code running 
 - **Assets:** use `next/image` only with `unoptimized` behaviour in mind (`images.unoptimized` in the Tauri build), or plain `<img>`. Files in `public/` get bundled into the app, so keep them small.
 - **How to verify:** `npm run android:dev` (hot reload on emulator/device) or `npm run ios:dev`. At minimum, run `npm run build:tauri` and make sure the static export succeeds. It restores the parked folders itself.
 
+## ⚠️ Rule #2: don't break the logic on Qibla, Games and Quran
+For any change to `src/app/qibla/page.js`, `src/app/games/*` or `src/app/quran/page.js`, work on the frontend/UI only and leave the working logic untouched: compass/location/Qibla direction, game play/sound/mic, and PDF fetching/opening.
+If a logic change is truly unavoidable, say so first, keep it minimal, and verify that the direction, the games and the PDF viewer still work, in the Tauri app too.
+
 ## Stack
 - Next.js 16 (App Router), React 19.1, plain **JavaScript** (no TS in `src`, `strict: false`). Path alias `@/*` → `src/*`.
 - Tailwind 4 + DaisyUI 5, `forest` theme only (`src/app/globals.css`, `data-theme="forest"` in the root layout). Icons: `lucide-react`, `react-icons`. Toasts: `react-toastify`. Animation: framer-motion, gsap. Rich text: TipTap. PDFs: `pdfjs-dist` with assets in `public/pdfjs`.

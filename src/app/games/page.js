@@ -1,13 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CircleDot, Star, Target, Route, Trophy, ChevronRight, Mic } from "lucide-react";
+import { CircleDot, Star, Route, Trophy, ChevronRight, Mic } from "lucide-react";
 import PageHeader from "../../components/PageHeader.client";
 import { haptic } from "../../lib/haptics";
 import { recordGame } from "../../lib/neki";
 import BubbleGame from "./BubbleGame";
 import StarGame from "./StarGame";
-import RhythmGame from "./RhythmGame";
 import MadinahGame from "./MadinahGame";
 import VoiceGame from "./VoiceGame";
 
@@ -16,7 +15,6 @@ const GAMES = [
     { id: "voice", title: "Zikr Bolo", desc: "Zikr boliye — mic sunkar points dega", Icon: Mic, Comp: VoiceGame },
     { id: "bubbles", title: "Tasbeeh Bubbles", desc: "Girte bubbles ko tap karke zikr giniye", Icon: CircleDot, Comp: BubbleGame },
     { id: "stars", title: "Sitaron ki Raat", desc: "Girte sitare pakdiye, har sitara ek zikr", Icon: Star, Comp: StarGame },
-    { id: "rhythm", title: "Tasbih-e-Fatima", desc: "Ring ke saath sahi waqt par tap — 33, 33, 34", Icon: Target, Comp: RhythmGame },
     { id: "madinah", title: "Safar-e-Madinah", desc: "Har Durood ek qadam — Ghar se Umrah, phir Madina Sharif tak", Icon: Route, Comp: MadinahGame },
 ];
 
