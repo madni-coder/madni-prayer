@@ -4,11 +4,43 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
     Search, ChevronRight, MoonStar, Heart, Sparkles, HandHeart, ScrollText, Feather,
-    BookOpen, Users, Star, Clock3, PenLine, Music2, X,
+    BookOpen, Users, Star, Clock3, PenLine, Music2, X, Plus, ExternalLink,
 } from "lucide-react";
 import PageHeader from "../../components/PageHeader.client";
 import NaatLoader from "./NaatLoader";
 import apiClient from "../../lib/apiClient";
+
+const SITE = "https://adfreenaat.netlify.app/?add=1"; // ?add=1 opens the form on the website
+
+const openInBrowser = async () => {
+    try {
+        const { openUrl } = await import("@tauri-apps/plugin-opener");
+        await openUrl(SITE);
+    } catch {
+        window.open(SITE, "_blank");
+    }
+};
+
+// adfreenaat website inside the app; posting happens there via its "Add Kalaam" button
+function PostKalaam({ onClose }) {
+    return (
+        <div
+            className="fixed inset-0 z-[120] flex flex-col bg-base-100"
+            style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
+        >
+            <div className="flex items-center gap-2 px-3 py-2">
+                <button onClick={onClose} aria-label="Close" className="w-10 h-10 grid place-items-center rounded-full">
+                    <X className="w-5 h-5" />
+                </button>
+                <p className="flex-1 min-w-0 text-sm font-semibold truncate">Add Kalaam</p>
+                <button onClick={openInBrowser} className="flex items-center gap-1 h-10 px-3 text-xs font-semibold text-primary">
+                    Browser <ExternalLink className="w-4 h-4" />
+                </button>
+            </div>
+            <iframe src={SITE} title="Add Kalaam" className="flex-1 w-full border-0" />
+        </div>
+    );
+}
 
 // in-memory: revisiting a list/home is instant instead of re-showing the loader
 const memo = new Map();
@@ -98,6 +130,7 @@ export default function NaatPage() {
     const [query, setQuery] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [posting, setPosting] = useState(false);
 
     const fail = (e) => setError(e?.message || "Could not load");
 
@@ -195,8 +228,16 @@ export default function NaatPage() {
                 )}
             </form>
 
+            {!view && (
+                <button onClick={() => setPosting(true)} className="btn btn-primary rounded-full w-full mt-3">
+                    <Plus className="w-4 h-4" /> Add Kalaam
+                </button>
+            )}
+
             {error && <p className="mt-4 text-error text-sm">{error}</p>}
             {loading && !error && <NaatLoader />}
+
+            {posting && <PostKalaam onClose={() => setPosting(false)} />}
 
             {/* HOME */}
             {!view && home && (
