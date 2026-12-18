@@ -143,8 +143,6 @@ export default function NaatPage() {
     const fail = (e) => setError(e?.message || "Could not load");
 
     useEffect(() => {
-        // coming from a scrolled home page, Next can leave this page scrolled midway
-        window.scrollTo(0, 0);
         get().then(setHome).catch(fail).finally(() => setLoading(false));
         // returning from a kalaam: reopen the category/list the user was in
         try {
