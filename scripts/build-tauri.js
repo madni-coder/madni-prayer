@@ -52,6 +52,19 @@ async function guardStoreVersion() {
     }
 }
 
+// A link without a trailing slash (href="/naat") makes Next fetch /naat.txt when the page wasn't
+// prefetched, but the export only has naat/index.txt. In the app the miss is answered with the
+// home page, so the tap "redirects to home". Ship both names.
+function addRscAliases(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (!entry.isDirectory() || entry.name === "_next") continue;
+        const sub = path.join(dir, entry.name);
+        const rsc = path.join(sub, "index.txt");
+        if (fs.existsSync(rsc)) fs.copyFileSync(rsc, `${sub}.txt`);
+        addRscAliases(sub);
+    }
+}
+
 // Keep this process alive on Ctrl+C so `finally` can restore the folders.
 let interrupted = false;
 for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { interrupted = true; });
@@ -76,6 +89,7 @@ try {
     if (fs.existsSync(path.join(root, "out/admin")) || fs.existsSync(path.join(root, "out/login"))) {
         throw new Error("out/ still contains admin or login pages");
     }
+    addRscAliases(path.join(root, "out"));
 } catch (e) {
     console.error(`\n[build-tauri] ${e.message}`);
     failed = true;
