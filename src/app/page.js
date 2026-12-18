@@ -24,6 +24,7 @@ import HomeCardIcon from "../components/HomeCardIcons";
 import DownloadAppBanner from "../components/DownloadAppBanner.client";
 import apiClient from "../lib/apiClient";
 import HomePrayerWidget from "../components/HomePrayerWidget.client";
+import OtaDebugBar from "../components/OtaDebugBar.client";
 
 // icon is drawn in currentColor = accent (see .home-card in globals.css)
 const sections = [
@@ -186,6 +187,7 @@ export default function Home() {
             </header>
             ===== end Raahe Hidayat title ===== */}
 
+            <OtaDebugBar />
             <HomePrayerWidget onDelayedShow={setShowLoader} />
 
             <div className="mt-5 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 w-full max-w-7xl relative z-15 px-[18px] sm:px-4">

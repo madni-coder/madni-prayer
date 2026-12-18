@@ -23,6 +23,7 @@ const openInBrowser = async () => {
 
 // adfreenaat website inside the app; posting happens there via its "Add Kalaam" button
 function PostKalaam({ onClose }) {
+    const [loaded, setLoaded] = useState(false);
     return (
         <div
             className="fixed inset-0 z-[120] flex flex-col bg-base-100"
@@ -37,7 +38,14 @@ function PostKalaam({ onClose }) {
                     Browser <ExternalLink className="w-4 h-4" />
                 </button>
             </div>
-            <iframe src={SITE} title="Add Kalaam" className="flex-1 w-full border-0" />
+            <div className="relative flex-1">
+                <iframe src={SITE} title="Add Kalaam" onLoad={() => setLoaded(true)} className="absolute inset-0 w-full h-full border-0" />
+                {!loaded && (
+                    <div className="absolute inset-0 grid place-items-center content-center bg-base-100">
+                        <NaatLoader />
+                    </div>
+                )}
+            </div>
         </div>
     );
 }
