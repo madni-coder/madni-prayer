@@ -129,24 +129,24 @@ export default function EditResumePage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-[#0a0f1e] via-[#0d1528] to-[#0a0f1e] flex items-center justify-center light:bg-none light:bg-base-200">
+            <div className="min-h-screen bg-base-100 flex items-center justify-center">
                 <div className="flex flex-col items-center gap-4">
                     <div className="relative">
-                        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-emerald-500"></div>
+                        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-primary"></div>
                         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                            <FaBriefcase className="text-emerald-500 text-xl animate-pulse" />
+                            <FaBriefcase className="text-primary text-xl animate-pulse" />
                         </div>
                     </div>
-                    <p className="text-stone-400 font-medium light:text-base-content/65">Loading profile...</p>
+                    <p className="text-base-content/65 font-medium">Loading profile...</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#0a0f1e] via-[#0d1528] to-[#0a0f1e] text-stone-200 pb-20 light:text-base-content/85 light:bg-none light:bg-base-200">
+        <div className="min-h-screen bg-base-100 text-base-content pb-20">
             {/* Header */}
-            <div className="bg-gradient-to-r from-[#1a1f35] to-[#141929] border-b border-emerald-500/20 shadow-xl light:bg-none light:bg-base-100">
+            <div className="bg-base-100">
                 <div className="max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
                     <PageHeader title="Edit Profile" onBack={handleBack} className="mb-0" />
                 </div>
@@ -155,59 +155,59 @@ export default function EditResumePage() {
             {/* Form Content */}
             <div className="max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
                 {error && (
-                    <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-red-500/10 border border-red-500/50 rounded-xl">
-                        <p className="text-red-400 text-sm sm:text-base">{error}</p>
+                    <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-error/15 border border-error/50 rounded-xl">
+                        <p className="text-error text-sm sm:text-base">{error}</p>
                     </div>
                 )}
 
                 {successMessage && (
-                    <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-emerald-500/10 border border-emerald-500/50 rounded-xl">
-                        <p className="text-emerald-400 text-sm sm:text-base">{successMessage}</p>
+                    <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-primary/10 border border-primary/50 rounded-xl">
+                        <p className="text-primary text-sm sm:text-base">{successMessage}</p>
                     </div>
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
                     {/* Full Name */}
                     <div>
-                        <label className="block text-xs sm:text-sm font-medium text-stone-300 mb-2 light:text-base-content/75">
-                            Full Name <span className="text-stone-500">(Cannot be changed)</span>
+                        <label className="block text-xs sm:text-sm font-medium text-base-content/80 mb-2">
+                            Full Name <span className="text-base-content/50">(Cannot be changed)</span>
                         </label>
                         <input
                             type="text"
                             name="fullName"
                             value={formData.fullName}
                             disabled
-                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl text-stone-400 text-sm sm:text-base placeholder-stone-400 cursor-not-allowed opacity-60 light:bg-base-200 light:border-base-300 light:text-base-content/65 light:placeholder:text-base-content/45"
+                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-primary/10 border border-primary/40 rounded-2xl text-base-content/65 text-sm sm:text-base placeholder:text-base-content/45 cursor-not-allowed opacity-60"
                             placeholder="Enter your full name"
                         />
                     </div>
 
                     {/* Email */}
                     <div>
-                        <label className="block text-xs sm:text-sm font-medium text-stone-300 mb-2 light:text-base-content/75">
-                            Email <span className="text-stone-500">(Cannot be changed)</span>
+                        <label className="block text-xs sm:text-sm font-medium text-base-content/80 mb-2">
+                            Email <span className="text-base-content/50">(Cannot be changed)</span>
                         </label>
                         <input
                             type="email"
                             name="email"
                             value={formData.email}
                             disabled
-                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl text-stone-400 text-sm sm:text-base placeholder-stone-400 cursor-not-allowed opacity-60 light:bg-base-200 light:border-base-300 light:text-base-content/65 light:placeholder:text-base-content/45"
+                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-primary/10 border border-primary/40 rounded-2xl text-base-content/65 text-sm sm:text-base placeholder:text-base-content/45 cursor-not-allowed opacity-60"
                             placeholder="Enter your email"
                         />
                     </div>
 
                     {/* Mobile */}
                     <div>
-                        <label className="block text-xs sm:text-sm font-medium text-stone-300 mb-2 light:text-base-content/75">
-                            Mobile <span className="text-red-400">*</span>
+                        <label className="block text-xs sm:text-sm font-medium text-base-content/80 mb-2">
+                            Mobile <span className="text-error">*</span>
                         </label>
                         <input
                             type="tel"
                             name="mobile"
                             value={formData.mobile}
                             onChange={handleChange}
-                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl text-white text-sm sm:text-base placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 light:bg-base-200 light:border-base-300 light:text-base-content light:placeholder:text-base-content/45"
+                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-primary/10 border border-primary/40 rounded-2xl text-base-content text-sm sm:text-base placeholder:text-base-content/45 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300"
                             placeholder="Enter your mobile number"
                             required
                         />
@@ -215,15 +215,15 @@ export default function EditResumePage() {
 
                     {/* Job Category */}
                     <div>
-                        <label className="block text-xs sm:text-sm font-medium text-stone-300 mb-2 light:text-base-content/75">
-                            Job Category <span className="text-red-400">*</span>
+                        <label className="block text-xs sm:text-sm font-medium text-base-content/80 mb-2">
+                            Job Category <span className="text-error">*</span>
                         </label>
                         <input
                             type="text"
                             name="jobCategory"
                             value={formData.jobCategory}
                             onChange={handleChange}
-                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl text-white text-sm sm:text-base placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 light:bg-base-200 light:border-base-300 light:text-base-content light:placeholder:text-base-content/45"
+                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-primary/10 border border-primary/40 rounded-2xl text-base-content text-sm sm:text-base placeholder:text-base-content/45 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300"
                             placeholder="e.g., Software Developer, Designer"
                             required
                         />
@@ -231,7 +231,7 @@ export default function EditResumePage() {
 
                     {/* Other Category */}
                     <div>
-                        <label className="block text-xs sm:text-sm font-medium text-stone-300 mb-2 light:text-base-content/75">
+                        <label className="block text-xs sm:text-sm font-medium text-base-content/80 mb-2">
                             Other Category (Optional)
                         </label>
                         <input
@@ -239,22 +239,22 @@ export default function EditResumePage() {
                             name="otherCategory"
                             value={formData.otherCategory}
                             onChange={handleChange}
-                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl text-white text-sm sm:text-base placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 light:bg-base-200 light:border-base-300 light:text-base-content light:placeholder:text-base-content/45"
+                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-primary/10 border border-primary/40 rounded-2xl text-base-content text-sm sm:text-base placeholder:text-base-content/45 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300"
                             placeholder="Specify if other"
                         />
                     </div>
 
                     {/* Expected Salary */}
                     <div>
-                        <label className="block text-xs sm:text-sm font-medium text-stone-300 mb-2 light:text-base-content/75">
-                            Expected Salary <span className="text-red-400">*</span>
+                        <label className="block text-xs sm:text-sm font-medium text-base-content/80 mb-2">
+                            Expected Salary <span className="text-error">*</span>
                         </label>
                         <input
                             type="text"
                             name="expectedSalary"
                             value={formData.expectedSalary}
                             onChange={handleChange}
-                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl text-white text-sm sm:text-base placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 light:bg-base-200 light:border-base-300 light:text-base-content light:placeholder:text-base-content/45"
+                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-primary/10 border border-primary/40 rounded-2xl text-base-content text-sm sm:text-base placeholder:text-base-content/45 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300"
                             placeholder="e.g., ₹5,00,000 - ₹8,00,000 per annum"
                             required
                         />
@@ -262,15 +262,15 @@ export default function EditResumePage() {
 
                     {/* Experience */}
                     <div>
-                        <label className="block text-xs sm:text-sm font-medium text-stone-300 mb-2 light:text-base-content/75">
-                            Experience <span className="text-red-400">*</span>
+                        <label className="block text-xs sm:text-sm font-medium text-base-content/80 mb-2">
+                            Experience <span className="text-error">*</span>
                         </label>
                         <input
                             type="text"
                             name="experience"
                             value={formData.experience}
                             onChange={handleChange}
-                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl text-white text-sm sm:text-base placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 light:bg-base-200 light:border-base-300 light:text-base-content light:placeholder:text-base-content/45"
+                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-primary/10 border border-primary/40 rounded-2xl text-base-content text-sm sm:text-base placeholder:text-base-content/45 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300"
                             placeholder="e.g., 3 years"
                             required
                         />
@@ -278,15 +278,15 @@ export default function EditResumePage() {
 
                     {/* Skills */}
                     <div>
-                        <label className="block text-xs sm:text-sm font-medium text-stone-300 mb-2 light:text-base-content/75">
-                            Skills <span className="text-red-400">*</span>
+                        <label className="block text-xs sm:text-sm font-medium text-base-content/80 mb-2">
+                            Skills <span className="text-error">*</span>
                         </label>
                         <textarea
                             name="skills"
                             value={formData.skills}
                             onChange={handleChange}
                             rows={6}
-                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl text-white text-sm sm:text-base placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 resize-none light:bg-base-200 light:border-base-300 light:text-base-content light:placeholder:text-base-content/45"
+                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-primary/10 border border-primary/40 rounded-2xl text-base-content text-sm sm:text-base placeholder:text-base-content/45 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300 resize-none"
                             placeholder="List your skills, separated by commas or line breaks"
                             required
                         />
@@ -294,15 +294,15 @@ export default function EditResumePage() {
 
                     {/* City */}
                     <div>
-                        <label className="block text-xs sm:text-sm font-medium text-stone-300 mb-2 light:text-base-content/75">
-                            City <span className="text-red-400">*</span>
+                        <label className="block text-xs sm:text-sm font-medium text-base-content/80 mb-2">
+                            City <span className="text-error">*</span>
                         </label>
                         <input
                             type="text"
                             name="city"
                             value={formData.city}
                             onChange={handleChange}
-                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl text-white text-sm sm:text-base placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 light:bg-base-200 light:border-base-300 light:text-base-content light:placeholder:text-base-content/45"
+                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-primary/10 border border-primary/40 rounded-2xl text-base-content text-sm sm:text-base placeholder:text-base-content/45 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300"
                             placeholder="Enter your city"
                             required
                         />
@@ -310,15 +310,15 @@ export default function EditResumePage() {
 
                     {/* Address */}
                     <div>
-                        <label className="block text-xs sm:text-sm font-medium text-stone-300 mb-2 light:text-base-content/75">
-                            Address <span className="text-red-400">*</span>
+                        <label className="block text-xs sm:text-sm font-medium text-base-content/80 mb-2">
+                            Address <span className="text-error">*</span>
                         </label>
                         <textarea
                             name="address"
                             value={formData.address}
                             onChange={handleChange}
                             rows={4}
-                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl text-white text-sm sm:text-base placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 resize-none light:bg-base-200 light:border-base-300 light:text-base-content light:placeholder:text-base-content/45"
+                            className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-primary/10 border border-primary/40 rounded-2xl text-base-content text-sm sm:text-base placeholder:text-base-content/45 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300 resize-none"
                             placeholder="Enter your complete address"
                             required
                         />
@@ -329,7 +329,7 @@ export default function EditResumePage() {
                         <button
                             type="submit"
                             disabled={saving}
-                            className="flex-1 group flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-4 bg-gradient-to-r from-emerald-600 to-yellow-600 hover:from-emerald-700 hover:to-yellow-600 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-[0_0_25px_rgba(168,85,247,0.5)] shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 text-sm sm:text-base"
+                            className="flex-1 group flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-4 bg-primary text-primary-content hover:brightness-110 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 text-sm sm:text-base"
                         >
                             <FaSave className="text-base sm:text-lg group-hover:scale-110 transition-transform duration-300" />
                             <span className="font-bold">
@@ -341,7 +341,7 @@ export default function EditResumePage() {
                             type="button"
                             onClick={handleBack}
                             disabled={saving}
-                            className="px-4 sm:px-6 py-3 sm:py-4 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-xl transition-all duration-300 border border-white/10 hover:border-emerald-500/50 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base light:bg-base-200 light:hover:bg-base-300 light:border-base-300"
+                            className="px-4 sm:px-6 py-3 sm:py-4 bg-primary/10 hover:bg-primary/15 rounded-xl transition-all duration-300 border border-primary/25 hover:border-primary/50 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
                         >
                             <span className="font-medium">Cancel</span>
                         </button>

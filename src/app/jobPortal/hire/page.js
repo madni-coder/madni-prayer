@@ -145,9 +145,9 @@ export default function HirePage() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#0a1e1e] via-[#0d1f28] to-[#0a1e1e] text-stone-200 pb-20 light:text-base-content/85 light:bg-none light:bg-base-200">
+        <div className="min-h-screen bg-base-100 text-base-content pb-20">
             {/* Header Section */}
-            <div className="bg-gradient-to-r from-[#1a3535] to-[#142933] border-b border-emerald-500/20 shadow-xl light:bg-none light:bg-base-100">
+            <div className="bg-base-100">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 mt-4">
                     {/* Back Button and Title Row */}
                     <PageHeader title="Job Seekers" onBack={handleBack} className="mb-6" />
@@ -165,7 +165,7 @@ export default function HirePage() {
                         <div className="mb-8">
                             <div className="relative max-w-2xl mx-auto">
                                 <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
-                                    <FaSearch className="text-emerald-400 text-lg" />
+                                    <FaSearch className="text-primary text-lg" />
                                 </div>
                                 <input
                                     type="text"
@@ -175,7 +175,7 @@ export default function HirePage() {
                                         setSearchTerm(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full pl-14 pr-4 py-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 light:bg-base-200 light:border-base-300 light:text-base-content light:placeholder:text-base-content/45"
+                                    className="w-full pl-14 pr-4 py-4 bg-primary/10 border border-primary/25 rounded-2xl text-base-content placeholder:text-base-content/45 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300"
                                 />
                             </div>
                         </div>
@@ -184,27 +184,27 @@ export default function HirePage() {
                             <div className="flex items-center justify-center py-32">
                                 <div className="flex flex-col items-center gap-4">
                                     <div className="relative">
-                                        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-emerald-500"></div>
+                                        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-primary"></div>
                                         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                                            <FaUser className="text-emerald-500 text-xl animate-pulse" />
+                                            <FaUser className="text-primary text-xl animate-pulse" />
                                         </div>
                                     </div>
-                                    <p className="text-stone-400 font-medium light:text-base-content/65">Loading job seekers...</p>
+                                    <p className="text-base-content/65 font-medium">Loading job seekers...</p>
                                 </div>
                             </div>
                         ) : filteredSeekers.length === 0 ? (
                             <div className="flex items-center justify-center py-32">
                                 <div className="text-center">
                                     <div className="mb-4">
-                                        <FaUser className="text-6xl text-stone-600 mx-auto mb-4" />
+                                        <FaUser className="text-6xl text-base-content/30 mx-auto mb-4" />
                                     </div>
-                                    <p className="text-stone-400 text-lg font-medium mb-2 light:text-base-content/65">
+                                    <p className="text-base-content/65 text-lg font-medium mb-2">
                                         {searchTerm ? "No job seekers found matching your search" : "No job seekers available at the moment"}
                                     </p>
                                     {searchTerm && (
                                         <button
                                             onClick={() => setSearchTerm("")}
-                                            className="mt-4 px-6 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 rounded-lg text-emerald-400 font-medium transition-all duration-300"
+                                            className="mt-4 px-6 py-2 bg-primary/20 hover:bg-primary/30 rounded-xl text-primary font-medium transition-all duration-300"
                                         >
                                             Clear Search
                                         </button>
@@ -215,8 +215,8 @@ export default function HirePage() {
                             <div className="space-y-8">
                                 {/* Results Count */}
                                 <div className="flex items-center justify-between px-2">
-                                    <p className="text-stone-400 text-sm light:text-base-content/65">
-                                        <span className="text-emerald-400 font-semibold">Total {filteredSeekers.length} Job Seekers</span> 
+                                    <p className="text-base-content/65 text-sm">
+                                        <span className="text-primary font-semibold">Total {filteredSeekers.length} Job Seekers</span> 
                                     </p>
                                 </div>
 
@@ -225,52 +225,52 @@ export default function HirePage() {
                                     {currentSeekers.map((seeker, index) => (
                                         <div
                                             key={seeker.id}
-                                            className="group relative bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-emerald-500/50 transition-all duration-500 hover:shadow-[0_0_30px_rgba(20,184,166,0.3)] hover:-translate-y-1 light:border-base-300 light:bg-none light:bg-base-100 light:shadow-[0_6px_18px_rgba(15,23,42,0.07)]"
+                                            className="group relative rounded-2xl p-6 border border-primary/25 hover:border-primary/50 transition-all duration-500 hover:-translate-y-1"
                                             style={{
                                                 animationDelay: `${index * 100}ms`
                                             }}
                                         >
                                             {/* Gradient overlay on hover */}
-                                            <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/0 to-emerald-500/0 group-hover:from-emerald-500/5 group-hover:to-emerald-500/5 rounded-2xl transition-all duration-500 pointer-events-none"></div>
+                                            <div className="hidden"></div>
 
                                             <div className="relative z-10">
                                                 <div className="flex items-start justify-between mb-4">
                                                     <div className="flex-1 pr-3">
                                                        
-                                                        <p className="text-emerald-400 font-semibold text-xl line-clamp-1">
+                                                        <p className="text-primary font-semibold text-xl line-clamp-1">
                                                             {seeker.jobCategory}
                                                         </p>
                                                         
                                                     </div>
-                                                    <div className="bg-gradient-to-br from-emerald-500/20 to-emerald-500/20 p-3 rounded-xl flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
-                                                        <FaUser className="text-xl text-emerald-400" />
+                                                    <div className="bg-primary/15 p-3 rounded-xl flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
+                                                        <FaUser className="text-xl text-primary" />
                                                     </div>
                                                 </div>
 
                                                 <div className="space-y-2.5 mb-5">
-                                                    <div className="flex items-center gap-2.5 text-sm text-stone-300 light:text-base-content/75">
-                                                        <div className="flex items-center justify-center w-8 h-8 bg-emerald-500/10 rounded-lg">
-                                                            <FaCity className="text-emerald-400 text-xs" />
+                                                    <div className="flex items-center gap-2.5 text-sm text-base-content/80">
+                                                        <div className="flex items-center justify-center w-8 h-8 bg-primary/10 rounded-xl">
+                                                            <FaCity className="text-primary text-xs" />
                                                         </div>
                                                         <span className="line-clamp-1">{seeker.city}</span>
                                                     </div>
-                                                    <div className="flex items-center gap-2.5 text-sm text-stone-300 light:text-base-content/75">
-                                                        <div className="flex items-center justify-center w-8 h-8 bg-emerald-500/10 rounded-lg">
-                                                            <FaClock className="text-emerald-400 text-xs" />
+                                                    <div className="flex items-center gap-2.5 text-sm text-base-content/80">
+                                                        <div className="flex items-center justify-center w-8 h-8 bg-primary/10 rounded-xl">
+                                                            <FaClock className="text-primary text-xs" />
                                                         </div>
-                                                        <span>{seeker.experience} years exp.</span>
+                                                        <span>{/year/i.test(seeker.experience) ? seeker.experience : `${seeker.experience} years`} exp.</span>
                                                     </div>
-                                                    <div className="flex items-center gap-2.5 text-sm text-stone-300 light:text-base-content/75">
-                                                        <div className="flex items-center justify-center w-8 h-8 bg-emerald-500/10 rounded-lg">
-                                                            <FaRupeeSign className="text-emerald-400 text-xs" />
+                                                    <div className="flex items-center gap-2.5 text-sm text-base-content/80">
+                                                        <div className="flex items-center justify-center w-8 h-8 bg-primary/10 rounded-xl">
+                                                            <FaRupeeSign className="text-primary text-xs" />
                                                         </div>
-                                                        <span className="font-semibold text-emerald-300">{seeker.expectedSalary}</span>
+                                                        <span className="font-semibold text-primary">{seeker.expectedSalary}</span>
                                                     </div>
                                                 </div>
 
                                                 <button
                                                     onClick={() => handleViewSeeker(seeker)}
-                                                    className="w-full py-3 text-sm bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 rounded-xl font-bold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-emerald-500/50"
+                                                    className="w-full py-3 text-sm bg-primary text-primary-content hover:brightness-110 rounded-xl font-bold transition-all duration-300 transform hover:scale-105 shadow-lg"
                                                 >
                                                     View Details
                                                 </button>
@@ -286,8 +286,8 @@ export default function HirePage() {
                                             onClick={() => handlePageChange(currentPage - 1)}
                                             disabled={currentPage === 1}
                                             className={`px-5 py-3 rounded-xl font-semibold transition-all duration-300 ${currentPage === 1
-                                                ? 'bg-white/5 text-stone-500 cursor-not-allowed border border-white/5 light:bg-base-200 light:border-base-300'
-                                                : 'bg-white/5 backdrop-blur-sm text-white hover:bg-gradient-to-r hover:from-emerald-500 hover:to-emerald-600 border border-white/10 hover:border-transparent hover:shadow-lg hover:shadow-emerald-500/30 light:bg-base-200 light:border-base-300'
+                                                ? 'bg-primary/10 text-base-content/50 cursor-not-allowed border border-primary/15'
+                                                : 'bg-primary/10  text-base-content hover:bg-primary hover:text-primary-content border border-primary/25 hover:border-transparent hover:shadow-lg'
                                                 }`}
                                         >
                                             Previous
@@ -301,8 +301,8 @@ export default function HirePage() {
                                                         key={pageNumber}
                                                         onClick={() => handlePageChange(pageNumber)}
                                                         className={`px-4 py-3 rounded-xl font-semibold transition-all duration-300 ${currentPage === pageNumber
-                                                            ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/50 scale-110'
-                                                            : 'bg-white/5 backdrop-blur-sm text-white hover:bg-white/10 border border-white/10 hover:border-emerald-500/50'
+                                                            ? 'bg-primary text-primary-content shadow-lg  scale-110'
+                                                            : 'bg-primary/10  text-base-content hover:bg-primary/15 border border-primary/25 hover:border-primary/50'
                                                             }`}
                                                     >
                                                         {pageNumber}
@@ -315,8 +315,8 @@ export default function HirePage() {
                                             onClick={() => handlePageChange(currentPage + 1)}
                                             disabled={currentPage === totalPages}
                                             className={`px-5 py-3 rounded-xl font-semibold transition-all duration-300 ${currentPage === totalPages
-                                                ? 'bg-white/5 text-stone-500 cursor-not-allowed border border-white/5 light:bg-base-200 light:border-base-300'
-                                                : 'bg-white/5 backdrop-blur-sm text-white hover:bg-gradient-to-r hover:from-emerald-500 hover:to-emerald-600 border border-white/10 hover:border-transparent hover:shadow-lg hover:shadow-emerald-500/30 light:bg-base-200 light:border-base-300'
+                                                ? 'bg-primary/10 text-base-content/50 cursor-not-allowed border border-primary/15'
+                                                : 'bg-primary/10  text-base-content hover:bg-primary hover:text-primary-content border border-primary/25 hover:border-transparent hover:shadow-lg'
                                                 }`}
                                         >
                                             Next
@@ -331,25 +331,25 @@ export default function HirePage() {
                         {/* Back Button */}
                         <button
                             onClick={() => setSelectedSeeker(null)}
-                            className="flex items-center gap-2 px-4 py-2.5 mb-4 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-xl transition-all duration-300 border border-white/10 hover:border-emerald-500/50 text-white light:bg-base-200 light:hover:bg-base-300 light:border-base-300 light:text-base-content"
+                            className="flex items-center gap-2 px-4 py-2.5 mb-4 bg-primary/10 hover:bg-primary/15 rounded-xl transition-all duration-300 border border-primary/25 hover:border-primary/50 text-base-content"
                         >
                             <FaArrowLeft className="text-sm" />
                             <span className="font-medium">Back to Seekers</span>
                         </button>
 
                         {/* Seeker Details Card */}
-                        <div className="bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-sm rounded-3xl border border-white/10 shadow-2xl light:border-base-300 light:bg-none light:bg-base-100 light:shadow-[0_6px_18px_rgba(15,23,42,0.07)]">
+                        <div className="">
                             {/* Header Section with User Info */}
-                            <div className="bg-gradient-to-r from-emerald-600/10 via-emerald-600/10 to-emerald-600/10 p-6 sm:p-8 border-b border-white/10 light:border-base-300">
+                            <div className="p-6 sm:p-8 border-b border-primary/25">
                                 <div className="flex items-center gap-5">
-                                    <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 p-5 rounded-2xl shadow-lg">
-                                        <FaUser className="text-4xl text-white" />
+                                    <div className="bg-primary text-primary-content p-5 rounded-2xl shadow-lg">
+                                        <FaUser className="text-4xl text-base-content" />
                                     </div>
                                     <div className="flex-1">
-                                        <h2 className="text-3xl sm:text-4xl font-bold text-white mb-1 leading-tight light:text-base-content">
+                                        <h2 className="text-3xl sm:text-4xl font-bold text-base-content mb-1 leading-tight">
                                             {selectedSeeker.fullName}
                                         </h2>
-                                        <p className="text-emerald-400 font-semibold text-xl">
+                                        <p className="text-primary font-semibold text-xl">
                                             {selectedSeeker.jobCategory}
                                         </p>
                                     </div>
@@ -360,79 +360,79 @@ export default function HirePage() {
                             <div className="p-8 sm:p-10">
                                 <div className="space-y-6">
                                     {/* Location */}
-                                    <div className="flex items-center gap-4 py-4 border-b border-white/5 light:border-base-300">
-                                        <FaCity className="text-emerald-400 text-2xl flex-shrink-0" />
+                                    <div className="flex items-center gap-4 py-4 border-b border-primary/15">
+                                        <FaCity className="text-primary text-2xl flex-shrink-0" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-stone-400 mb-1 light:text-base-content/65">Location</p>
-                                            <p className="text-lg font-semibold text-white light:text-base-content">{selectedSeeker.city}</p>
+                                            <p className="text-sm text-base-content/65 mb-1">Location</p>
+                                            <p className="text-lg font-semibold text-base-content">{selectedSeeker.city}</p>
                                         </div>
                                     </div>
 
                                     {/* Skills */}
-                                    <div className="flex items-start gap-4 py-4 border-b border-white/5 light:border-base-300">
-                                        <FaTools className="text-emerald-400 text-2xl flex-shrink-0 mt-1" />
+                                    <div className="flex items-start gap-4 py-4 border-b border-primary/15">
+                                        <FaTools className="text-primary text-2xl flex-shrink-0 mt-1" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-stone-400 mb-2 light:text-base-content/65">Skills</p>
-                                            <p className="text-base text-stone-200 leading-relaxed light:text-base-content/85">{selectedSeeker.skills}</p>
+                                            <p className="text-sm text-base-content/65 mb-2">Skills</p>
+                                            <p className="text-base text-base-content leading-relaxed">{selectedSeeker.skills}</p>
                                         </div>
                                     </div>
 
                                     {/* Experience */}
-                                    <div className="flex items-center gap-4 py-4 border-b border-white/5 light:border-base-300">
-                                        <FaClock className="text-emerald-400 text-2xl flex-shrink-0" />
+                                    <div className="flex items-center gap-4 py-4 border-b border-primary/15">
+                                        <FaClock className="text-primary text-2xl flex-shrink-0" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-stone-400 mb-1 light:text-base-content/65">Experience</p>
-                                            <p className="text-lg font-semibold text-white light:text-base-content">{selectedSeeker.experience} years</p>
+                                            <p className="text-sm text-base-content/65 mb-1">Experience</p>
+                                            <p className="text-lg font-semibold text-base-content">{/year/i.test(selectedSeeker.experience) ? selectedSeeker.experience : `${selectedSeeker.experience} years`}</p>
                                         </div>
                                     </div>
 
                                     {/* Expected Salary */}
-                                    <div className="flex items-center gap-4 py-4 border-b border-white/5 light:border-base-300">
-                                        <FaRupeeSign className="text-emerald-400 text-2xl flex-shrink-0" />
+                                    <div className="flex items-center gap-4 py-4 border-b border-primary/15">
+                                        <FaRupeeSign className="text-primary text-2xl flex-shrink-0" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-stone-400 mb-1 light:text-base-content/65">Expected Salary</p>
-                                            <p className="text-lg font-semibold text-emerald-300">₹{selectedSeeker.expectedSalary}</p>
+                                            <p className="text-sm text-base-content/65 mb-1">Expected Salary</p>
+                                            <p className="text-lg font-semibold text-primary">₹{selectedSeeker.expectedSalary}</p>
                                         </div>
                                     </div>
 
                                     {/* Address */}
-                                    <div className="flex items-start gap-4 py-4 border-b border-white/5 light:border-base-300">
-                                        <FaMapMarkerAlt className="text-emerald-400 text-2xl flex-shrink-0 mt-1" />
+                                    <div className="flex items-start gap-4 py-4 border-b border-primary/15">
+                                        <FaMapMarkerAlt className="text-primary text-2xl flex-shrink-0 mt-1" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-stone-400 mb-2 light:text-base-content/65">Full Address</p>
-                                            <p className="text-base text-stone-200 leading-relaxed light:text-base-content/85">{selectedSeeker.address}</p>
+                                            <p className="text-sm text-base-content/65 mb-2">Full Address</p>
+                                            <p className="text-base text-base-content leading-relaxed">{selectedSeeker.address}</p>
                                         </div>
                                     </div>
 
                                     {/* Mobile */}
-                                    <div className="flex items-center gap-4 py-4 border-b border-white/5 light:border-base-300">
-                                        <FaPhone className="text-emerald-400 text-2xl flex-shrink-0" />
+                                    <div className="flex items-center gap-4 py-4 border-b border-primary/15">
+                                        <FaPhone className="text-primary text-2xl flex-shrink-0" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-stone-400 mb-1 light:text-base-content/65">Mobile Number</p>
+                                            <p className="text-sm text-base-content/65 mb-1">Mobile Number</p>
                                             <div className="flex items-center gap-3">
-                                                <p className="text-lg font-semibold text-white light:text-base-content">{selectedSeeker.mobile || 'N/A'}</p>
+                                                <p className="text-lg font-semibold text-base-content">{selectedSeeker.mobile || 'N/A'}</p>
                                                 {selectedSeeker.mobile && (
                                                     <button
                                                         onClick={() => handleCopyMobile(selectedSeeker.mobile)}
-                                                        className="p-2 bg-emerald-500/10 hover:bg-emerald-500/20 rounded-lg transition-all duration-300 group"
+                                                        className="p-2 bg-primary/10 hover:bg-primary/20 rounded-xl transition-all duration-300 group"
                                                         title={copied ? 'Copied!' : 'Copy mobile number'}
                                                     >
-                                                        <FaCopy className={`text-sm ${copied ? 'text-emerald-400' : 'text-emerald-400'} group-hover:scale-110 transition-transform duration-300`} />
+                                                        <FaCopy className={`text-sm ${copied ? 'text-primary' : 'text-primary'} group-hover:scale-110 transition-transform duration-300`} />
                                                     </button>
                                                 )}
                                             </div>
                                             {copied && (
-                                                <p className="text-xs text-emerald-400 mt-1">Copied to clipboard!</p>
+                                                <p className="text-xs text-primary mt-1">Copied to clipboard!</p>
                                             )}
                                         </div>
                                     </div>
 
                                     {/* Email */}
                                     <div className="flex items-center gap-4 py-4">
-                                        <FaEnvelope className="text-emerald-400 text-2xl flex-shrink-0" />
+                                        <FaEnvelope className="text-primary text-2xl flex-shrink-0" />
                                         <div className="flex-1">
-                                            <p className="text-sm text-stone-400 mb-1 light:text-base-content/65">Email Address</p>
-                                            <a href={`mailto:${selectedSeeker.email}`} className="text-lg font-semibold text-white hover:text-emerald-400 transition-colors underline light:text-base-content">
+                                            <p className="text-sm text-base-content/65 mb-1">Email Address</p>
+                                            <a href={`mailto:${selectedSeeker.email}`} className="text-lg font-semibold text-base-content hover:text-primary transition-colors underline">
                                                 {selectedSeeker.email}
                                             </a>
                                         </div>
@@ -440,15 +440,15 @@ export default function HirePage() {
                                 </div>
 
                                 {/* Action Button */}
-                                <div className="mt-10 pt-8 border-t border-white/10 light:border-base-300">
+                                <div className="mt-10 pt-8 border-t border-primary/25">
                                     {/* Call Button */}
                                     <a
                                         href={`tel:${selectedSeeker.mobile}`}
-                                        className="flex items-center justify-center gap-3 w-full py-4 px-6 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-emerald-500/50 text-white"
+                                        className="flex items-center justify-center gap-3 w-full py-4 px-6 bg-primary text-primary-content hover:brightness-110 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg text-base-content"
                                     >
                                         <FaPhone className="text-lg" />
                                         <div className="flex flex-col items-start">
-                                            <span className="text-xs text-emerald-100">Call Now</span>
+                                            <span className="text-xs text-primary-content/80">Call Now</span>
                                             <span className="text-base font-bold">{selectedSeeker.mobile || 'N/A'}</span>
                                         </div>
                                     </a>

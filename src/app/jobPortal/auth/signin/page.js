@@ -40,14 +40,14 @@ export default function SignIn() {
     };
 
     return (
-        <div className="min-h-screen bg-[#09152a] text-stone-200 p-4 sm:p-6 pb-24 light:bg-base-200 light:text-base-content/85">
+        <div className="min-h-screen bg-base-100 text-base-content p-4 sm:p-6 pb-24">
             <div className="max-w-md mx-auto">
                 <PageHeader title="Welcome" subtitle="Sign in to access your profile" onBack={() => router.push("/jobPortal/jobLists")} className="mb-6" />
 
                 {/* Sign In Form */}
                 <div className="p-2 md:p-4">
                     {error && (
-                        <div className="mb-4 p-3 bg-red-500/20 border border-red-500 rounded-lg text-red-400 text-sm">
+                        <div className="mb-4 p-3 bg-error/15 border border-error/40 rounded-xl text-error text-sm">
                             {error}
                         </div>
                     )}
@@ -55,7 +55,7 @@ export default function SignIn() {
                     <form onSubmit={handleSubmit} className="space-y-5">
                         {/* Email */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                 <FaEnvelope />
                                 Email Address *
                             </label>
@@ -64,14 +64,14 @@ export default function SignIn() {
                                 required
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
+                                className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content placeholder:text-base-content/45"
                                 placeholder="Enter your email"
                             />
                         </div>
 
                         {/* Password */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                 <FaLock />
                                 Password *
                             </label>
@@ -80,7 +80,7 @@ export default function SignIn() {
                                 required
                                 value={formData.password}
                                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
+                                className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content placeholder:text-base-content/45"
                                 placeholder="Enter your password"
                             />
                         </div>
@@ -89,7 +89,7 @@ export default function SignIn() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full bg-gradient-to-r from-emerald-500 to-yellow-600 hover:from-emerald-600 hover:to-yellow-600 text-white py-3 rounded-lg font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-emerald-500/50"
+                            className="w-full bg-primary text-primary-content hover:brightness-110 py-3 rounded-xl font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
                         >
                             {loading ? "Signing In..." : "Sign In"}
                         </button>
@@ -97,11 +97,11 @@ export default function SignIn() {
 
                     {/* Sign Up Link */}
                     <div className="mt-6 text-center">
-                        <p className="text-stone-400 text-xl light:text-base-content/65">
+                        <p className="text-base-content/65 text-base">
                             Don't have an account?{" "}
                             <button
                                 onClick={() => router.push("/jobPortal/auth/signup")}
-                                className="text-emerald-400 font-semibold hover:text-emerald-300 underline"
+                                className="text-primary font-semibold hover:text-primary underline"
                             >
                                 Register Now
                             </button>

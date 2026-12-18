@@ -103,14 +103,14 @@ export default function SignUp() {
     };
 
     return (
-        <div className="min-h-screen bg-[#09152a] text-stone-200 p-4 sm:p-6 pb-24 light:bg-base-200 light:text-base-content/85">
+        <div className="min-h-screen bg-base-100 text-base-content p-4 sm:p-6 pb-24">
             <div className="max-w-4xl mx-auto">
                 <PageHeader title="Create Your Account" subtitle="Join our job portal and find your dream job" onBack={handleBack} className="mb-6" />
 
                 {/* Sign Up Form */}
                 <form onSubmit={handleSubmit} className="p-2 sm:p-4">
                     {error && (
-                        <div className="mb-6 p-3 bg-red-500/20 border border-red-500 rounded-lg text-red-400 text-sm">
+                        <div className="mb-6 p-3 bg-error/15 border border-error/40 rounded-xl text-error text-sm">
                             {error}
                         </div>
                     )}
@@ -118,7 +118,7 @@ export default function SignUp() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                         {/* Full Name */}
                         <div className="md:col-span-2">
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                 <FaUser />
                                 Full Name *
                             </label>
@@ -127,14 +127,14 @@ export default function SignUp() {
                                 required
                                 value={formData.fullName}
                                 onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
+                                className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content placeholder:text-base-content/45"
                                 placeholder="Enter your full name"
                             />
                         </div>
 
                         {/* Email */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                 <FaEnvelope />
                                 Email Address *
                             </label>
@@ -143,14 +143,14 @@ export default function SignUp() {
                                 required
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
+                                className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content placeholder:text-base-content/45"
                                 placeholder="your.email@example.com"
                             />
                         </div>
 
                         {/* Password */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                 <FaLock />
                                 Password *
                             </label>
@@ -159,14 +159,14 @@ export default function SignUp() {
                                 required
                                 value={formData.password}
                                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
+                                className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content placeholder:text-base-content/45"
                                 placeholder="Create a strong password"
                             />
                         </div>
 
                         {/* Mobile */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                 <FaPhone />
                                 Mobile Number
                             </label>
@@ -174,14 +174,14 @@ export default function SignUp() {
                                 type="tel"
                                 value={formData.mobile}
                                 onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
+                                className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content placeholder:text-base-content/45"
                                 placeholder="9876543210"
                             />
                         </div>
 
                         {/* Date of Birth */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                 <FaCalendarAlt />
                                 Date of Birth (dd/mm/yyyy)
                             </label>
@@ -192,23 +192,23 @@ export default function SignUp() {
                                     maxLength="10"
                                     value={formData.dateOfBirth}
                                     onChange={(e) => setFormData({ ...formData, dateOfBirth: formatDob(e.target.value) })}
-                                    className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 pr-28 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
+                                    className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content placeholder:text-base-content/45 pr-28"
                                     placeholder="dd/mm/yyyy"
                                 />
                                 {calculateAge(formData.dateOfBirth) !== null && (
-                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 bg-emerald-600/80 text-white text-xs font-semibold px-2 py-1 rounded-full pointer-events-none">
+                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 bg-primary/80 text-primary-content text-xs font-semibold px-2 py-1 rounded-full pointer-events-none">
                                         Age: {calculateAge(formData.dateOfBirth)} yrs
                                     </span>
                                 )}
                             </div>
                             {calculateAge(formData.dateOfBirth) !== null && (
-                                <p className="text-emerald-300 text-xs mt-1">✓ Your age is <strong>{calculateAge(formData.dateOfBirth)} years</strong></p>
+                                <p className="text-primary text-xs mt-1">✓ Your age is <strong>{calculateAge(formData.dateOfBirth)} years</strong></p>
                             )}
                         </div>
 
                         {/* Gender */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                 <FaVenusMars />
                                 Gender *
                             </label>
@@ -216,7 +216,7 @@ export default function SignUp() {
                                 required
                                 value={formData.gender}
                                 onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white light:bg-base-100 light:border-secondary/30 light:text-base-content"
+                                className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content"
                             >
                                 <option value="">Select gender</option>
                                 <option value="Male">Male</option>
@@ -227,7 +227,7 @@ export default function SignUp() {
 
                         {/* Job Category */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                 <FaBriefcase />
                                 Job Category *
                             </label>
@@ -235,7 +235,7 @@ export default function SignUp() {
                                 required
                                 value={formData.jobCategory}
                                 onChange={(e) => setFormData({ ...formData, jobCategory: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white light:bg-base-100 light:border-secondary/30 light:text-base-content"
+                                className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content"
                             >
                                 <option value="">Select category</option>
                                 {jobCategories.map((cat) => (
@@ -247,7 +247,7 @@ export default function SignUp() {
                         {/* Other Category Input */}
                         {formData.jobCategory === "Other" && (
                             <div className="md:col-span-2">
-                                <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                                <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                     <FaBriefcase />
                                     Specify Job Category *
                                 </label>
@@ -255,7 +255,7 @@ export default function SignUp() {
                                     type="text"
                                     value={formData.otherCategory}
                                     onChange={(e) => setFormData({ ...formData, otherCategory: e.target.value })}
-                                    className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
+                                    className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content placeholder:text-base-content/45"
                                     placeholder="Enter your job category"
                                 />
                             </div>
@@ -263,7 +263,7 @@ export default function SignUp() {
 
                         {/* Expected Salary */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                 <FaRupeeSign />
                                 Expected Salary *
                             </label>
@@ -272,14 +272,14 @@ export default function SignUp() {
                                 required
                                 value={formData.expectedSalary}
                                 onChange={(e) => setFormData({ ...formData, expectedSalary: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
+                                className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content placeholder:text-base-content/45"
                                 placeholder="e.g., 50000"
                             />
                         </div>
 
                         {/* Years of Experience */}
                         <div>
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                 <FaClock />
                                 Years of Experience *
                             </label>
@@ -288,14 +288,14 @@ export default function SignUp() {
                                 required
                                 value={formData.experience}
                                 onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
+                                className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content placeholder:text-base-content/45"
                                 placeholder="e.g., 2 years"
                             />
                         </div>
 
                         {/* Skills */}
                         <div className="md:col-span-2">
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                 <FaTools />
                                 Skills *
                             </label>
@@ -304,14 +304,14 @@ export default function SignUp() {
                                 value={formData.skills}
                                 onChange={(e) => setFormData({ ...formData, skills: e.target.value })}
                                 rows={3}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 resize-none light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
+                                className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content placeholder:text-base-content/45 resize-none"
                                 placeholder="List your skills (e.g., JavaScript, React, Node.js)"
                             />
                         </div>
 
                         {/* Full Address */}
                         <div className="md:col-span-2">
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                 <FaMapMarkerAlt />
                                 Full Address *
                             </label>
@@ -320,14 +320,14 @@ export default function SignUp() {
                                 value={formData.address}
                                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                                 rows={2}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 resize-none light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
+                                className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content placeholder:text-base-content/45 resize-none"
                                 placeholder="Enter your complete address"
                             />
                         </div>
 
                         {/* City */}
                         <div className="md:col-span-2">
-                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-emerald-400">
+                            <label className="flex items-center gap-2 text-sm font-semibold mb-2 text-primary">
                                 <FaCity />
                                 City *
                             </label>
@@ -336,7 +336,7 @@ export default function SignUp() {
                                 required
                                 value={formData.city}
                                 onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                                className="w-full px-4 py-3 bg-[#1e2f3f] border border-[#4a4126] rounded-lg focus:outline-none focus:border-emerald-500 transition-colors text-white placeholder-stone-500 light:bg-base-100 light:border-secondary/30 light:text-base-content light:placeholder:text-base-content/45"
+                                className="w-full px-4 py-3 bg-primary/10 border border-primary/40 rounded-2xl focus:outline-none focus:border-primary transition-colors text-base-content placeholder:text-base-content/45"
                                 placeholder="Your city"
                             />
                         </div>
@@ -347,14 +347,14 @@ export default function SignUp() {
                         <button
                             type="button"
                             onClick={handleBack}
-                            className="flex-1 py-3 bg-[#1e2f3f] hover:bg-[#2d3f54] rounded-lg font-semibold transition-colors light:bg-base-100"
+                            className="flex-1 py-3 bg-secondary text-secondary-content hover:brightness-110 rounded-2xl font-semibold transition-colors"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-yellow-600 hover:from-emerald-600 hover:to-yellow-600 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex-1 py-3 bg-primary text-primary-content hover:brightness-110 rounded-xl font-semibold transition-all transform hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {loading ? "Creating Account..." : "Create Account"}
                         </button>
@@ -362,12 +362,12 @@ export default function SignUp() {
 
                     {/* Sign In Link */}
                     <div className="mt-6 text-center">
-                        <p className="text-stone-400 text-sm light:text-base-content/65">
+                        <p className="text-base-content/65 text-sm">
                             Already have an account?{" "}
                             <button
                                 type="button"
                                 onClick={() => router.push("/jobPortal/auth/signin")}
-                                className="text-emerald-400 font-semibold hover:text-emerald-300"
+                                className="text-primary font-semibold hover:text-primary"
                             >
                                 Sign In
                             </button>
