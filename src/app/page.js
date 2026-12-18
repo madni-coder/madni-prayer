@@ -76,10 +76,13 @@ function setCachedTotal(total) {
     } catch (_) {/* ignore */ }
 }
 
+// Module-level: survives page navigation, resets only when the app is reopened
+let showAllOnce = false;
+
 export default function Home() {
     const [showLoader, setShowLoader] = useState(false);
     const [unseenCount, setUnseenCount] = useState(0);
-    const [showAll, setShowAll] = useState(false);
+    const [showAll, setShowAll] = useState(showAllOnce);
 
     useEffect(() => {
         let mounted = true;
@@ -224,7 +227,7 @@ export default function Home() {
             {!showAll && (
                 <motion.button
                     type="button"
-                    onClick={() => setShowAll(true)}
+                    onClick={() => setShowAll((showAllOnce = true))}
                     whileTap={{ scale: 0.95 }}
                     className="relative z-15 mt-6 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/15 px-8 py-3 text-sm font-bold text-primary backdrop-blur-md shadow-[0_8px_28px_rgba(0,0,0,0.35),0_0_20px_color-mix(in_oklab,var(--color-primary)_25%,transparent),inset_0_1px_0_rgba(255,255,255,0.25)] light:bg-primary/10 light:shadow-[0_8px_24px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.8)]"
                 >
