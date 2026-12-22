@@ -65,7 +65,8 @@
         "react-icons": "^5.7.0",
         "react-image-crop": "^11.0.10",
         "react-toastify": "^11.0.5",
-        "tauri-plugin-stt-api": "^0.2.2"
+        "tauri-plugin-stt-api": "^0.2.2",
+        "three": "^0.188.0"
     },
     "devDependencies": {
         "@eslint/eslintrc": "^3",

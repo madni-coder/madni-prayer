@@ -1,5 +1,5 @@
 // Self-check for src/lib/zikrVoice.js matcher: node scripts/check-zikr-voice.mjs
-const { matchZikr, createCounter, newChain, stepChain } = await import(process.cwd() + "/src/lib/zikrVoice.js");
+const { looseZikr, matchZikr, createCounter, newChain, stepChain } = await import(process.cwd() + "/src/lib/zikrVoice.js");
 const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`); };
 eq(matchZikr("Subhan Allah subhanallah Sobhanallah"), [0, 0, 0], "latin subhan");
 eq(matchZikr("Alhamdulillah, al humdulillah"), [1, 1], "latin hamd");
@@ -37,4 +37,6 @@ eq([st.pos, st.pts, st.streak], [2, 10, 2], "advances in order");
 eq(stepChain(st, 2), null, "repeat of a green zikr is ignored");
 st = stepChain(st, 1);
 eq([st.pos, st.pts, st.done], [0, 30, true], "ladi bonus, then a fresh ladi");
+eq(["Allah", "الله", "subhana", "سبحان", "sallallahu", "صلى الله", "Muhammad", "akba", "الله اكب"].map(looseZikr), [3, 3, 0, 0, 9, 9, 9, 2, 2], "a child's half zikr");
+eq(["hello mummy", "مرحبا", "papa dekho", ""].map(looseZikr), [-1, -1, -1, -1], "plain talk is not zikr");
 console.log("OK");

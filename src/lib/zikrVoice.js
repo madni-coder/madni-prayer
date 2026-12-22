@@ -48,6 +48,20 @@ export function matchZikr(text) {
     return [...normalize(text).matchAll(ZIKR_RE)].map((m) => m.findIndex((g, i) => i && g) - 1);
 }
 
+// Small children (Nanha Bagh) say zikr half or unclearly. Closest kind for text matchZikr() found
+// nothing in, or -1 if it isn't zikr at all. A lone "Allah" counts as "lailahaillallah".
+const LOOSE = [
+    [9, /محمد|صل[يىا]|صلعم|m[ou]h[au]m|s[ao]l+al|मोहम|मुहम|सल्?लल/u],
+    [0, /سبح|s[ou]b[bh]*[ao]|सुब|सुभ/u],
+    [1, /حمد|h[au]md|हम्द/u],
+    [2, /كبر|اكب|[ae]k+h?b|अकब/u],
+    [3, /الله|لله|al+ah|अल्?ला/u],
+];
+export function looseZikr(text) {
+    const t = normalize(text);
+    return LOOSE.find(([, re]) => re.test(t))?.[0] ?? -1;
+}
+
 // Recognizers re-send the growing transcript of the current utterance ("subhanallah",
 // "subhanallah subhanallah", ...). Count only what's new per utterance key, tracked per kind:
 // a revision that inserts or drops an earlier word must not re-send the ones after it.

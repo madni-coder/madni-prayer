@@ -58,6 +58,7 @@ export const DEED_OPTIONS = [
 
 export const GAME_TITLES = {
     voice: "Zikr Bolo",
+    bagh: "Nanha Bagh",
     bubbles: "Tasbeeh Bubbles",
     stars: "Sitaron ki Raat",
     rhythm: "Tasbih-e-Fatima",
