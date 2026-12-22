@@ -11,7 +11,7 @@ export const rand = (min, max) => min + Math.random() * (max - min);
 
 // Full-screen overlay above TopNav. First screen = header on the app background + the dark
 // play area filling the rest (End button up top); scroll down for the per-zikr counts.
-export default function GameShell({ title, hint, total, stats, onExit, onEnd, areaClassName, onAreaPointerDown, hasSound, children }) {
+export default function GameShell({ title, hint, total, stats, onExit, onEnd, areaClassName, onAreaPointerDown, tapAnywhere, hasSound, children }) {
     const [muted, setMutedState] = useState(false);
     useEffect(() => setMutedState(isMuted()), []);
     const toggleMute = () => {
@@ -19,10 +19,13 @@ export default function GameShell({ title, hint, total, stats, onExit, onEnd, ar
         setMutedState(!muted);
     };
 
+    // tapAnywhere: the whole screen is the play area, except its buttons
+    const onAnyPointerDown = (e) => { if (!e.target.closest("button, a")) onAreaPointerDown(e); };
+
     // iOS only: an ancestor with a transform (page transition) makes "fixed" relative to it, so the
     // game showed as a box under the page header. Portal to <body> there; Android is unchanged.
     const shell = (
-        <div className="fixed inset-0 z-[100] overflow-y-auto bg-base-100 light:bg-base-200">
+        <div onPointerDown={tapAnywhere ? onAnyPointerDown : undefined} className={`fixed inset-0 z-[100] overflow-y-auto bg-base-100 light:bg-base-200 ${tapAnywhere ? "select-none" : ""}`}>
             <div className="h-[100dvh] flex flex-col">
                 <div className="shrink-0 px-4 pb-3" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 12px)" }}>
                     <PageHeader
@@ -45,7 +48,7 @@ export default function GameShell({ title, hint, total, stats, onExit, onEnd, ar
                 </div>
                 <div
                     data-no-touch-fx
-                    onPointerDown={onAreaPointerDown}
+                    onPointerDown={tapAnywhere ? undefined : onAreaPointerDown}
                     className={`relative flex-1 overflow-hidden select-none ${areaClassName || "bg-gradient-to-b from-[#0f2a1c] via-[#0a1a12] to-[#060d09] light:from-[#e6f2e8] light:via-[#eef5ec] light:to-[#f3f4f1]"}`}
                     style={{ touchAction: "manipulation" }}
                 >

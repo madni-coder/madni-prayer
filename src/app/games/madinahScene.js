@@ -8,6 +8,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 const { PI, sin, cos, abs, floor, min, max } = Math;
 const KAABA_Z = -170, SAFA_Z = -258, MARWAH_Z = -304, MASA_X = 10, HOTEL_Z = -348, MADINA_Z = -480;
 const KAABA_TURN = PI / 6; // Hajr-e-Aswad corner towards the camera
+const HOME_Z = KAABA_Z + 66, GATE_Z = KAABA_Z + 54; // home is just outside the Haram: 5 steps that can really be walked
 const LANE = 18.6; // the traveller's own ring in the crowd, so nobody has to be pushed aside
 const START = 1.25 * PI + KAABA_TURN; // tawaf starts in line with Hajr-e-Aswad
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -23,8 +24,8 @@ function makeWay({ gate, rounds, sai, hotel }) {
     const endAngle = START + 14 * PI;
     const s0 = ring(START, LANE);
     const legs = [
-        [0, curve([0, 0], [5, -15], [-5, -32], [4, -48], [0, -62])],
-        [gate, curve([0, -62], [-6, -78], [4, -94], [0, -110], [-2, -130], [s0.x, s0.z])],
+        [0, curve([0, HOME_Z], [1.2, HOME_Z - 5], [0, GATE_Z])],
+        [gate, curve([0, GATE_Z], [-1.2, GATE_Z - 12], [-3, GATE_Z - 24], [s0.x, s0.z])],
         [tawaf[0], (t) => { // 7 rounds, each ending at Hajr-e-Aswad on a whole step
             const s = tawaf[0] + t * (tawaf[1] - tawaf[0]);
             let i = 0;
@@ -571,11 +572,11 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
             }
         }),
     });
-    for (const [a, b, n] of [[0, laps.gate + (T0 - laps.gate) * 0.65, 160], [laps.sai[1], 99.9, 160]]) put(ribbon(a, b, n, 3, 0.05), paving).castShadow = false;
+    for (const [a, b, n] of [[0, laps.gate + (T0 - laps.gate) * 0.12, 40], [laps.sai[1], 99.9, 160]]) put(ribbon(a, b, n, 3, 0.05), paving).castShadow = false;
     // a little more of it behind the starting point, so it does not begin at your feet
     const first = way(0.05), run = new THREE.PlaneGeometry(6, 16).rotateX(-PI / 2).translate(0, 0, 8), ru = run.attributes.uv;
     for (let i = 0; i < ru.count; i++) ru.setY(i, ru.getY(i) * 3.2);
-    put(run, paving, 0, 0.045, 0, Math.atan2(-first.x, -first.z)).castShadow = false;
+    put(run, paving, 0, 0.045, HOME_Z, Math.atan2(-first.x, -first.z)).castShadow = false;
     const TRAIL = 2400;
     const trail = put(ribbon(0, 100, TRAIL, 0.3, 0.08), new THREE.MeshBasicMaterial({ color: dark ? "#ffc83a" : "#e59a00", toneMapped: false, side: THREE.DoubleSide }));
     trail.castShadow = trail.receiveShadow = false;
@@ -597,14 +598,14 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
     })).translate(0.9, 7, 0);
     const palms = [];
     const palm = (x, z, s = 0.8 + rnd() * 0.5) => palms.push([x, hill(x, z), z, rnd() * 6, s]);
-    for (let z = 6; z > -102; z -= 13) { palm(-11 - rnd() * 7, z); palm(11 + rnd() * 7, z - 6); }
+    for (const z of [HOME_Z + 5, HOME_Z - 8]) { palm(-7.6 - rnd(), z, 0.8); palm(7.6 + rnd(), z - 1, 0.8); }
     for (let z = -362; z > -400; z -= 9) { palm(-10 - rnd() * 8, z, 1.2); palm(10 + rnd() * 8, z - 4, 1.2); }
     many(trunkGeo, M.trunk, palms);
     many(crown, M.frond, palms);
 
     // ---------- home ----------
     const finial = finialGeo(1);
-    [[-9.5, -13, "#ead9b8", 0.5], [12, -11, "#cfe0d6", -0.4], [-15, -30, "#e7c6a6", 0.3], [13, -30, "#dcd3ea", -0.5]].forEach(([x, z, c, ry]) => {
+    [[-14.5, HOME_Z - 1, "#ead9b8", 0.5], [15, HOME_Z, "#cfe0d6", -0.4], [-26, HOME_Z + 3, "#e7c6a6", 0.3], [27, HOME_Z + 4, "#dcd3ea", -0.5]].forEach(([x, z, c, ry]) => {
         const h = new THREE.Group();
         h.position.set(x, 0, z);
         h.rotation.y = ry;
@@ -618,20 +619,15 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
         put(mergeGeometries([[-2.6, 1.1], [2.6, 1.1], [-2.6, 4.2], [0, 4.2], [2.6, 4.2]].flatMap(([a, b]) => [box(1.4, 1.5, 0.12, a, b, 3.5), box(0.12, 1.5, 1.4, 4, b, a), box(0.12, 1.5, 1.4, -4, b, a)])), pane, 0, 0, 0, 0, h);
     });
 
-    // ---------- Miqat: gate over the road and its masjid ----------
-    put(arcade(1, 15, 10, 2, 0.74, 0.4), M.sandstone, 0, 0, -62);
-    put(box(16, 0.9, 2.8), M.plain, 0, 10, -62);
-    put(box(17, 7, 12), M.marble, 18, 0, -76);
-    put(arcade(4, 4.4, 6.4, 0.7), M.sandstone, 18, 0, -69.6);
-    put(at(domeGeo(4.2)), M.green, 18, 7.4, -76);
-    put(cyl(4.3, 4.5, 0.8), M.plain, 18, 6.8, -76);
-    put(finial, M.gold, 18, 12.1, -76);
+    // ---------- the gate over the road ----------
+    put(arcade(1, 15, 10, 2, 0.74, 0.4), M.sandstone, 0, 0, GATE_Z);
+    put(box(16, 0.9, 2.8), M.plain, 0, 10, GATE_Z);
 
     // ---------- Masjid-ul-Haram ----------
     const haram = new THREE.Group();
     haram.position.z = KAABA_Z;
     root.add(haram);
-    const floor3d = put(new THREE.CircleGeometry(66, 96).rotateX(-PI / 2), std({
+    const floor3d = put(new THREE.CircleGeometry(52, 96).rotateX(-PI / 2), std({
         roughness: 0.3,
         ...glow("#35322b", 0.6),
         map: tex(2048, 2048, (g) => { // white marble laid in circles around the Kaaba
@@ -723,23 +719,23 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
     put(mergeGeometries([cyl(0.9, 0.9, 0.2, 0, 8), at(domeGeo(0.8, 1.2), 0, 0.2), cyl(0.05, 0.05, 1.7, 0, 6)]), M.gold, 1.6, 2.6, 13, 0, kaaba);
 
     // two storeys of arches all around, open at the front and back gates
-    const inner = [], outer = [], back = [], SEG = 28;
+    const inner = [], outer = [], back = [], SEG = 20;
     for (let i = 0; i < SEG; i++) {
-        if (i === 7 || i === 21) continue;
+        if (i === 5 || i === 15) continue;
         const a = (i / SEG) * 2 * PI, spot = (r, y) => [cos(a) * r, y, -sin(a) * r, a + PI / 2];
-        inner.push(spot(61, 0), spot(61, 9));
-        outer.push(spot(70, 0), spot(70, 9));
-        back.push(spot(65.5, 0));
+        inner.push(spot(45.5, 0), spot(45.5, 9));
+        outer.push(spot(54, 0), spot(54, 9));
+        back.push(spot(49.8, 0));
     }
     const bay = arcade(3, 4.65, 9, 1.2);
     many(bay, M.marble, inner, haram);
-    many(bay, M.sandstone, outer, haram);
+    many(arcade(3, 5.6, 9, 1.2), M.sandstone, outer, haram);
     many(box(15, 17.6, 1), M.inside, back, haram);
-    const roof = new THREE.Shape().absarc(0, 0, 71.5, 0, 2 * PI, false);
-    roof.holes.push(new THREE.Path().absarc(0, 0, 60, 0, 2 * PI, true));
+    const roof = new THREE.Shape().absarc(0, 0, 55.4, 0, 2 * PI, false);
+    roof.holes.push(new THREE.Path().absarc(0, 0, 44.6, 0, 2 * PI, true));
     put(new THREE.ExtrudeGeometry(roof, { depth: 0.9, bevelEnabled: false, curveSegments: 56 }).rotateX(-PI / 2), M.plain, 0, 18, 0, 0, haram);
     const minaret = minaretGeo(), minarets = [];
-    for (const g of [PI / 2, 1.5 * PI]) for (const d of [-0.24, 0.24]) minarets.push([cos(g + d) * 90, 0, KAABA_Z - sin(g + d) * 90, 0, 1.15]);
+    for (const g of [PI / 2, 1.5 * PI]) for (const d of [-0.5, 0.5]) minarets.push([cos(g + d) * 74, 0, KAABA_Z - sin(g + d) * 74, 0, 1.15]);
     // Makkah clock tower, far behind
     const tower = new THREE.Group();
     tower.position.set(-52, 0, -318);
@@ -864,8 +860,8 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
     many(mergeGeometries([cyl(0.22, 0.3, 7), cyl(0.6, 0.7, 1, 0, 8)]), M.gold, shades, nabawi);
 
     // ---------- names ----------
-    const spots = [[-5.2, 9.2, -13], [0, 13.6, -62], [0, 19.5, KAABA_Z], [MASA_X, 11, MARWAH_Z - 8], [-13, 34.5, HOTEL_Z]];
-    stations.forEach((n, i) => label(n, ...spots[i], [8, 9, 12, 12, 11][i]));
+    const spots = [[-7.5, 9.6, HOME_Z - 5], [0, 9.7, GATE_Z + 2], [0, 19.5, KAABA_Z], [MASA_X, 11, MARWAH_Z - 8], [-13, 34.5, HOTEL_Z]];
+    stations.forEach((n, i) => label(n, ...spots[i], [8, 5, 12, 12, 11][i]));
     label("Safa", MASA_X, 4.6, SAFA_Z + 5, 6.5);
     label("Marwah", MASA_X, 5.4, MARWAH_Z - 5, 8);
     label("Madina Sharif", 0, 43, MADINA_Z - 12, 22);
@@ -888,9 +884,12 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
     // the first ones stand round Hajr-e-Aswad, waiting for their turn
     const QUEUE = 34;
     // near: 0..1 between the wall and the traveller's lane; the others are outside the lane
-    for (let i = 0; i < 1500; i++) person(i < QUEUE ? { wait: i, r: 1, a: 0, v: 0 } : i % 5 < 2 ? { near: rnd() ** 1.2, r: 14, a: rnd() * 2 * PI, v: 1.15 + rnd() * 0.3 } : { r: LANE + 1.9 + rnd() ** 1.6 * 35, a: rnd() * 2 * PI, v: 1.15 + rnd() * 0.35 });
+    for (let i = 0; i < 1500; i++) person(i < QUEUE ? { wait: i, r: 1, a: 0, v: 0 } : i % 5 < 2 ? { near: rnd() ** 1.2, r: 14, a: rnd() * 2 * PI, v: 1.15 + rnd() * 0.3 } : { r: LANE + 1.9 + rnd() ** 1.4 * 22, a: rnd() * 2 * PI, v: 1.15 + rnd() * 0.35 });
     for (let i = 0; i < 180; i++) person({ u: rnd() * 2, w: 1.5 + rnd() * 7.3, v: 0.035 + rnd() * 0.02 });
-    for (let i = 0; i < 120; i++) person({ x: (i % 2 ? 1 : -1) * (6 + rnd() * 24), z: MADINA_Z + 6 + rnd() * 30 }, 0.25, 0.55);
+    for (let i = 0; i < 120; i++) { // Madina: walking loops on either side, never across the middle where you stand; some stand and say salaam
+        const ax = 0.8 + rnd() * 4.5, az = 2.5 + rnd() * 7, loop = i % 5 ? { ax, az } : { ax: 0, az: 0 };
+        person({ ...loop, x: (i % 2 ? 1 : -1) * (6 + loop.ax + rnd() * 18), z: MADINA_Z + 6 + loop.az + rnd() * (30 - 2 * loop.az), v: (rnd() < 0.5 ? 1 : -1) * (1.1 + rnd() * 0.5) }, 0.25, 0.55);
+    }
     const perZone = [1500, 180, 120], from = [0, 1500, 1680];
     let crowdMax = 1; // share of them that is drawn
     const bodies = [["ehram", 0], ["woman", 1], ["thobe", 2]].map(([kind, k]) => {
@@ -954,7 +953,7 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
         clock.value = t;
         for (const k of bodies) for (const m of k) m.count = 0;
         shade.count = 0;
-        const zone = s < 0.6 ? -1 : s < T1 + 2.5 ? 0 : s < laps.sai[1] + 3 ? 1 : s > laps.hotel + 6 ? 2 : -1;
+        const zone = s < T1 + 2.5 ? 0 : s < laps.sai[1] + 3 ? 1 : s > laps.hotel + 6 ? 2 : -1;
         const also = zone === 0 && s > T1 - 1 ? 1 : -1;
         camera.getWorldDirection(ahead);
         for (const z of [zone, also]) for (let i = from[z], end = z < 0 ? 0 : from[z] + perZone[z] * crowdMax; i < end; i++) {
@@ -977,8 +976,9 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
                 P.set(MASA_X + c.w * sin(u), 0.08, mid + (SAFA_Z - MARWAH_Z) / 2 * cos(u));
                 tmp.rotation.set(0, sin(u) > 0 ? PI : 0, 0);
             } else {
-                P.set(c.x, 0.06, c.z);
-                tmp.rotation.set(0, PI, 0);
+                const f = c.beat + (t * c.v) / Math.hypot(c.ax, c.az, 0.01) * 1.3, dx = -c.ax * sin(f) * c.v, dz = c.az * cos(f) * c.v;
+                P.set(c.x + c.ax * cos(f), 0.06, c.z + c.az * sin(f));
+                tmp.rotation.set(0, c.az ? Math.atan2(dx, dz) : PI, 0);
             }
             clear(P, me.position, 1);
             if (atStone > 0.05) { // nobody between you and Hajr-e-Aswad
@@ -995,7 +995,7 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
             m.setMatrixAt(k, tmp.matrix);
             at.tint.setXYZ(k, c.tint.r, c.tint.g, c.tint.b);
             at.tone.setXYZ(k, c.tone.r, c.tone.g, c.tone.b);
-            at.gait.setXY(k, c.beat, z === 2 || c.wait !== undefined ? 0 : 1);
+            at.gait.setXY(k, c.beat, c.az === 0 || c.wait !== undefined ? 0 : 1);
             P.y = z === 1 ? 0.1 : 0.075;
             tmp.rotation.set(0, 0, 0);
             tmp.updateMatrix();
@@ -1066,7 +1066,7 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
     const road = (s) => { const p = way(s); return [V(p.x * 0.6, 7, p.z + 15), V(p.x * 0.75, 2.5, p.z - 12)]; };
     const cams = [
         [0, road],
-        [T0 - 2, () => [V(0, 42 * wide, KAABA_Z + 69 * wide), V(0, 5, KAABA_Z)]], // stays still: only the traveller goes round
+        [T0 - 2, () => [V(0, 50 * wide, KAABA_Z + 54 * wide), V(0, 3, KAABA_Z + 2)]], // stays still: only the traveller goes round
         [T1, () => [V(MASA_X, 34 * wide, SAFA_Z + 25), V(MASA_X, 0, mid + 3)]],
         [laps.sai[1], road],
         [laps.hotel + 4, (s) => { const p = way(s); return [V(p.x * 0.6, 8, p.z + 27), V(0, 2, MADINA_Z)]; }],
@@ -1082,17 +1082,25 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
     };
 
     // at Hajr-e-Aswad: 1 = the traveller walks up to it, 2 = bows and gives the bosa. Seen from the side.
-    let bosa = 0, close = 0, bow = 0;
+    // owed: the bosa has been asked for. It is always shown to the end, calmly, even when the count already goes on.
+    let bosa = 0, close = 0, bow = 0, owed = false, held = 0, stone = 0;
     root.updateMatrixWorld(true);
     const stoneAt = hajr.getWorldPosition(V(0, 0, 0)), out = hajr.getWorldDirection(V(0, 0, 0));
     const aside = (a) => out.clone().applyAxisAngle(V(0, 1, 0), a);
     const closeUp = () => {
-        const d = (bosa === 2 ? 4.4 : 6) * wide, m = stoneAt.clone().addScaledVector(out, bosa === 2 ? 0.5 : 1.35);
-        return [m.clone().addScaledVector(aside(bosa === 2 ? 1.05 : 0.75), d).add(V(0, 0.7, 0)), m.add(V(0, bosa === 2 ? -0.35 : -0.6, 0))];
+        const d = (owed ? 4.4 : 6) * wide, m = stoneAt.clone().addScaledVector(out, owed ? 0.5 : 1.35);
+        return [m.clone().addScaledVector(aside(owed ? 1.05 : 0.75), d).add(V(0, 0.7, 0)), m.add(V(0, owed ? -0.35 : -0.6, 0))];
     };
 
     // ---------- run ----------
-    let goal = 0, pulseT = 1, time = 0, last = 0, raf = 0, slow = 0, frames = 1, gait = 0, turn = PI;
+    let goal = 0, pulseT = 1, time = 0, last = 0, raf = 0, slow = 0, frames = 1, gait = 0, turn = PI, camT = 0.45;
+    // eases in and out: starts gently, never jumps, arrives in about 2.5 × sec (critically damped spring)
+    const ease = (o, k, vel, to, sec, dt) => {
+        const w = 2 / sec, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x ** 3), d = o[k] - to, q = (vel[k] + w * d) * dt;
+        vel[k] = (vel[k] - w * q) * e;
+        o[k] = to + (d + q) * e;
+    };
+    const pace = { s: 0 }, paceV = { s: 0 }, eyeV = V(0, 0, 0), lookV = V(0, 0, 0), was = V(0, 0, 0);
     const eye = V(0, 0, 0), look = V(0, 0, 0);
     const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     let snap = true;
@@ -1122,26 +1130,33 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
         }
         renderer.shadowMap.needsUpdate = ++frames % 2 === 0; // shadows at half rate
 
-        s = snap || calm ? goal : s + min((goal - s) * (1 - Math.exp(-2.6 * min(real, 1))), 1.5 * max(1, goal - s) * min(real, 1)); // a quarter of the Kaaba per tap: not so fast that one cannot follow, but never left behind
-        if (goal - s < 0.002) s = goal;
-        const near = bosa && goal - s < 0.12; // walk up to the corner first
+        if (owed && goal - stone > 2) owed = false; // tapped far ahead already
+        const target = owed ? stone : goal;
+        pace.s = s;
+        if (snap || calm) { pace.s = target; paceV.s = 0; } else ease(pace, "s", paceV, target, (s < T0 ? 0.95 : 0.5) * (1 + 1.6 * close), min(real, 1));
+        s = clamp(pace.s, 0, 100);
+        if (abs(target - s) < 0.002 && abs(paceV.s) < 0.01) s = target;
+        const near = (bosa || owed) && abs(target - s) < 0.3; // walk up to the corner first
         const step = (x, to, sec) => (calm ? to : clamp(x + clamp(to - x, -dt / sec, dt / sec)));
-        close = step(close, near ? 1 : 0, 1.3);
-        yielded = step(yielded, near && bosa === 2 ? 1 : 0, 0.6);
-        bow = step(bow, near && bosa === 2 && yielded > 0.55 ? 1 : 0, 0.8);
+        yielded = step(yielded, (near && owed) || bow > 0 || (close > 0 && !near) ? 1 : 0, yielded < 1 && owed ? 0.4 : 1.2); // they come back only when you have left
+        bow = step(bow, near && owed && yielded > 0.4 ? 1 : 0, bow > 0 && !owed ? 0.8 : 0.6);
+        if (owed && bow === 1) { held += dt; if (held > 0.35) owed = false; } else held = 0;
+        close = step(close, near || bow > 0.35 ? 1 : 0, near ? 1.1 : 3); // straighten up first, then walk back
         const p = way(s), d = way(s + 0.05).sub(way(s - 0.05)), c = smooth(0, 1, close), b = smooth(0, 1, bow);
-        const walking = goal - s > 0.04 || (close > 0 && close < 1) || (bow > 0 && bow < 0.6);
+        const walking = abs(target - s) > 0.04 || (close > 0 && close < 1) || (bow > 0 && bow < 0.6);
         me.position.copy(p).lerp(beside(-0.45 * (1 - b), 2.4 - 1.4 * b).setY(0), c);
-        const face = c > 0.02 ? Math.atan2(stoneAt.x - me.position.x, stoneAt.z - me.position.z) : s > 97 ? PI : Math.atan2(d.x, d.z);
-        turn += Math.atan2(sin(face - turn), cos(face - turn)) * (snap ? 1 : min(1, dt * 9));
+        const mx = me.position.x - was.x, mz = me.position.z - was.z;
+        was.copy(me.position);
+        const face = c > 0.02 ? (near || b > 0.2 || Math.hypot(mx, mz) < 0.2 * dt ? Math.atan2(stoneAt.x - me.position.x, stoneAt.z - me.position.z) : Math.atan2(mx, mz)) : s > 97 ? PI : Math.atan2(d.x, d.z);
+        turn += Math.atan2(sin(face - turn), cos(face - turn)) * (snap ? 1 : min(1, dt * 5));
         pilgrim.body.rotation.y = turn;
-        me.position.y = 0.09 + (walking ? abs(sin(time * 8)) * 0.05 : 0);
-        gait += ((walking ? 1 : 0) - gait) * min(1, dt * 8);
-        pilgrim.move(sin(time * 8) * gait, b);
+        me.position.y = 0.09 + (walking ? abs(sin(time * 6.5)) * 0.04 : 0);
+        gait += ((walking ? 1 : 0) - gait) * min(1, dt * 5);
+        pilgrim.move(sin(time * 6.5) * gait, b);
         if (changed !== s > laps.hotel - 0.02) { changed = !changed; pilgrim.dress(changed); if (changed) pulseT = 0; } // Umrah done: out of the ehram
         const big = 1.5 + 0.25 * smooth(T0 - 2, T0, s) * (1 - smooth(laps.sai[1], laps.sai[1] + 1, s));
         me.scale.setScalar(big + (1.5 - big) * c);
-        marker.visible = b < 0.05 && yielded < 0.05 && s < 99.5; // not over the bosa or the Gumbad
+        marker.visible = b < 0.05 && !owed && s < laps.sai[1]; // only needed in the crowds of the tawaf and the sa'i
         const tall = clamp(camera.position.distanceTo(me.position) * 0.095, 1.5 - 0.75 * c, 7.5) / me.scale.x; // about the same size on screen everywhere
         marker.scale.set(tall * 0.8, tall, 1);
         marker.position.y = 1.95 + (0.5 + 0.5 * sin(time * 4)) * tall * 0.14;
@@ -1151,10 +1166,11 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
         pulse.material.opacity = 1 - pulseT;
         trail.geometry.setDrawRange(0, floor((s / 100) * TRAIL) * 6);
 
-        const [e, l] = near ? closeUp() : view(s), k = snap || calm ? 1 : 1 - Math.exp(-(near ? 3 : 4) * dt);
-        noor.material.opacity += ((bosa === 2 ? 0.28 : 0) - noor.material.opacity) * min(1, dt * 5);
-        eye.lerp(e, k);
-        look.lerp(l, k);
+        const [e, l] = near || bow > 0.35 ? closeUp() : view(s);
+        camT += ((near ? 0.75 : c > 0 ? 1.05 : 0.45) - camT) * min(1, dt * 1.5); // slower to and from Hajr-e-Aswad
+        noor.material.opacity += ((owed ? 0.28 : 0) - noor.material.opacity) * min(1, dt * 5);
+        if (snap || calm) { eye.copy(e); look.copy(l); eyeV.set(0, 0, 0); lookV.set(0, 0, 0); }
+        else for (const q of ["x", "y", "z"]) { ease(eye, q, eyeV, e[q], camT, dt); ease(look, q, lookV, l[q], camT, dt); }
         snap = false;
         camera.position.copy(eye);
         if (!calm) camera.position.x += sin(time * 0.35) * 0.8 * (1 - smooth(T0 - 2, T0, s) * (1 - smooth(T1, T1 + 2, s))); // slight drift shows the depth
@@ -1166,10 +1182,11 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
         sun.target.position.copy(f);
         sun.position.copy(f).add(SUN);
         flood.forEach((q) => q.position.set(f.x + q.userData.side * 24, 26, f.z + 22));
-        if (s > 0.6 && s < T1 + 2.5) moveGuests(time, dt);
+        if (s < T1 + 2.5) moveGuests(time, dt);
         else for (const g of guests) g.body.visible = false;
         moveCrowd(time, c);
         sparks.visible = s > 99.5;
+        names[2].visible = s > T0 - 1.5; // before that it would sit behind the Durood text
         if (sparks.visible) {
             const a = sparks.geometry.attributes.position;
             for (let i = 0; i < a.count; i++) a.setY(i, (a.getY(i) + dt * (2 + (i % 5))) % 45);
@@ -1189,10 +1206,14 @@ export function createMadinahScene(host, { dark, laps, stations, onReady }) {
 
     return {
         go(step) {
-            if (step < goal) { snap = true; pulseT = 1; } else if (step > goal) pulseT = 0;
+            if (step < goal) { snap = true; pulseT = 1; owed = false; close = bow = 0; } else if (step > goal) pulseT = 0;
             goal = step;
         },
-        hajr(mode) { bosa = mode; },
+        hajr(mode) {
+            bosa = mode;
+            if (mode === 1) stone = goal;
+            if (mode === 2) owed = true;
+        },
         dispose() {
             dead = true;
             cancelAnimationFrame(raf);

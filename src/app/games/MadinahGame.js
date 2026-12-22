@@ -3,18 +3,19 @@ import { useEffect, useRef, useState } from "react";
 import { haptic } from "../../lib/haptics";
 import { starSound, correctSound } from "./sounds";
 import GameShell, { AR_FONT } from "./GameShell";
+import RhLoader from "../../components/RhLoader.client";
 
 const DUROOD = { ar: "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", en: "Allahumma salli ala Muhammad" };
 const STEPS = 100; // duroods per journey
 const MIN_GAP_MS = 700; // one Durood takes longer than this; ignore tap spam
 const STOP_MS = 2600;
-const SALAM_MS = 3500;
-const BOSA_MS = 3000; // walking in, bowing and the bosa itself
+const SALAM_MS = 1800;
+const BOSA_MS = 1000; // bowing, the bosa and straightening up; a tap ends it sooner
 const SALAM = "As Salato Wassalamu Aalaika Ya Rasool Allah";
 // Padav on the way: Home → Umrah → Tawaf → Sa'i → Hotel → Madina Sharif (the end, drawn above)
 const STATIONS = [
     { at: 0, name: "Home" },
-    { at: 2, name: "Umrah", title: "Labbaik Allahumma Labbaik!" },
+    { at: 1, name: "Umrah", title: "Labbaik Allahumma Labbaik!" },
     { at: 5, name: "Tawaf", title: "Tawaf" },
     { at: 36, name: "Sa'i", title: "Safa aur Marwah" },
     { at: 70, name: "Hotel", title: "Umrah mukammal, MashaAllah!" },
@@ -22,7 +23,7 @@ const STATIONS = [
 // The 100 steps: 5 to Makkah + tawaf 7 × 4 = 28 + 3 to Safa + sa'i 7 × 3 = 21 + 13 to the hotel + 30 to Madina Sharif.
 // rounds: the steps on which you are at Hajr-e-Aswad — the start of the tawaf, then the end of each of the
 // 7 rounds. sai: the steps in which the 7 lengths Safa ⇄ Marwah are walked.
-const LAPS = { gate: 2, rounds: [5, 9, 13, 17, 21, 25, 29, 33], sai: [36, 57], hotel: 70 };
+const LAPS = { gate: 1, rounds: [5, 9, 13, 17, 21, 25, 29, 33], sai: [36, 57], hotel: 70 };
 const lapText = (step) => {
     const done = LAPS.rounds.filter((x) => x <= step).length; // 1 = in the first round
     if (done && step < LAPS.rounds[7]) return `Tawaf: chakkar ${done} / 7`;
@@ -43,9 +44,9 @@ export default function MadinahGame({ onDone, onExit }) {
     const [arrived, setArrived] = useState(false);
     const [stop, setStop] = useState(null); // station just reached
     const [no3d, setNo3d] = useState(false); // WebGL missing: still picture instead, the game itself works the same
-    const [ready, setReady] = useState(false); // 3D on screen; until then a still picture of its first view
+    const [ready, setReady] = useState(false); // 3D on screen; until then the loader
     const hostRef = useRef(null);
-    const posterRef = useRef(null);
+    const loaderRef = useRef(null);
     const sceneRef = useRef(null);
     const stepRef = useRef(0);
     const [bosa, setBosa] = useState(0); // at Hajr-e-Aswad: 1 = waiting for the bosa, 2 = bosa given
@@ -55,8 +56,8 @@ export default function MadinahGame({ onDone, onExit }) {
 
     useEffect(() => {
         let gone = false;
-        // building the scene keeps the phone busy for a moment, so the picture must be painted first
-        const painted = [...posterRef.current.children].find((x) => x.offsetWidth)?.decode().catch(() => {})
+        // building the scene keeps the phone busy for a moment, so the loader must be painted first
+        const painted = loaderRef.current.querySelector("img").decode().catch(() => {})
             .then(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r))));
         Promise.all([import("./madinahScene"), painted]).then(([{ createMadinahScene }]) => {
             if (gone) return;
@@ -82,8 +83,9 @@ export default function MadinahGame({ onDone, onExit }) {
     useEffect(() => () => { clearTimeout(stopTimer.current); clearTimeout(bosaTimer.current); }, []);
 
     const tap = () => {
+        if (!ready && !no3d) return; // still loading
         const now = Date.now();
-        if (now - lastTap.current < MIN_GAP_MS) return;
+        if (now - lastTap.current < (bosa === 2 ? 300 : MIN_GAP_MS)) return;
         lastTap.current = now;
         // At Madina Sharif the whole road stays lit until the next tap starts a new journey.
         if (arrived) {
@@ -92,8 +94,11 @@ export default function MadinahGame({ onDone, onExit }) {
             return;
         }
         // Hajr-e-Aswad: this tap is the bosa (not a Durood); the next round starts after it.
-        if (bosa) {
-            if (bosa === 2) return;
+        // A tap while it is being given is already the next Durood: count it and walk on.
+        if (bosa === 2) {
+            clearTimeout(bosaTimer.current);
+            setBosa(0);
+        } else if (bosa) {
             setBosa(2);
             haptic("medium");
             correctSound();
@@ -108,7 +113,6 @@ export default function MadinahGame({ onDone, onExit }) {
         if (LAPS.rounds.includes(next)) {
             setStop(null);
             setBosa(1);
-            lastTap.current = now + 1900; // let the view reach the stone first
             haptic("medium");
             return;
         }
@@ -141,17 +145,11 @@ export default function MadinahGame({ onDone, onExit }) {
             onExit={onExit}
             onEnd={() => onDone(count, null, stats)}
             onAreaPointerDown={tap}
+            tapAnywhere
             areaClassName="bg-gradient-to-b from-[#002d0a] via-[#011f08] to-[#020f05] light:from-[#eef6ef] light:via-[#f8f2e3] light:to-[#efe2bf]" // dark: matches the Madina artwork's green
         >
             <div className="absolute inset-0 flex flex-col pointer-events-none">
                 <div ref={hostRef} className="absolute inset-0" aria-hidden="true" />
-                {/* pictures of the first view, taken from the scene itself: retake them when the start of the road changes */}
-                {!no3d && (
-                    <div ref={posterRef} aria-hidden="true" className={`absolute inset-0 transition-opacity duration-500 ${ready ? "opacity-0" : ""}`}>
-                        <img src="/safar-night.webp" alt="" className="w-full h-full object-cover light:hidden" />
-                        <img src="/safar-day.webp" alt="" className="w-full h-full object-cover hidden light:block" />
-                    </div>
-                )}
                 {no3d && <img src="/madina-sharif.webp" alt="Madina Sharif" className="absolute inset-x-0 top-1/4 w-full" />}
                 {/* soft shade behind the text, top and bottom */}
                 <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#02140a]/85 to-transparent light:from-white/85" />
@@ -180,7 +178,7 @@ export default function MadinahGame({ onDone, onExit }) {
                             <p className="text-white/80 light:text-base-content/80 text-xs mt-0.5">Naya safar shuru karne ke liye tap karein</p>
                         </>
                     ) : bosa ? (
-                        <div key={bosa} role="status" className="px-4 py-3 rounded-2xl bg-[#0b2a1c]/95 border-2 border-yellow-400/70 shadow-[0_10px_30px_rgba(0,0,0,0.45)]" style={{ animation: `rh-stop-in 0.4s ease-out ${bosa === 1 ? 1.7 : 0}s both` }}>
+                        <div key={bosa} role="status" className="px-4 py-3 rounded-2xl bg-[#0b2a1c]/95 border-2 border-yellow-400/70 shadow-[0_10px_30px_rgba(0,0,0,0.45)]" style={{ animation: `rh-stop-in 0.4s ease-out ${bosa === 1 ? 0.9 : 0}s both` }}>
                             <p className="text-white/85 text-sm font-semibold">{bosa === 2 ? "MashaAllah! Bosa le liya" : `Hajr-e-Aswad${round ? ` — chakkar ${round} poora` : ""}`}</p>
                             <p className={`text-yellow-300 font-bold text-xl leading-snug mt-0.5 ${bosa === 1 ? "animate-pulse" : ""}`}>
                                 {bosa === 1 ? "Tap karke Hajr-e-Aswad ko chumiye, bosa lijiye" : round < 7 ? `Ab chakkar ${round + 1} shuru karein` : "Tawaf mukammal! Ab Safa-Marwah"}
@@ -198,6 +196,11 @@ export default function MadinahGame({ onDone, onExit }) {
                     <div key={stop.name} className="absolute inset-x-6 top-1/3 px-4 py-3 rounded-2xl bg-[#0b2a1c]/90 border border-yellow-400/40 text-center shadow-[0_10px_30px_rgba(0,0,0,0.45)]" style={{ animation: "rh-stop-in 0.4s ease-out" }}>
                         <p className="text-yellow-300 font-bold">{stop.title}</p>
                         <p className="text-white/80 text-xs mt-1">Durood Sharif padhte rahiye</p>
+                    </div>
+                )}
+                {!no3d && (
+                    <div ref={loaderRef} className={`absolute inset-0 z-10 flex items-center justify-center bg-[#0b120e] light:bg-base-200 transition-opacity duration-500 ${ready ? "opacity-0" : ""}`} aria-hidden={ready}>
+                        <RhLoader overlay={false} message="Safar shuru ho raha hai..." />
                     </div>
                 )}
             </div>
